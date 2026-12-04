@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar na vitrine — Vitrine Local</title>
+<meta name="description" content="Toca em Blumenau? Coloca teu som na Vitrine Local: nome do projeto e link do teu SoundCloud, sem taxa e sem exclusividade.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://schmidtdeko.github.io/lancamentos/entrar.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c; --bg-2:#101016; --surface:rgba(255,255,255,.045);
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+    --text:#f5f5f7; --muted:#9a9aa6; --muted-2:#6e6e7a;
+    --accent:#ff6a13; --accent-2:#ff2d7e;
+    --grad:linear-gradient(115deg,#ff6a13,#ff2d7e);
+    --radius:16px; --maxw:760px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Archivo',system-ui,sans-serif;line-height:1.55}
+  a{color:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:24px 20px 64px}
+  .voltar{display:inline-block;margin:8px 0 28px;color:var(--muted);text-decoration:none;font-weight:600}
+  .voltar:hover{color:var(--text)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:10px 0 12px;font-weight:900}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+  .steps{display:grid;gap:12px;margin:0 0 32px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .step b{display:block;font-size:15px;margin-bottom:4px}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  form{background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--radius);padding:24px}
+  label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
+  label:first-child{margin-top:0}
+  label span{color:var(--muted);font-weight:500}
+  .field{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px}
+  .field:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .field[aria-invalid="true"]{border-color:#ff4d4d}
+  .ajuda{color:var(--muted-2);font-size:13px;margin:6px 0 0}
+  .erro{color:#ff8a8a;font-size:13.5px;margin:6px 0 0;min-height:1em}
+  .btn{display:inline-block;border:0;border-radius:999px;background:var(--grad);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:14px 28px;cursor:pointer;margin-top:22px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .estado{border-radius:12px;padding:16px 18px;margin-top:20px;font-size:15px}
+  .estado.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4)}
+  .estado.erro{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.45)}
+  .estado[hidden]{display:none}
+  .fallback{margin-top:16px;color:var(--muted);font-size:14px}
+  .fallback[hidden]{display:none}
+  .aviso{border:1px solid rgba(255,106,19,.5);background:rgba(255,106,19,.08);border-radius:12px;padding:14px 16px;margin:0 0 24px;font-size:14.5px}
+  .aviso[hidden]{display:none}
+  footer{color:var(--muted-2);font-size:13px;margin-top:40px}
+  @media (min-width:640px){ .steps{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="voltar" href="index.html">← Voltar para a vitrine</a>
+
+  <span class="eyebrow">Vitrine aberta</span>
+  <h1>Entrar na vitrine</h1>
+  <p class="lead">Toca em Blumenau ou na região? Teu próximo lançamento entra aqui. Sem taxa,
+  sem exclusividade, sem release de imprensa — é só mandar teu perfil que a página
+  passa a buscar teus lançamentos sozinha, todo dia.</p>
+
+  <div class="steps">
+    <div class="step"><b>01 — Manda teu perfil</b><p>Nome do projeto e o link do teu SoundCloud. Nada de arquivo, nada de cadastro.</p></div>
+    <div class="step"><b>02 — Entra no rodízio</b><p>Todo artista tem o mesmo número de vagas na vitrine, não importa quantos uploads tem.</p></div>
+    <div class="step"><b>03 — Nunca mais precisa lembrar</b><p>Todo dia a página busca teus lançamentos novos e se atualiza sozinha.</p></div>
+  </div>
+
+  <p class="aviso" id="aviso-config" hidden>As inscrições estão sendo ligadas ao formulário novo. O envio por aqui
+  volta já já — enquanto isso, o resto da vitrine continua no ar.</p>
+
+  <form id="form-entrar" novalidate>
+    <label for="nome">Nome do projeto / artista</label>
+    <input class="field" id="nome" name="nome" type="text" required autocomplete="off"
+      placeholder="Ex.: DK">
+    <p class="erro" id="erro-nome"></p>
+
+    <label for="soundcloud">Link do teu perfil no SoundCloud</label>
+    <input class="field" id="soundcloud" name="soundcloud" type="text" required inputmode="url" autocomplete="off"
+      placeholder="soundcloud.com/seu-perfil">
+    <p class="ajuda">Vale o link do perfil (<span lang="en">soundcloud.com/seu-perfil</span>), com ou sem
+    <span lang="en">https://</span>. Link de faixa única não entra — tem que ser o perfil.</p>
+    <p class="erro" id="erro-soundcloud"></p>
+
+    <label for="genero">Gênero principal <span>(opcional)</span></label>
+    <input class="field" id="genero" name="genero" type="text" autocomplete="off"
+      placeholder="Ex.: techno, house, minimal">
+    <p class="erro" id="erro-genero"></p>
+
+    <label for="contato">Contato — Instagram ou WhatsApp <span>(opcional)</span></label>
+    <input class="field" id="contato" name="contato" type="text" autocomplete="off"
+      placeholder="Ex.: @seu.instagram ou (47) 99999-9999">
+    <p class="ajuda">Só para falar contigo se teu perfil não entrar por algum motivo. Não aparece na vitrine.</p>
+    <p class="erro" id="erro-contato"></p>
+
+    <button class="btn" type="submit" id="btn-enviar">Quero entrar na vitrine</button>
+
+    <div class="estado ok" id="estado-ok" role="status" hidden>
+      <b>Recebido!</b> Tua inscrição foi enviada. Na próxima atualização da vitrine teu perfil
+      já entra no rodízio — se ele não aparecer em até 2 dias, fala com a gente pelo Instagram da cena.
+    </div>
+    <div class="estado erro" id="estado-erro" role="alert" hidden>
+      <b>Não deu pra enviar agora.</b> <span id="estado-erro-texto">Tenta de novo em alguns segundos.</span>
+    </div>
+
+    <p class="fallback" id="fallback" hidden>Prefere preencher direto no formulário?
+      <a id="link-formulario" href="#" target="_blank" rel="noopener">Abrir o formulário</a></p>
+  </form>
+
+  <noscript><p>Ativa o JavaScript para enviar tua inscrição por aqui.</p></noscript>
+
+  <footer>Vitrine Local — cena de Blumenau e região. Feito pela crew, pra crew.</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
+  // O formulário antigo foi fechado ("não aceita mais respostas") e aposentado.
+  // Para ligar este front ao formulário NOVO, preencha aqui:
+  //   1. Crie o formulário "Entrar na Vitrine — Vitrine Local" com os 4 campos
+  //      (nome, SoundCloud, gênero, contato) e publique-o.
+  //   2. formId: o ID na URL do formulário (entre /d/e/ e /viewform).
+  //   3. entries: os IDs de cada pergunta (entry.123456789), que aparecem no
+  //      link pré-preenchido do formulário (menu ⋮ > "Obter link pré-preenchido").
+  //   4. viewformUrl: a URL pública do formulário, para o link de fallback.
+  //   5. Ligue as respostas a uma planilha nova e anote o ID dela em
+  //      gerar_vitrine.py (PLANILHA_ID), para a coleta diária ler as inscrições.
+  // Enquanto formId estiver vazio, o envio mostra o aviso acima e não inventa
+  // sucesso — nada é enviado para lugar nenhum.
+  var CONFIG = {
+    formId: '',
+    entries: { nome: '', soundcloud: '', genero: '', contato: '' },
+    viewformUrl: ''
+  };
+
+  var form = document.getElementById('form-entrar');
+  var btn = document.getElementById('btn-enviar');
+  var aviso = document.getElementById('aviso-config');
+  var estadoOk = document.getElementById('estado-ok');
+  var estadoErro = document.getElementById('estado-erro');
+  var estadoErroTexto = document.getElementById('estado-erro-texto');
+  var fallback = document.getElementById('fallback');
+  var linkFormulario = document.getElementById('link-formulario');
+
+  var configurado = Boolean(CONFIG.formId && CONFIG.entries.nome && CONFIG.entries.soundcloud);
+  if (!configurado) { aviso.hidden = false; }
+  if (CONFIG.viewformUrl) {
+    fallback.hidden = false;
+    linkFormulario.href = CONFIG.viewformUrl;
+  }
+
+  function normalizarSoundCloud(valor) {
+    var v = (valor || '').trim();
+    if (!v) { return ''; }
+    if (!/^https?:\/\//i.test(v)) { v = 'https://' + v; }
+    return v;
+  }
+
+  function soundCloudValido(valor) {
+    var v = normalizarSoundCloud(valor);
+    var m = /^https?:\/\/((www|m)\.)?(soundcloud\.com|on\.soundcloud\.com|snd\.sc)\//i.exec(v);
+    if (!m) { return false; }
+    // Tem que ser um perfil (soundcloud.com/alguem), não só o domínio.
+    var resto = v.replace(/^https?:\/\/[^/]+\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    return resto.length > 0;
+  }
+
+  function mostrarErro(campo, idErro, msg) {
+    var el = document.getElementById(idErro);
+    if (el) { el.textContent = msg || ''; }
+    if (campo) { campo.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  }
+
+  function mostrarFalha(msg) {
+    estadoOk.hidden = true;
+    estadoErroTexto.textContent = msg;
+    estadoErro.hidden = false;
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    estadoOk.hidden = true;
+    estadoErro.hidden = true;
+
+    var nome = document.getElementById('nome');
+    var sc = document.getElementById('soundcloud');
+    var genero = document.getElementById('genero');
+    var contato = document.getElementById('contato');
+
+    var ok = true;
+    if (!nome.value.trim()) { mostrarErro(nome, 'erro-nome', 'Conta pra gente o nome do projeto.'); ok = false; }
+    else { mostrarErro(nome, 'erro-nome', ''); }
+
+    sc.value = normalizarSoundCloud(sc.value);
+    if (!sc.value.trim()) { mostrarErro(sc, 'erro-soundcloud', 'Cola o link do teu perfil no SoundCloud.'); ok = false; }
+    else if (!soundCloudValido(sc.value)) { mostrarErro(sc, 'erro-soundcloud', 'Esse link não parece um perfil do SoundCloud. Confere e tenta de novo.'); ok = false; }
+    else { mostrarErro(sc, 'erro-soundcloud', ''); }
+
+    if (!ok) { return; }
+
+    if (!configurado) {
+      mostrarFalha('O formulário novo ainda está sendo ligado. Tenta de novo em breve — tua inscrição não foi enviada.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+
+    var corpo = new URLSearchParams();
+    corpo.append(CONFIG.entries.nome, nome.value.trim());
+    corpo.append(CONFIG.entries.soundcloud, sc.value.trim());
+    if (genero.value.trim() && CONFIG.entries.genero) { corpo.append(CONFIG.entries.genero, genero.value.trim()); }
+    if (contato.value.trim() && CONFIG.entries.contato) { corpo.append(CONFIG.entries.contato, contato.value.trim()); }
+
+    // O envio usa o endpoint de resposta do formulário. A resposta vem opaca
+    // (sem leitura do retorno), então o sucesso aqui significa "enviado sem
+    // erro de rede" — não dá pra confirmar do lado do formulário.
+    fetch('https://docs.google.com/forms/d/e/' + CONFIG.formId + '/formResponse', {
+      method: 'POST', mode: 'no-cors', body: corpo
+    }).then(function () {
+      form.reset();
+      estadoOk.hidden = false;
+      estadoOk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function () {
+      mostrarFalha('Tenta de novo em alguns segundos.');
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = 'Quero entrar na vitrine';
+    });
+  });
+})();
+</script>
+</body>
+</html>
