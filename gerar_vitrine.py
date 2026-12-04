@@ -18,6 +18,13 @@ client = SoundCloud()
 PLANILHA_ID = "1HVBQQ0fZsTBEE6hyIRrjfFaN-GTCY2bU-lbyNFaWyrM"
 URL_DA_PLANILHA = f"https://docs.google.com/spreadsheets/d/{PLANILHA_ID}/export?format=csv"
 
+
+# Perfis removidos a pedido do proprio artista: nunca voltam a vitrine,
+# nem se alguem inscrever o perfil de novo no formulario/planilha.
+# Chave no formato de normalizar(): sem "https://", minusculo.
+# DK — https://soundcloud.com/dksoundresearch — removido a pedido do artista em 04/12/2026.
+PERFIS_EXCLUIDOS = {"soundcloud.com/dksoundresearch"}
+
 # Lista fixa versionada no repo. As inscricoes do formulario entram somadas a ela.
 ARQUIVO_BASE = "artistas.txt"
 
@@ -175,6 +182,9 @@ def carregar_perfis():
             # de novo, pra tirar o rastreio que o link curto traz na cola
             limpa = limpar_url(expandir_curto(limpar_url(url)))
             chave = normalizar(limpa)
+            if chave in PERFIS_EXCLUIDOS:
+                print(f"ignorado (removido a pedido do artista): {limpa}")
+                continue
             if chave and chave not in vistos:
                 vistos.add(chave)
                 perfis.append(limpa)
