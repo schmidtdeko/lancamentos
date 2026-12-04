@@ -53,6 +53,46 @@ def erro(texto):
     """Annotation de erro: destaca a linha no resumo da execucao."""
     print(f"::error::{texto}")
 
+# O SoundCloud devolve o genero como o artista digitou: "Electronic",
+# "Eletronica", "MInimal-Deep-Tech" e "Minimal / Deep Tech" sao o mesmo som
+# com quatro grafias. Sem normalizar, o filtro de genero da pagina vira uma
+# lista de 15 opcoes com 1 faixa cada. Genero desconhecido nao some: volta
+# arrumado (primeira letra maiuscula), pra vitrine nao esconder som de
+# ninguem por causa de grafia.
+_GENEROS_CANONICOS = {
+    "electronic": "Electronic",
+    "eletronica": "Electronic",
+    "eletrônica": "Electronic",
+    "house": "House",
+    "deep house": "Deep House",
+    "tech house": "Tech House",
+    "progressive house": "Progressive House",
+    "techno": "Techno",
+    "trance": "Trance",
+    "dance & edm": "Dance & EDM",
+    "dance/edm": "Dance & EDM",
+    "sample pack": "Sample Pack",
+    "minimal": "Minimal",
+    "indie dance": "Indie Dance",
+}
+
+
+def normalizar_genero(raw):
+    g = (raw or "").strip().lower()
+    if not g:
+        return ""
+    g = re.sub(r"\s+", " ", g)
+    if g in _GENEROS_CANONICOS:
+        return _GENEROS_CANONICOS[g]
+    if "minimal" in g and "deep" in g:
+        return "Minimal / Deep Tech"
+    if "indie dance" in g:
+        return "Indie Dance"
+    if "deep tech" in g:
+        return "Deep Tech"
+    return re.sub(r"[-_/]+", " ", g).title()
+
+
 # Mesmo numero de vagas para todo mundo: quem sobe mais musica nao ganha
 # mais espaco na vitrine por isso. 0 desliga o teto.
 FAIXAS_POR_ARTISTA = 5
@@ -433,7 +473,7 @@ def coletar_lancamentos():
                     "data": track.created_at.strftime("%Y-%m-%d") if track.created_at else "1970-01-01",
                     # duracao diz na hora se e set de 2h ou faixa de 4min
                     "duracao": track.duration or 0,
-                    "genero": (track.genre or "").strip(),
+                    "genero": normalizar_genero(track.genre),
                 })
         except Exception as e:
             # Um perfil ruim (link errado no formulario, conta apagada) nao pode

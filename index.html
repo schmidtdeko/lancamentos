@@ -343,6 +343,21 @@
     color:var(--muted);border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
   }
   .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .chip-genero{
+    display:inline-block;margin-top:10px;padding:3px 9px;border-radius:999px;
+    background:rgba(255,106,19,.12);border:1px solid rgba(255,106,19,.32);
+    color:#ffb083;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .share-btn{
+    display:inline-block;margin:11px 0 0 14px;padding:0;background:none;border:none;
+    font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;
+    border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
+  }
+  .share-btn:hover{color:var(--text);border-color:var(--accent)}
+  .card.oculto{display:none}
+  .grid:not(.list) .card{content-visibility:auto;contain-intrinsic-size:320px 400px}
+  .mais-wrap{display:flex;justify-content:center;margin-top:26px}
+  .mais-wrap[hidden]{display:none}
 
   /* ---------- lista ---------- */
   .grid.list{grid-template-columns:1fr;gap:10px}
@@ -493,6 +508,9 @@
         <select class="field" id="artist" aria-label="Filtrar por artista">
           <option value="">Todos os artistas</option>
         </select>
+        <select class="field" id="genero" aria-label="Filtrar por gênero">
+          <option value="">Todos os gêneros</option>
+        </select>
         <select class="field" id="sort" aria-label="Ordenar">
           <option value="justo">Vitrine justa (rodízio)</option>
           <option value="recent">Mais recentes</option>
@@ -511,6 +529,9 @@
       </div>
 
       <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="mais-wrap" id="mais-wrap" hidden>
+        <button type="button" class="btn btn-lg" id="carregar-mais"></button>
+      </div>
 
       <!-- Índice estático, gravado pelo gerador. Serve a quem está sem
            JavaScript e é o conteúdo que buscador consegue ler da vitrine. -->
@@ -621,6 +642,7 @@
   var elNavCount = document.getElementById('nav-count');
   var elStats = document.getElementById('stats');
   var elArtist = document.getElementById('artist');
+  var elGenero = document.getElementById('genero');
   var elSort = document.getElementById('sort');
   var elQ = document.getElementById('q');
   var elUpdated = document.getElementById('updated');
@@ -654,6 +676,15 @@
   var view = 'grid';
   var playing = null; // card com player aberto
 
+  // "Carregar mais": a vitrine tem 44 faixas e cresce todo dia. Mostrar tudo
+  // de uma vez empurra o rodapé pra longe e baixa 44 capas no 4G; 18 de cada
+  // vez é uma tela e meia no celular, e o resto aparece sem recarregar nada.
+  var LIMITE_INICIAL = 18;
+  var PASSO_MAIS = 18;
+  var limite = LIMITE_INICIAL;
+  var btnMais = document.getElementById('carregar-mais');
+  var wrapMais = document.getElementById('mais-wrap');
+
   var MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 
   /* O CDN do GitHub Pages ignora o cabecalho no-cache e serve versao de ate
@@ -677,6 +708,29 @@
   function capa(u, tamanho) {
     if (!u) return '';
     return u.replace(/-(large|t300x300|t500x500)\.(jpg|jpeg|png)/i, '-' + (tamanho || 't300x300') + '.$2');
+  }
+
+  /* O SoundCloud devolve o gênero como o artista digitou: "Electronic",
+     "Eletrônica", "MInimal-Deep-Tech" e "Minimal / Deep Tech" são o mesmo som
+     com quatro grafias. Sem normalizar, o filtro de gênero vira uma lista
+     de 15 opções com 1 faixa cada. O gerador já normaliza na coleta; aqui
+     é o cinto de segurança pro vitrine.json atual, que ainda tem as grafias
+     antigas até a próxima varredura. */
+  function generoCanon(g) {
+    var s = String(g || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!s) return '';
+    var mapa = {
+      'electronic': 'Electronic', 'eletrônica': 'Electronic', 'eletronica': 'Electronic',
+      'house': 'House', 'deep house': 'Deep House', 'tech house': 'Tech House',
+      'progressive house': 'Progressive House', 'techno': 'Techno', 'trance': 'Trance',
+      'dance & edm': 'Dance & EDM', 'dance/edm': 'Dance & EDM',
+      'sample pack': 'Sample Pack', 'minimal': 'Minimal', 'indie dance': 'Indie Dance'
+    };
+    if (mapa[s]) return mapa[s];
+    if (s.indexOf('minimal') !== -1 && s.indexOf('deep') !== -1) return 'Minimal / Deep Tech';
+    if (s.indexOf('indie dance') !== -1) return 'Indie Dance';
+    if (s.indexOf('deep tech') !== -1) return 'Deep Tech';
+    return s.replace(/[-_\/]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
 
   function parseData(s) {
@@ -724,6 +778,40 @@
       '&show_user=true&show_reposts=false&show_teaser=false&visual=' + (visual ? 'true' : 'false');
   }
 
+  /* Compartilhar uma faixa: no celular abre o menu nativo (WhatsApp,
+     Instagram, copiar...); no desktop copia o link do SoundCloud e avisa.
+     Sem isto, divulgar a vitrine exigia copiar a URL na mão da barra de
+     endereço — e a vitrine existe pra artista ser descoberto. */
+  function compartilhar(url, titulo, btn) {
+    var texto = (titulo || 'Ouça na Vitrine Local') + ' — ' + url;
+    function copiado() {
+      if (!btn) return;
+      var antes = btn.textContent;
+      btn.textContent = 'Link copiado ✓';
+      setTimeout(function () { btn.textContent = antes; }, 2000);
+    }
+    if (navigator.share) {
+      navigator.share({ title: 'Vitrine Local', text: titulo || '', url: url })
+        .catch(function () { /* usuário cancelou o menu: não é erro */ });
+      return;
+    }
+    function copiarFallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copiado(); } catch (e) { window.prompt('Copie o link:', url); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(copiado, copiarFallback);
+    } else {
+      copiarFallback();
+    }
+  }
+
   function pararTudo() {
     if (!playing) return;
     var art = playing.querySelector('.art');
@@ -746,7 +834,7 @@
       var widget = SC.Widget(frame);
       widget.bind(SC.Widget.Events.FINISH, function () {
         var proximo = card.nextElementSibling;
-        while (proximo && !proximo.classList.contains('card')) {
+        while (proximo && (!proximo.classList.contains('card') || proximo.classList.contains('oculto'))) {
           proximo = proximo.nextElementSibling;
         }
         if (!proximo) return;
@@ -858,14 +946,21 @@
   function render() {
     var termo = elQ.value.trim().toLowerCase();
     var art = elArtist.value;
+    var gen = elGenero.value;
     var lista = items.filter(function (it) {
       if (art && it.artista !== art) return false;
+      if (gen) {
+        var g = generoCanon(it.genero);
+        if (gen === '__sem__') { if (g) return false; }
+        else if (g !== gen) return false;
+      }
       if (!termo) return true;
-      return (it.artista + ' ' + it.titulo).toLowerCase().indexOf(termo) !== -1;
+      return (it.artista + ' ' + it.titulo + ' ' + generoCanon(it.genero)).toLowerCase().indexOf(termo) !== -1;
     });
 
     var ordem = elSort.value;
-    var filtrando = !!(art || termo);
+    var filtrando = !!(art || termo || gen);
+    limite = LIMITE_INICIAL;
     if (elLimpar) elLimpar.hidden = !filtrando && ordem === 'justo';
     gravarEstadoURL();
 
@@ -886,6 +981,7 @@
     pararTudo();
 
     if (!lista.length) {
+      if (wrapMais) wrapMais.hidden = true;
       grid.className = 'grid list';
       grid.innerHTML = '<div class="empty"><b>Nada encontrado</b>Tenta outro nome de artista ou de faixa.</div>';
       elCount.textContent = 'Nenhum lançamento com esse filtro.';
@@ -899,21 +995,29 @@
         blocoArte(it) +
         '<div class="card-body">' +
           '<h3 class="card-title">' + esc(it.titulo) + '</h3>' +
+          (generoCanon(it.genero) ? '<span class="chip-genero">' + esc(generoCanon(it.genero)) + '</span>' : '') +
           seloArtista(it) +
           '<p class="card-date">' + [quandoFoi(it._d), duracao(it.duracao), it.genero]
             .filter(Boolean).map(esc).join(' · ') + '</p>' +
           '<a class="card-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a>' +
+          '<button type="button" class="share-btn" aria-label="Compartilhar ' + esc(it.titulo) + '">Compartilhar ↗</button>' +
         '</div>' +
       '</article>';
     }).join('');
 
-    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (card) {
+    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (card, idx) {
       var it = lista[+card.dataset.i];
+      if (idx >= limite) card.classList.add('oculto');
       var btn = card.querySelector('.play');
       if (btn && it) btn.addEventListener('click', function () { tocar(card, it.url); });
+      var sh = card.querySelector('.share-btn');
+      if (sh && it) sh.addEventListener('click', function () { compartilhar(it.url, it.titulo + ' — ' + it.artista, sh); });
     });
+    atualizarMais(lista.length);
 
-    if (ordem === 'justo' && !filtrando && lista.length < items.length) {
+    if (lista.length > limite) {
+      elCount.textContent = 'Mostrando ' + limite + ' de ' + lista.length + ' faixas — carrega mais abaixo.';
+    } else if (ordem === 'justo' && !filtrando && lista.length < items.length) {
       elCount.textContent = lista.length + ' faixas em rodízio — no máximo ' +
         MAX_POR_ARTISTA + ' por artista, pra ninguém dominar a vitrine. ' +
         'Escolha um artista no filtro pra ver tudo dele.';
@@ -922,6 +1026,32 @@
     } else {
       elCount.textContent = 'Mostrando ' + lista.length + ' de ' + items.length + ' faixas.';
     }
+  }
+
+  /* "Carregar mais" só revela os cards que já estão no DOM: não re-renderiza
+     (re-renderizar pararia o player de quem está ouvindo) e não baixa nada
+     novo — as capas já vieram com lazy loading. */
+  function atualizarMais(total) {
+    if (!wrapMais || !btnMais) return;
+    var restantes = total - limite;
+    if (restantes <= 0) { wrapMais.hidden = true; return; }
+    wrapMais.hidden = false;
+    btnMais.textContent = 'Carregar mais (' + restantes + ' restantes)';
+  }
+
+  function mostrarMais() {
+    limite += PASSO_MAIS;
+    var cards = grid.querySelectorAll('.card');
+    for (var i = 0; i < cards.length && i < limite; i++) cards[i].classList.remove('oculto');
+    var total = emFoco.length;
+    if (total > limite) {
+      elCount.textContent = 'Mostrando ' + limite + ' de ' + total + ' faixas — carrega mais abaixo.';
+    } else {
+      elCount.textContent = total === items.length
+        ? total + ' faixas de ' + nArtistas + ' perfis da cena.'
+        : 'Mostrando ' + total + ' de ' + items.length + ' faixas.';
+    }
+    atualizarMais(total);
   }
 
   /* Escolhe o destaque do dia entre um artista de cada, rodando pelo dia do
@@ -968,10 +1098,15 @@
           .filter(Boolean).map(esc).join(' · ') + '</p>' +
         '<div class="feature-actions">' +
           '<a class="btn btn-primary" href="' + esc(alvo.url) + '" target="_blank" rel="noopener">Ouvir no SoundCloud</a>' +
+          '<button type="button" class="btn" id="feature-share">Copiar link da faixa</button>' +
           '<a class="btn" href="#lancamentos">Ver todos os lançamentos</a>' +
         '</div>' +
       '</div>';
     sec.hidden = false;
+    var btnShare = document.getElementById('feature-share');
+    if (btnShare) btnShare.addEventListener('click', function () {
+      compartilhar(alvo.url, alvo.titulo + ' — ' + alvo.artista, btnShare);
+    });
   }
 
   function stats() {
@@ -983,9 +1118,13 @@
     });
     var nArt = Object.keys(artistas).length;
     nArtistas = nArt;
+    var generos = {};
+    items.forEach(function (it) { var g = generoCanon(it.genero); if (g) generos[g] = 1; });
+    var nGen = Object.keys(generos).length;
     var dados = [
       [items.length, 'faixas na vitrine'],
       [nArt, nArt === 1 ? 'artista da cena' : 'artistas da cena'],
+      [nGen, nGen === 1 ? 'gênero na vitrine' : 'gêneros na vitrine'],
       [maisNovo ? quandoFoi(maisNovo) : '—', 'lançamento mais novo']
     ];
     elStats.innerHTML = dados.map(function (d) {
@@ -996,15 +1135,43 @@
   }
 
   function preencherArtistas() {
-    var nomes = [];
-    items.forEach(function (it) { if (nomes.indexOf(it.artista) === -1) nomes.push(it.artista); });
+    var contagem = {};
+    items.forEach(function (it) { contagem[it.artista] = (contagem[it.artista] || 0) + 1; });
+    var nomes = Object.keys(contagem);
     nomes.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
     nomes.forEach(function (n) {
       var o = document.createElement('option');
       o.value = n;
-      o.textContent = n;
+      o.textContent = n + ' (' + contagem[n] + ')';
       elArtist.appendChild(o);
     });
+  }
+
+  /* Gêneros com contagem, do mais presente ao menos presente. "Sem gênero"
+     é uma opção de verdade: 17 das 44 faixas não têm gênero no SoundCloud,
+     e escondê-las do filtro seria esconder o trabalho do artista. */
+  function preencherGeneros() {
+    var contagem = {};
+    var semGenero = 0;
+    items.forEach(function (it) {
+      var g = generoCanon(it.genero);
+      if (!g) { semGenero++; return; }
+      contagem[g] = (contagem[g] || 0) + 1;
+    });
+    var nomes = Object.keys(contagem);
+    nomes.sort(function (a, b) { return contagem[b] - contagem[a] || a.localeCompare(b, 'pt-BR'); });
+    nomes.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n;
+      o.textContent = n + ' (' + contagem[n] + ')';
+      elGenero.appendChild(o);
+    });
+    if (semGenero > 0) {
+      var o2 = document.createElement('option');
+      o2.value = '__sem__';
+      o2.textContent = 'Sem gênero (' + semGenero + ')';
+      elGenero.appendChild(o2);
+    }
   }
 
   function skeleton() {
@@ -1033,6 +1200,7 @@
     var p = new URLSearchParams();
     if (elQ.value.trim()) p.set('q', elQ.value.trim());
     if (elArtist.value) p.set('artista', elArtist.value);
+    if (elGenero.value) p.set('genero', elGenero.value);
     if (elSort.value && elSort.value !== 'justo') p.set('ordem', elSort.value);
     if (view === 'list') p.set('modo', 'lista');
     var qs = p.toString();
@@ -1049,6 +1217,10 @@
     if (art && elArtist.querySelector('option[value="' + art.replace(/"/g, '') + '"]')) {
       elArtist.value = art;
     }
+    var gen = p.get('genero');
+    if (gen && elGenero.querySelector('option[value="' + gen.replace(/"/g, '') + '"]')) {
+      elGenero.value = gen;
+    }
     if (p.get('modo') === 'lista') setView('list');
     marcarRoster();
   }
@@ -1058,10 +1230,13 @@
     debounce = setTimeout(render, 130);
   });
   elArtist.addEventListener('change', function () { marcarRoster(); render(); });
+  elGenero.addEventListener('change', render);
+  if (btnMais) btnMais.addEventListener('click', mostrarMais);
   elSort.addEventListener('change', render);
   if (elLimpar) elLimpar.addEventListener('click', function () {
     elQ.value = '';
     elArtist.value = '';
+    elGenero.value = '';
     elSort.value = 'justo';
     marcarRoster();
     render();
@@ -1159,6 +1334,7 @@
       });
       stats();
       preencherArtistas();
+      preencherGeneros();
       aplicarEstadoURL();
       destaque();
       render();
