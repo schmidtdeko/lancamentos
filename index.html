@@ -478,7 +478,7 @@
     <a class="nav-link" href="#top10">Top 10</a>
     <a class="nav-link" href="#agenda">Agenda</a>
     <span class="nav-count" id="nav-count"></span>
-    <a class="btn btn-primary" href="#entrar"><span class="only-wide">Quero entrar na vitrine</span><span class="only-narrow">Entrar na vitrine</span></a>
+    <a class="btn btn-primary" href="entrar.html"><span class="only-wide">Quero entrar na vitrine</span><span class="only-narrow">Entrar na vitrine</span></a>
   </div>
 </nav>
 
@@ -497,7 +497,7 @@
         <a class="btn btn-primary btn-lg" href="#lancamentos">Ouvir os lançamentos</a>
         <a class="btn btn-lg" href="#playlist" id="btn-playlist-hero">▶ Ouvir playlist da semana</a>
         <a class="btn btn-lg" href="#agenda">Ver a agenda</a>
-        <a class="btn btn-lg" href="#entrar">Colocar meu som aqui</a>
+        <a class="btn btn-lg" href="entrar.html">Colocar meu som aqui</a>
       </div>
       <div class="stats" id="stats"></div>
     </div>
@@ -563,9 +563,7 @@
         <strong>não é um ranking de popularidade</strong>: ele ordena as faixas por data de
         lançamento (mais recente primeiro); em empate de data, vem primeiro o artista com
         mais faixas na vitrine, depois A–Z. A posição é só a ordem nessa lista. Nenhum
-        play, ouvinte ou posição externa foi inventado — o critério está em
-        <code>curadoria.js</code> (<code>top10</code>) e é testado por
-        <code>test_curadoria.js</code>.
+        play, ouvinte ou posição externa foi inventado.
       </p>
       <ol class="top10-list" id="top10-lista"></ol>
 
@@ -692,12 +690,9 @@
         <div class="rule"></div>
       </div>
       <p class="nota-criterio">
-        Curadoria por casa (<code>casas.json</code>): só entram eventos de casas com status
-        <strong>divulgar</strong>. Casa com status <strong>não divulgar</strong> nunca aparece,
-        nem que uma fonte genérica traga o evento dela — o filtro está em
-        <code>curadoria.js</code> e é testado por <code>test_curadoria.js</code>.
-        Eventos passados somem sozinhos. Cada evento foi conferido na fonte antes de
-        entrar: data, lineup e link de ingresso.
+        Onde a cena se encontra — só casas com divulgação liberada. Cada evento foi
+        conferido antes de entrar: data, lineup e link de ingresso. Eventos passados
+        somem sozinhos.
       </p>
       <div class="toolbar">
         <label class="filtro-casa">Casa
@@ -749,8 +744,8 @@
         </p>
         <div class="steps">
           <div class="step">
-            <b>01 — Preenche o formulário</b>
-            <p>Nome do projeto e o link do teu SoundCloud. Nada de arquivo, nada de cadastro.</p>
+            <b>01 — Preenche aqui mesmo</b>
+            <p>Nome do projeto e o link do teu SoundCloud, direto aqui na página. Nada de arquivo, nada de cadastro.</p>
           </div>
           <div class="step">
             <b>02 — Entra no rodízio</b>
@@ -762,8 +757,7 @@
           </div>
         </div>
         <div class="cta-actions">
-          <!-- O destino deste botão vem da constante FORMULARIO no script lá embaixo -->
-          <a class="btn btn-primary btn-lg" href="#" id="cta-formulario" hidden>Preencher o formulário</a>
+          <a class="btn btn-primary btn-lg" href="entrar.html">Preencher o formulário</a>
         </div>
       </div>
     </div>
@@ -812,12 +806,10 @@
 
   // ======================= CONFIGURAÇÃO =======================
 
-  // Link PÚBLICO do formulário de inscrição ("Artistas Vitrine SoundCloud").
-  // É o único canal de contato da página — nenhum e-mail ou telefone é exposto.
-  // Precisa ser a URL /viewform; a que termina em /edit é a de edição e daria
-  // a qualquer visitante o poder de mexer nas perguntas e ler as respostas.
-  // Vazio esconde o botão em vez de deixar um link morto.
-  var FORMULARIO = 'https://docs.google.com/forms/d/e/1FAIpQLSdxrJa-7DnyYE0aO0xOUi46LXCDDwmiTDNR2IuaRRXdVtUJXw/viewform';
+  // A inscrição agora acontece na página própria entrar.html, com o visual da
+  // vitrine. O formulário antigo do Google (link morto) foi aposentado: nenhum
+  // botão daqui aponta mais para ele. A configuração do formulário novo
+  // (formId + entry.*) vive no topo do script de entrar.html.
 
   // Teto de faixas por artista na vitrine justa. Quem tem 17 upload não ocupa
   // 17 vagas. 0 desliga o teto (aí todo mundo aparece inteiro, só intercalado).
@@ -1347,7 +1339,7 @@
       console.error('Falha ao carregar agenda:', err);
       if (elAgendaCount) elAgendaCount.textContent = 'Não deu pra carregar a agenda.';
       elAgendaLista.innerHTML = '<div class="empty"><b>Agenda indisponível agora</b>' +
-        'Os arquivos <code>casas.json</code> e <code>eventos.json</code> não responderam. Recarrega a página.</div>';
+        'A agenda não respondeu agora. Recarrega a página.</div>';
     });
   }
 
@@ -1519,14 +1511,6 @@
   mostrarFrescor();
   carregarAgenda();
 
-  var elForm = document.getElementById('cta-formulario');
-  if (FORMULARIO) {
-    elForm.href = FORMULARIO;
-    elForm.target = '_blank';
-    elForm.rel = 'noopener';
-    elForm.hidden = false;
-  }
-
   skeleton();
 
   fetch(semCache('vitrine.json'))
@@ -1555,7 +1539,7 @@
       console.error('Falha ao carregar vitrine.json:', err);
       grid.className = 'grid list';
       grid.innerHTML = '<div class="empty"><b>Não deu pra carregar a vitrine</b>' +
-        'O arquivo <code>vitrine.json</code> não respondeu. Se você acabou de publicar, espera o deploy do Pages e recarrega.</div>';
+        'A vitrine não respondeu agora. Espera um pouco e recarrega a página.</div>';
       elCount.textContent = 'Erro ao carregar.';
     });
 })();

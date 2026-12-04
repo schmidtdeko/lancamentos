@@ -114,11 +114,40 @@ com eventos de casas desconhecidas, sem perder nenhum evento real do DOCK.
 
 ## Entrar na vitrine
 
-Preencha o formulário no site com nome do projeto e link do perfil no
-SoundCloud. Não há taxa nem exclusividade. O link precisa ser do perfil
+A inscrição é feita na página própria `entrar.html`, com o visual da vitrine:
+nome do projeto, link do perfil no SoundCloud, gênero principal e contato
+(Instagram ou WhatsApp, opcionais). O link do SoundCloud é validado na hora
+(aceita com ou sem `https://`, `www.` e `m.`) e o envio vai direto para o
+formulário novo, sem sair para a página do Google. O formulário antigo foi
+fechado pelo Google ("não aceita mais respostas") e aposentado — nenhum botão
+do site aponta mais para ele.
+
+> **Passo manual que falta (o formulário novo ainda não existe):** a criação
+> do formulário pela API do Google Forms falhou 8 vezes com erro 500
+> ("Internal error"), e as contas do Google Sheets e do Google Drive não
+> estão conectadas neste ambiente — sem elas não dá para ligar as respostas
+> a uma planilha automaticamente. Para terminar a ligação:
+> 1. Crie no Google Forms o formulário "Entrar na Vitrine — Vitrine Local"
+>    com os 4 campos (nome, SoundCloud, gênero, contato) e publique-o.
+> 2. Pegue o `formId` e os `entry.*` de cada pergunta (link pré-preenchido) e
+>    preencha o bloco `CONFIG` no topo do script de `entrar.html`.
+> 3. No formulário, ligue as respostas a uma planilha nova, compartilhe-a
+>    como "Qualquer pessoa com o link: Leitor" e troque o `PLANILHA_ID` em
+>    `gerar_vitrine.py` pelo ID da planilha nova. Até lá, a coleta diária
+>    continua lendo a planilha antiga e `entrar.html` mostra o aviso de que
+>    as inscrições estão sendo ligadas — sem inventar sucesso no envio.
+> 4. Faça uma inscrição de teste marcada como TESTE, confira que ela chegou
+>    nas respostas/planilha e remova-a depois.
+
+Não há taxa nem exclusividade. O link precisa ser do perfil
 (`soundcloud.com/artista`); links curtos (`on.soundcloud.com/...`) são
 expandidos automaticamente. Se o perfil não entrar, o motivo aparece no log
 da execução (ver abaixo).
+
+**Regra de texto visível:** a página nunca mostra nomes de arquivos internos
+ao visitante (nada de `casas.json`, `curadoria.js`, `test_curadoria.js`,
+`vitrine.json` etc. na tela, nem nas mensagens de erro). Detalhes técnicos
+ficam só neste README e em comentários de código.
 
 ## Avisos e logs (issue #1)
 
