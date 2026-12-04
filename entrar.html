@@ -5,63 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrar na vitrine — Vitrine Local</title>
 <meta name="description" content="Toca em Blumenau? Coloca teu som na Vitrine Local: nome do projeto e link do teu SoundCloud, sem taxa e sem exclusividade.">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://schmidtdeko.github.io/lancamentos/entrar.html">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* Mesmo sistema da vitrine: preto puro, uma superfície, UM acento (laranja).
+     Space Grotesk para display, Space Mono para dados e rótulos. */
   :root{
-    --bg:#0a0a0c; --bg-2:#101016; --surface:rgba(255,255,255,.045);
-    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
-    --text:#f5f5f7; --muted:#9a9aa6; --muted-2:#6e6e7a;
-    --accent:#ff6a13; --accent-2:#ff2d7e;
-    --grad:linear-gradient(115deg,#ff6a13,#ff2d7e);
-    --radius:16px; --maxw:760px;
+    --bg:#000000; --bg-2:#0a0a0a; --surface:#111111; --surface-2:#181818;
+    --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0; --muted:#a3a3ad; --muted-2:#8a8a96;
+    --accent:#ff6a13; --accent-text:#ffb083;
+    --radius:3px; --maxw:760px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:'Archivo',system-ui,sans-serif;line-height:1.55}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.55;-webkit-font-smoothing:antialiased}
   a{color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    background:var(--accent);color:#000;font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:2px;
+  }
+  .skip-link:focus{top:12px}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:24px 20px 64px}
-  .voltar{display:inline-block;margin:8px 0 28px;color:var(--muted);text-decoration:none;font-weight:600}
+  .voltar{display:inline-block;margin:8px 0 28px;color:var(--muted);text-decoration:none;font-weight:700;font-family:var(--font-mono);font-size:13px}
   .voltar:hover{color:var(--text)}
-  .eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-  h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:10px 0 12px;font-weight:900}
-  .lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+  .eyebrow{display:inline-block;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);border:1px solid rgba(255,106,19,.45);padding:7px 12px;border-radius:2px}
+  h1{font-size:clamp(2.4rem,8vw,3.6rem);line-height:.95;margin:18px 0 12px;font-weight:700;letter-spacing:-.03em;text-transform:uppercase}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 28px;max-width:56ch}
   .steps{display:grid;gap:12px;margin:0 0 32px}
-  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
-  .step b{display:block;font-size:15px;margin-bottom:4px}
+  .step{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:var(--radius);padding:16px 18px}
+  .step b{display:block;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
   .step p{margin:0;color:var(--muted);font-size:14.5px}
-  form{background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--radius);padding:24px}
+  form{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);padding:24px}
   label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
   label:first-child{margin-top:0}
   label span{color:var(--muted);font-weight:500}
-  .field{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px}
-  .field:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .field{width:100%;background:#000;border:1px solid var(--line-2);border-radius:2px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px;min-height:48px}
+  .field:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
   .field[aria-invalid="true"]{border-color:#ff4d4d}
   .ajuda{color:var(--muted-2);font-size:13px;margin:6px 0 0}
   .erro{color:#ff8a8a;font-size:13.5px;margin:6px 0 0;min-height:1em}
-  .btn{display:inline-block;border:0;border-radius:999px;background:var(--grad);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:14px 28px;cursor:pointer;margin-top:22px}
+  .btn{display:inline-block;border:1px solid var(--accent);border-radius:2px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:16px;padding:14px 28px;cursor:pointer;margin-top:22px;min-height:52px}
+  .btn:hover{background:#ff7d33;border-color:#ff7d33}
   .btn:disabled{opacity:.55;cursor:wait}
-  .estado{border-radius:12px;padding:16px 18px;margin-top:20px;font-size:15px}
+  .estado{border-radius:2px;padding:16px 18px;margin-top:20px;font-size:15px}
   .estado.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4)}
   .estado.erro{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.45)}
   .estado[hidden]{display:none}
   .fallback{margin-top:16px;color:var(--muted);font-size:14px}
   .fallback[hidden]{display:none}
-  .aviso{border:1px solid rgba(255,106,19,.5);background:rgba(255,106,19,.08);border-radius:12px;padding:14px 16px;margin:0 0 24px;font-size:14.5px}
+  .fallback a{color:var(--accent-text);border-bottom:1px solid var(--accent)}
+  .aviso{border:1px solid rgba(255,106,19,.5);background:rgba(255,106,19,.08);border-radius:2px;padding:14px 16px;margin:0 0 24px;font-size:14.5px}
   .aviso[hidden]{display:none}
   footer{color:var(--muted-2);font-size:13px;margin-top:40px}
   @media (min-width:640px){ .steps{grid-template-columns:repeat(3,1fr)} }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#form-entrar">Pular para o formulário</a>
 <main class="wrap">
   <a class="voltar" href="index.html">← Voltar para a vitrine</a>
 
   <span class="eyebrow">Vitrine aberta</span>
-  <h1>Entrar na vitrine</h1>
+  <h1>Entrar na <span>vitrine</span></h1>
   <p class="lead">Toca em Blumenau ou na região? Teu próximo lançamento entra aqui. Sem taxa,
   sem exclusividade, sem release de imprensa — é só mandar teu perfil que a página
   passa a buscar teus lançamentos sozinha, todo dia.</p>
@@ -119,6 +133,7 @@
 </main>
 
 <script>
+
 (function () {
   'use strict';
 

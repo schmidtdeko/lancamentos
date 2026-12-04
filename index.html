@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vitrine Local — lançamentos da crew de Blumenau e região</title>
 <meta name="description" content="Os lançamentos mais recentes dos produtores e DJs de Blumenau e região. Atualizado todo dia, direto do SoundCloud.">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vitrine Local">
 <meta property="og:url" content="https://schmidtdeko.github.io/lancamentos/">
@@ -38,165 +38,180 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* VØID dark editorial: preto puro, uma superfície, UM acento (laranja).
+     Sem gradiente, sem neon roxo, sem canto arredondado grande. Display em
+     Space Grotesk, dados e rótulos em Space Mono. */
   :root{
-    --bg:#0a0a0c;
-    --bg-2:#101016;
-    --surface:rgba(255,255,255,.045);
-    --surface-2:rgba(255,255,255,.075);
-    --line:rgba(255,255,255,.09);
-    --line-2:rgba(255,255,255,.16);
-    --text:#f5f5f7;
-    --muted:#9a9aa6;
-    --muted-2:#6e6e7a;
+    --bg:#000000;
+    --bg-2:#0a0a0a;
+    --surface:#111111;
+    --surface-2:#181818;
+    --line:rgba(255,255,255,.14);
+    --line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0;
+    --muted:#a3a3ad;
+    --muted-2:#8a8a96;
     --accent:#ff6a13;
-    --accent-2:#ff2d7e;
-    --grad:linear-gradient(115deg,#ff6a13,#ff2d7e);
-    --radius:16px;
+    --accent-soft:rgba(255,106,19,.13);
+    --accent-text:#ffb083;
+    --radius:3px;
     --maxw:1240px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
     --ease:cubic-bezier(.2,.7,.3,1);
   }
 
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font-family:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-family:var(--font-display);
     font-size:15px;
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
+  body.tem-player{padding-bottom:72px}
   img{max-width:100%;display:block}
   a{color:inherit;text-decoration:none}
   button,input,select{font:inherit;color:inherit}
-  ::selection{background:var(--accent);color:#fff}
+  ::selection{background:var(--accent);color:#000}
 
-  /* luz de fundo + grão, sem depender de nenhuma imagem no repo */
-  body::before{
-    content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background:
-      radial-gradient(60rem 34rem at 12% -8%, rgba(255,106,19,.20), transparent 62%),
-      radial-gradient(52rem 30rem at 92% 4%, rgba(255,45,126,.16), transparent 60%),
-      radial-gradient(70rem 40rem at 50% 108%, rgba(120,60,255,.10), transparent 66%),
-      var(--bg);
-  }
+  /* grão sutil sobre o preto puro, sem nenhuma cor de fundo */
   body::after{
-    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.038;
+    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  section{scroll-margin-top:76px}
 
-  /* ---------- nav ---------- */
+  /* ---------- nav fixa ---------- */
   .nav{
     position:sticky;top:0;z-index:50;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    background:rgba(10,10,12,.72);
+    background:rgba(0,0,0,.92);
     border-bottom:1px solid var(--line);
   }
-  .nav-in{display:flex;align-items:center;gap:16px;height:62px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em;font-size:16px;white-space:nowrap;min-width:0}
+  .nav-in{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:16px;white-space:nowrap;flex:0 0 auto}
   .brand-mark{
-    width:30px;height:30px;border-radius:9px;background:var(--grad);
-    display:grid;place-items:center;font-size:15px;flex:0 0 auto;
-    box-shadow:0 6px 18px rgba(255,106,19,.32);
+    width:30px;height:30px;background:var(--accent);color:#000;
+    display:grid;place-items:center;font-size:17px;font-weight:700;border-radius:2px;
   }
-  .brand span{opacity:.5;font-weight:600}
-  .nav-spacer{flex:1}
-  .nav-count{color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-  .only-wide{display:inline}
-  .only-narrow{display:none}
-  @media (max-width:720px){
-    .nav-count{display:none}
-    .brand span{display:none}
-    .nav-in{gap:10px}
-    .nav .btn{padding:9px 14px;font-size:13.5px}
-    .only-wide{display:none}
-    .only-narrow{display:inline}
-  }
+  .brand small{font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.08em}
+  .nav-links{display:flex;align-items:center;gap:18px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-link{font-family:var(--font-mono);font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap;padding:6px 0}
+  .nav-link:hover{color:var(--text)}
+  .nav-count{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  @media (max-width:900px){.nav-count{display:none}.brand small{display:none}}
+  @media (max-width:720px){.nav-in{gap:12px}.nav .btn{padding:10px 14px;font-size:13px}}
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border:1px solid var(--line-2);background:var(--surface);
-    padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;
+    padding:11px 18px;border-radius:2px;font-size:14px;font-weight:700;
     cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease);
-    white-space:nowrap;
+    white-space:nowrap;min-height:44px;
   }
-  .btn:hover{background:var(--surface-2);border-color:rgba(255,255,255,.28)}
+  .btn:hover{background:var(--surface-2);border-color:var(--text)}
   .btn:active{transform:translateY(1px)}
-  .btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(255,106,19,.28)}
-  .btn-primary:hover{background:var(--grad);filter:brightness(1.08)}
-  .btn-lg{padding:13px 24px;font-size:15px}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
+  .btn-primary:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn-lg{padding:14px 24px;font-size:15px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
   .skip-link{
     position:absolute;left:16px;top:-60px;z-index:100;
-    background:var(--grad);color:#fff;font-weight:700;font-size:14px;
-    padding:10px 16px;border-radius:999px;transition:top .18s var(--ease);
+    background:var(--accent);color:#000;font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:2px;transition:top .18s var(--ease);
   }
   .skip-link:focus{top:12px}
 
   /* ---------- hero ---------- */
-  .hero{padding:70px 0 44px;position:relative}
+  .hero{padding:64px 0 40px;position:relative;border-bottom:1px solid var(--line)}
   .eyebrow{
     display:inline-flex;align-items:center;gap:9px;
-    font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
-    color:#ffb083;border:1px solid rgba(255,106,19,.32);background:rgba(255,106,19,.09);
-    padding:6px 13px;border-radius:999px;
+    font-family:var(--font-mono);font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-text);border:1px solid rgba(255,106,19,.45);
+    padding:7px 12px;border-radius:2px;
   }
-  .dot{width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.16)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
   .hero h1{
-    margin:22px 0 0;font-weight:900;letter-spacing:-.045em;line-height:.92;
-    font-size:clamp(2.9rem,9.2vw,6.4rem);text-transform:uppercase;
+    margin:26px 0 0;font-weight:700;letter-spacing:-.03em;line-height:.9;
+    font-size:clamp(3.4rem,12vw,8rem);text-transform:uppercase;
   }
-  .hero h1 em{
-    font-style:normal;
-    background:var(--grad);-webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
+  .hero h1 .linha{display:block}
+  .hero h1 .vazado{
+    color:transparent;
+    -webkit-text-stroke:2px var(--text);
+    text-stroke:2px var(--text);
   }
-  .lead{margin:20px 0 0;max-width:52ch;font-size:clamp(1rem,1.6vw,1.15rem);color:#c8c8d2}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  @supports not (-webkit-text-stroke:1px #000){.hero h1 .vazado{color:var(--text)}}
+  .hero h1 .laranja{color:var(--accent)}
+  .lead{margin:22px 0 0;max-width:56ch;font-size:clamp(1rem,1.6vw,1.15rem);color:#c9c9d2}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .hero-links{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+  .hero-links a{
+    font-family:var(--font-mono);font-size:13px;color:var(--muted);
+    border-bottom:1px solid var(--line-2);padding-bottom:2px;
+  }
+  .hero-links a:hover{color:var(--text);border-color:var(--accent)}
 
-  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px;padding-top:26px;border-top:1px solid var(--line)}
+  /* waveform animada do hero: só decoração, sem som */
+  .waveform{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:36px;overflow:hidden}
+  .waveform i{
+    flex:1;min-width:3px;background:var(--accent);border-radius:1px;
+    height:var(--h,50%);transform-origin:bottom;
+    animation:onda 1.15s ease-in-out var(--d,0s) infinite alternate;
+  }
+  .waveform i:nth-child(3n){background:rgba(255,106,19,.45)}
+  @keyframes onda{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+
+  .stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
   .stat{min-width:132px}
-  .stat b{display:block;font-size:clamp(1.5rem,3.4vw,2.05rem);font-weight:900;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-  .stat i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .stat b{display:block;font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat i{font-style:normal;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
 
   /* ---------- seções ---------- */
-  .section{padding:44px 0}
-  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
-  .section-head h2{
-    margin:0;font-size:clamp(1.35rem,2.6vw,1.75rem);font-weight:900;
-    letter-spacing:-.03em;text-transform:uppercase;
+  .section{padding:48px 0}
+  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px}
+  .kicker{
+    margin:0 0 8px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
   }
-  .section-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .section-head h2{
+    margin:0;font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;
+    letter-spacing:-.03em;text-transform:uppercase;line-height:1;
+  }
+  .section-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
   .rule{flex:1;height:1px;background:var(--line);margin-bottom:9px}
 
-  /* ---------- destaque ---------- */
+  /* ---------- destaque do dia, em primeiro plano ---------- */
   .feature{
-    display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;
-    border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);overflow:hidden;
-    background:linear-gradient(160deg,rgba(255,106,19,.10),rgba(255,45,126,.05) 45%,transparent 75%),var(--bg-2);
+    display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);overflow:hidden;
+    background:var(--surface);
   }
   @media (max-width:820px){.feature{grid-template-columns:1fr}}
   .feature-art{position:relative;aspect-ratio:1;background:#16161d;border-right:1px solid var(--line)}
   @media (max-width:820px){.feature-art{border-right:none;border-bottom:1px solid var(--line)}}
-  .feature-body{padding:clamp(22px,3.4vw,36px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .feature-body{padding:clamp(24px,3.4vw,40px);display:flex;flex-direction:column;justify-content:center;min-width:0}
   .badge{
     align-self:flex-start;display:inline-flex;align-items:center;gap:7px;
-    background:var(--grad);color:#fff;font-size:11px;font-weight:900;
-    letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px;
+    background:var(--accent);color:#000;font-family:var(--font-mono);font-size:11.5px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:2px;
   }
   .feature-body h3{
-    margin:16px 0 0;font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:900;
-    letter-spacing:-.035em;line-height:1.06;
+    margin:18px 0 0;font-size:clamp(1.6rem,3.6vw,2.5rem);font-weight:700;
+    letter-spacing:-.03em;line-height:1.05;
   }
-  .feature-artist{margin:12px 0 0;font-size:1.05rem;font-weight:700;color:#ffb083}
-  .feature-meta{margin:6px 0 0;color:var(--muted);font-size:13.5px}
-  .feature-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .feature-artist{margin:12px 0 0;font-size:1.05rem;font-weight:700;color:var(--accent-text)}
+  .feature-meta{margin:8px 0 0;color:var(--muted);font-family:var(--font-mono);font-size:13px}
+  .feature-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
   /* ---------- quem toca aqui ---------- */
   .roster{
@@ -205,15 +220,15 @@
   }
   .roster-item{
     display:flex;align-items:center;gap:9px;
-    padding:7px 15px 7px 7px;border-radius:999px;
+    padding:7px 15px 7px 7px;border-radius:2px;
     border:1px solid var(--line);background:var(--surface);
     font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;
     transition:border-color .18s var(--ease),background .18s var(--ease),transform .18s var(--ease);
   }
-  .roster-item:hover{background:var(--surface-2);border-color:rgba(255,106,19,.5);transform:translateY(-2px)}
+  .roster-item:hover{background:var(--surface-2);border-color:var(--accent);transform:translateY(-2px)}
   .roster-item .avatar{width:30px;height:30px}
   .roster-item[aria-current="true"]{
-    border-color:var(--accent);background:rgba(255,106,19,.13);color:#ffd0b3;
+    border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);
   }
 
   /* ---------- índice estático ---------- */
@@ -244,33 +259,34 @@
   .search{position:relative;flex:1 1 240px;min-width:0}
   .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
   .search input{
-    width:100%;padding:11px 14px 11px 40px;border-radius:11px;
-    background:rgba(0,0,0,.34);border:1px solid var(--line);
+    width:100%;padding:12px 14px 12px 40px;border-radius:2px;
+    background:#000;border:1px solid var(--line);min-height:44px;
   }
   .search input::placeholder{color:var(--muted-2)}
-  .search input:focus{border-color:rgba(255,106,19,.55);outline:none;background:rgba(0,0,0,.5)}
+  .search input:focus{border-color:var(--accent);outline:none;background:#000}
   .field{
-    padding:11px 13px;border-radius:11px;background:rgba(0,0,0,.34);
-    border:1px solid var(--line);cursor:pointer;max-width:100%;
+    padding:11px 13px;border-radius:2px;background:#000;
+    border:1px solid var(--line);cursor:pointer;max-width:100%;min-height:44px;
   }
   .field:hover{border-color:var(--line-2)}
-  .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(0,0,0,.34)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:#000}
   .seg button{
-    background:none;border:none;padding:10px 13px;cursor:pointer;
+    background:none;border:none;padding:10px 13px;cursor:pointer;min-height:44px;min-width:44px;
     color:var(--muted);display:grid;place-items:center;transition:background .16s,color .16s;
   }
   .seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text)}
   .seg button:hover{color:var(--text)}
 
   /* ---------- grade ---------- */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 
   .card{
     border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-    background:var(--bg-2);
+    background:var(--surface);
     transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease);
+    display:flex;flex-direction:column;
   }
-  .card:hover{transform:translateY(-4px);border-color:rgba(255,106,19,.42);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 40px rgba(0,0,0,.6)}
   .art{position:relative;aspect-ratio:1;background:#16161d;overflow:hidden}
   .art img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),filter .3s}
   .card:hover .art img{transform:scale(1.05)}
@@ -280,17 +296,14 @@
   .art-fallback{
     position:absolute;inset:0;display:grid;place-items:center;gap:6px;
     align-content:center;text-align:center;padding:12px;
-    background:
-      radial-gradient(120% 90% at 30% 10%, rgba(255,106,19,.30), transparent 60%),
-      radial-gradient(110% 90% at 80% 90%, rgba(255,45,126,.24), transparent 62%),
-      #191922;
+    background:#191922;
   }
   .art-fallback b{
-    font-size:3.1rem;font-weight:900;line-height:1;letter-spacing:-.04em;
+    font-size:3.1rem;font-weight:700;line-height:1;letter-spacing:-.04em;
     color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.5);
   }
   .art-fallback i{
-    font-style:normal;font-size:10px;font-weight:800;letter-spacing:.16em;
+    font-style:normal;font-family:var(--font-mono);font-size:10px;font-weight:400;letter-spacing:.16em;
     text-transform:uppercase;color:rgba(255,255,255,.55);
   }
   .play{
@@ -304,7 +317,7 @@
   }
   .card:hover .play::before{opacity:1}
   .play-icon{
-    position:relative;width:54px;height:54px;border-radius:50%;background:var(--grad);
+    position:relative;width:54px;height:54px;border-radius:50%;background:var(--accent);
     display:grid;place-items:center;box-shadow:0 8px 26px rgba(0,0,0,.5);
     transform:scale(.82);opacity:0;transition:transform .24s var(--ease),opacity .24s var(--ease);
   }
@@ -312,22 +325,22 @@
   @media (hover:none){.play-icon{transform:scale(1);opacity:.92}}
   .art iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#16161d}
 
-  .card-body{padding:14px 15px 16px}
+  .card-body{padding:16px;display:flex;flex-direction:column;flex:1}
   .card-title{
-    margin:0;font-size:14.5px;font-weight:700;line-height:1.35;
+    margin:0;font-size:15px;font-weight:700;line-height:1.35;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
-  .artista{display:flex;align-items:center;gap:8px;margin:9px 0 0;min-width:0}
+  .artista{display:flex;align-items:center;gap:8px;margin:10px 0 0;min-width:0}
   .avatar{
     width:24px;height:24px;border-radius:50%;flex:0 0 auto;object-fit:cover;
     background:#22222c;border:1px solid var(--line-2);
   }
   .avatar-vazio{
-    display:grid;place-items:center;font-size:11px;font-weight:900;
-    color:rgba(255,255,255,.5);background:linear-gradient(150deg,#1d1d27,#26161f);
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+    color:rgba(255,255,255,.5);background:#1d1d27;
   }
   .artista-nome{
-    font-size:12.5px;font-weight:700;color:#ffb083;
+    font-size:12.5px;font-weight:700;color:var(--accent-text);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
   }
@@ -337,9 +350,14 @@
   .feature-body .avatar{width:40px;height:40px}
   .feature-body .avatar-vazio{font-size:17px}
   .feature-body .artista-nome{font-size:1.05rem;white-space:normal}
-  .card-date{margin:3px 0 0;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-2)}
+  .card-date{margin:4px 0 0;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-2)}
+  .card-acoes{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+  .card-acoes .btn{flex:1;padding:10px 12px;font-size:13.5px}
+  .btn-ouvir{background:var(--accent);border-color:var(--accent);color:#000}
+  .btn-ouvir:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn-share{flex:0 1 auto}
   .card-link{
-    display:inline-block;margin-top:11px;font-size:12px;font-weight:700;
+    display:inline-block;margin-top:12px;font-size:12.5px;font-weight:700;
     color:var(--muted);border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
   }
   .card-link:hover{color:var(--text);border-color:var(--accent)}
@@ -352,6 +370,7 @@
   .grid.list .play-icon{width:38px;height:38px}
   .grid.list .card-body{padding:12px 16px}
   .grid.list .card-title{-webkit-line-clamp:1}
+  .grid.list .card-acoes{padding-top:10px}
   .grid.list .art iframe{position:absolute;inset:0}
   @media (max-width:560px){.grid.list .card{grid-template-columns:76px minmax(0,1fr)}}
 
@@ -362,123 +381,143 @@
   .empty b{display:block;color:var(--text);font-size:1.1rem;margin-bottom:6px}
 
   /* skeleton de carregamento */
-  .sk{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2)}
+  .sk{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
   .sk-art{aspect-ratio:1;background:linear-gradient(100deg,#15151c 30%,#1e1e28 50%,#15151c 70%);background-size:220% 100%;animation:sh 1.3s linear infinite}
-  .sk-l{height:11px;margin:14px 15px 0;border-radius:4px;background:#1a1a22}
+  .sk-l{height:11px;margin:14px 15px 0;border-radius:2px;background:#1a1a22}
   .sk-l.s{width:55%;margin-bottom:16px}
   @keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
-  @media (prefers-reduced-motion:reduce){
-    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
-    .card:hover{transform:none}
-  }
-
-  .nav-link{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
-  .nav-link:hover{color:var(--text)}
 
   /* ---------- top 10 / playlist / agenda ---------- */
   .nota-criterio{
     margin:0 0 22px;max-width:72ch;color:var(--muted);font-size:13.5px;
     border-left:3px solid var(--accent);padding:2px 0 2px 14px;
   }
-  .nota-criterio code{background:var(--surface-2);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .nota-criterio code{background:var(--surface-2);padding:1px 6px;border-radius:2px;font-family:var(--font-mono);font-size:12.5px}
   .top10-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .top10-item{
-    display:grid;grid-template-columns:44px 56px minmax(0,1fr) auto;gap:14px;align-items:center;
-    padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);
+    display:grid;grid-template-columns:52px 56px minmax(0,1fr) auto;gap:14px;align-items:center;
+    padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
   }
-  .top10-item:hover{border-color:rgba(255,106,19,.42)}
-  .rank{font-size:1.7rem;font-weight:900;letter-spacing:-.04em;text-align:center;
-    background:var(--grad);-webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;font-variant-numeric:tabular-nums}
-  .top10-capa{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#16161d}
+  .top10-item:hover{border-color:var(--accent)}
+  .rank{font-size:1.9rem;font-weight:700;letter-spacing:-.04em;text-align:center;
+    color:var(--accent);font-variant-numeric:tabular-nums}
+  .top10-capa{width:56px;height:56px;border-radius:2px;object-fit:cover;background:#16161d}
   .top10-capa-fallback{
-    width:56px;height:56px;border-radius:10px;display:grid;place-items:center;
-    font-size:1.5rem;font-weight:900;background:linear-gradient(150deg,#1d1d27,#26161f);
+    width:56px;height:56px;border-radius:2px;display:grid;place-items:center;
+    font-size:1.5rem;font-weight:700;background:#1d1d27;
   }
   .top10-titulo{margin:0;font-size:14.5px;font-weight:700;line-height:1.35}
-  .top10-meta{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .top10-meta{margin:3px 0 0;font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
   .top10-criterio{margin:2px 0 0;font-size:12px;color:var(--muted-2)}
-  .playlist{margin-top:34px;border:1px solid rgba(255,106,19,.30);border-radius:calc(var(--radius) + 6px);
-    padding:clamp(20px,3.4vw,30px);
-    background:linear-gradient(140deg,rgba(255,106,19,.10),rgba(255,45,126,.06) 48%,transparent 80%),var(--bg-2)}
-  .playlist h3{margin:0;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+  .playlist{margin-top:34px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);
+    padding:clamp(20px,3.4vw,30px);background:var(--surface)}
+  .playlist h3{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
   .playlist p{margin:10px 0 0;color:#cdcdd7;max-width:72ch}
   .playlist-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
-  .playlist-agora{font-size:13px;font-weight:700;color:#ffb083}
+  .playlist-agora{font-family:var(--font-mono);font-size:13px;color:var(--accent-text)}
   .playlist-player{margin-top:20px}
   .playlist-player iframe{width:100%;height:166px;border:0;border-radius:var(--radius);background:#16161d}
   .playlist-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
   .playlist-lista button{
     width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;
-    background:none;border:1px solid transparent;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--text);
+    background:none;border:1px solid transparent;border-radius:2px;padding:10px 12px;cursor:pointer;color:var(--text);min-height:44px;
   }
-  .playlist-lista button:hover{background:var(--surface);border-color:var(--line)}
-  .playlist-lista button[aria-current="true"]{background:rgba(255,106,19,.13);border-color:var(--accent)}
-  .playlist-lista .num{font-weight:900;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .playlist-lista button:hover{background:var(--surface-2);border-color:var(--line)}
+  .playlist-lista button[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .playlist-lista .num{font-family:var(--font-mono);font-weight:700;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
   .playlist-lista .pl-titulo{font-weight:700;font-size:14px}
-  .playlist-lista .pl-artista{color:var(--muted);font-size:13px}
+  .playlist-lista .pl-artista{font-family:var(--font-mono);color:var(--muted);font-size:13px}
 
   /* ---------- agenda ---------- */
   .filtro-casa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
-  #agenda-count{color:var(--muted);font-size:13.5px}
+  #agenda-count{font-family:var(--font-mono);color:var(--muted);font-size:13px}
   .agenda-lista{display:grid;gap:14px}
   .evento{
-    display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;
-    border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);
-    padding:18px;
+    display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+    padding:20px;
   }
   @media (max-width:560px){.evento{grid-template-columns:1fr;gap:10px}}
   .evento-data{text-align:center;border-right:1px solid var(--line);padding-right:18px}
   @media (max-width:560px){.evento-data{text-align:left;border-right:none;padding-right:0;display:flex;gap:10px;align-items:baseline}}
-  .evento-data b{display:block;font-size:2rem;font-weight:900;letter-spacing:-.03em;line-height:1}
-  .evento-data span{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .evento-data i{display:block;font-style:normal;font-size:12px;color:var(--muted-2)}
-  .evento h3{margin:0;font-size:1.1rem;font-weight:900;letter-spacing:-.02em}
+  .evento-data b{display:block;font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .evento-data span{display:block;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .evento-data i{display:block;font-style:normal;font-family:var(--font-mono);font-size:12px;color:var(--muted-2)}
+  .evento h3{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
   .evento-casa{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
-  .evento-casa a{color:#ffb083;border-bottom:1px solid transparent}
+  .evento-casa a{color:var(--accent-text);border-bottom:1px solid transparent}
   .evento-casa a:hover{border-color:currentColor}
   .evento-lineup{margin:10px 0 0;font-size:14px}
-  .evento-lineup b{font-size:11.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .evento-lineup b{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
   .evento-obs{margin:8px 0 0;font-size:13px;color:var(--muted)}
   .evento-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 
   /* ---------- chamada pros DJs ---------- */
   .cta{
     position:relative;overflow:hidden;
-    border:1px solid rgba(255,106,19,.30);border-radius:calc(var(--radius) + 8px);
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
     padding:clamp(30px,5vw,58px);
-    background:linear-gradient(140deg,rgba(255,106,19,.16),rgba(255,45,126,.10) 48%,transparent 80%),var(--bg-2);
+    background:var(--surface);
   }
-  .cta h2{margin:14px 0 0;font-size:clamp(1.6rem,4.2vw,2.7rem);font-weight:900;letter-spacing:-.04em;line-height:1.05;text-transform:uppercase;max-width:20ch}
+  .cta h2{margin:14px 0 0;font-size:clamp(1.6rem,4.2vw,2.7rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;text-transform:uppercase;max-width:20ch}
   .cta p{margin:16px 0 0;max-width:56ch;color:#cdcdd7;font-size:1.02rem}
   .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:34px 0 0}
-  .step{border-top:2px solid rgba(255,106,19,.55);padding-top:14px}
-  .step b{display:block;font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+  .step{border-top:2px solid var(--accent);padding-top:14px}
+  .step b{display:block;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
   .step p{margin:0;font-size:14px;color:#bfbfca;max-width:none}
   .cta-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+
+  /* ---------- player fixo ---------- */
+  .nowbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:#111;border-top:2px solid var(--accent);
+  }
+  .nowbar[hidden]{display:none}
+  .nowbar-in{
+    max-width:var(--maxw);margin:0 auto;padding:10px 20px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .nowbar .sinal{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+  .nowbar-texto{
+    flex:1;min-width:0;font-family:var(--font-mono);font-size:13px;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .nowbar .btn{min-height:40px;padding:8px 16px}
 
   /* ---------- footer ---------- */
   .footer{border-top:1px solid var(--line);margin-top:52px;padding:30px 0 46px;color:var(--muted-2);font-size:13px}
   .footer-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
   .footer a{color:var(--muted);border-bottom:1px solid transparent}
   .footer a:hover{color:var(--text);border-color:var(--accent)}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    .waveform i{animation:none;transform:scaleY(.6)}
+    .card:hover{transform:none}
+  }
 </style>
 </head>
 <body>
 
 <a class="skip-link" href="#lancamentos">Pular para os lançamentos</a>
 
-<nav class="nav">
+<nav class="nav" aria-label="Navegação principal">
   <div class="wrap nav-in">
     <a class="brand" href="#top">
-      <span class="brand-mark">🎧</span>
-      Vitrine Local <span>/ Blumenau</span>
+      <span class="brand-mark" aria-hidden="true">V</span>
+      Vitrine Local <small>/ Blumenau</small>
     </a>
-    <div class="nav-spacer"></div>
-    <a class="nav-link" href="#top10">Top 10</a>
-    <a class="nav-link" href="#agenda">Agenda</a>
+    <div class="nav-links">
+      <a class="nav-link" href="#top10">Top 10</a>
+      <a class="nav-link" href="#playlist">Playlist</a>
+      <a class="nav-link" href="#lancamentos">Lançamentos</a>
+      <a class="nav-link" href="#roster-sec">Quem toca aqui</a>
+      <a class="nav-link" href="#agenda">Agenda</a>
+      <a class="nav-link" href="#entrar">Entrar</a>
+    </div>
     <span class="nav-count" id="nav-count"></span>
-    <a class="btn btn-primary" href="entrar.html"><span class="only-wide">Quero entrar na vitrine</span><span class="only-narrow">Entrar na vitrine</span></a>
+    <a class="btn btn-primary" href="entrar.html">Entrar na vitrine</a>
   </div>
 </nav>
 
@@ -488,57 +527,31 @@
   <header class="hero">
     <div class="wrap">
       <span class="eyebrow"><span class="dot"></span> <span id="frescor">Atualizada automaticamente todo dia</span></span>
-      <h1>Som novo<br>da <em>cena local</em></h1>
+      <h1><span class="linha">Som novo</span><span class="linha vazado">da cena</span><span class="linha laranja">local</span></h1>
       <p class="lead">
         Tudo o que os produtores e DJs de Blumenau e região soltaram por último —
         puxado direto do SoundCloud, sem curadoria de algoritmo e sem gringo na frente.
       </p>
+      <div class="waveform" aria-hidden="true"><i style="--h:42%;--d:0s"></i><i style="--h:78%;--d:.12s"></i><i style="--h:55%;--d:.24s"></i><i style="--h:92%;--d:.06s"></i><i style="--h:38%;--d:.3s"></i><i style="--h:66%;--d:.18s"></i><i style="--h:84%;--d:.42s"></i><i style="--h:50%;--d:.09s"></i><i style="--h:96%;--d:.36s"></i><i style="--h:44%;--d:.21s"></i><i style="--h:70%;--d:.03s"></i><i style="--h:58%;--d:.48s"></i><i style="--h:88%;--d:.15s"></i><i style="--h:36%;--d:.27s"></i><i style="--h:74%;--d:.39s"></i><i style="--h:62%;--d:.07s"></i><i style="--h:98%;--d:.45s"></i><i style="--h:48%;--d:.19s"></i><i style="--h:80%;--d:.31s"></i><i style="--h:54%;--d:.11s"></i><i style="--h:68%;--d:.25s"></i><i style="--h:90%;--d:.05s"></i><i style="--h:40%;--d:.33s"></i><i style="--h:76%;--d:.17s"></i><i style="--h:60%;--d:.43s"></i><i style="--h:86%;--d:.13s"></i><i style="--h:46%;--d:.29s"></i><i style="--h:72%;--d:.01s"></i><i style="--h:52%;--d:.37s"></i><i style="--h:94%;--d:.23s"></i><i style="--h:34%;--d:.47s"></i><i style="--h:64%;--d:.08s"></i><i style="--h:82%;--d:.35s"></i><i style="--h:56%;--d:.16s"></i><i style="--h:70%;--d:.28s"></i><i style="--h:88%;--d:.04s"></i></div>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="#lancamentos">Ouvir os lançamentos</a>
-        <a class="btn btn-lg" href="#playlist" id="btn-playlist-hero">▶ Ouvir playlist da semana</a>
-        <a class="btn btn-lg" href="#agenda">Ver a agenda</a>
-        <a class="btn btn-lg" href="entrar.html">Colocar meu som aqui</a>
+        <a class="btn btn-primary btn-lg" href="#playlist" id="btn-playlist-hero">▶ Ouvir playlist da semana</a>
+        <a class="btn btn-lg" href="entrar.html">Entrar na vitrine</a>
+      </div>
+      <div class="hero-links">
+        <a href="#lancamentos">Ver todos os lançamentos ↓</a>
+        <a href="#agenda">Ver a agenda →</a>
+        <a href="#top10">Top 10 da vitrine ↑</a>
       </div>
       <div class="stats" id="stats"></div>
     </div>
   </header>
 
-  <!-- QUEM TOCA AQUI -->
-  <section class="section" id="roster-sec">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2>Quem toca aqui</h2>
-          <p>Clica num nome pra ver só os lançamentos dele. Ctrl+clique abre o perfil.</p>
-        </div>
-        <div class="rule"></div>
-      </div>
-      <!-- A lista abaixo é gravada pelo gerador a cada coleta: fica no HTML
-           para buscador e leitor de tela verem os artistas sem rodar script. -->
-      <ul class="roster">
-<!-- ROSTER:INICIO -->
-<li><a class="roster-item" href="https://soundcloud.com/wesley-lachouski" data-artista="Wes" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-tcwr1ZSfCVHygscv-MBU2RQ-large.jpg" alt="" loading="lazy" decoding="async"><span>Wes</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/renan-rebou-as" data-artista="Crunchy" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-iFNZdUWKpXG7BVzK-zpyQYw-large.jpg" alt="" loading="lazy" decoding="async"><span>Crunchy</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/dksoundresearch" data-artista="DK" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-RifGBMOCovdSY2x5-AJNnMA-large.jpg" alt="" loading="lazy" decoding="async"><span>DK</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/leomorini" data-artista="Leonardo Morini" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg" alt="" loading="lazy" decoding="async"><span>Leonardo Morini</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/b0nmusiq" data-artista="b0n" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-000303872201-sz7sxd-large.jpg" alt="" loading="lazy" decoding="async"><span>b0n</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/gabriel-walter-iles" data-artista="Gabriel Walter Iles" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-000097632345-gzjbxv-large.jpg" alt="" loading="lazy" decoding="async"><span>Gabriel Walter Iles</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/joao-gielow" data-artista="GuilloF" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-FMQLYu2RB4iyC5yR-eA3J7w-large.jpg" alt="" loading="lazy" decoding="async"><span>GuilloF</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/mosersemh" data-artista="MSR" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-9Ao1anx1mPzWSLuo-zpqqZQ-large.jpg" alt="" loading="lazy" decoding="async"><span>MSR</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/zohermusic" data-artista="Zoher" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg" alt="" loading="lazy" decoding="async"><span>Zoher</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/elrafatavares" data-artista="Rafael Tavares" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-BxtnxIphyRM3qiGl-LIgmKA-large.jpg" alt="" loading="lazy" decoding="async"><span>Rafael Tavares</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/djschure" data-artista="DJ SCHURE" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-9d8ayeGxLvElDLVQ-oXhrqw-large.jpg" alt="" loading="lazy" decoding="async"><span>DJ SCHURE</span></a></li>
-<li><a class="roster-item" href="https://soundcloud.com/zuchimusic" data-artista="Z U C H I" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-Lv5hRvWlGYTAp3X6-YTsXxw-large.jpg" alt="" loading="lazy" decoding="async"><span>Z U C H I</span></a></li>
-<!-- ROSTER:FIM -->
-      </ul>
-    </div>
-  </section>
-
-  <!-- DESTAQUE -->
+  <!-- DESTAQUE DO DIA — em primeiro plano, logo abaixo do hero -->
   <section class="section" id="destaque-sec" hidden>
     <div class="wrap">
       <div class="section-head">
         <div>
+          <p class="kicker">Destaque do dia</p>
           <h2>Na agulha</h2>
           <p>Muda todo dia, um artista por vez. Ninguém fica fixo no topo.</p>
         </div>
@@ -553,6 +566,7 @@
     <div class="wrap">
       <div class="section-head">
         <div>
+          <p class="kicker">01 / Ranking</p>
           <h2>Top 10 da vitrine</h2>
           <p>Os lançamentos mais recentes da cena, numa lista só.</p>
         </div>
@@ -568,6 +582,7 @@
       <ol class="top10-list" id="top10-lista"></ol>
 
       <div class="playlist" id="playlist">
+        <p class="kicker">02 / Fila da semana</p>
         <h3>Playlist da semana</h3>
         <p>
           As 10 faixas mais recentes da vitrine, tocando em sequência no player do
@@ -590,6 +605,7 @@
     <div class="wrap">
       <div class="section-head">
         <div>
+          <p class="kicker">03 / Catálogo</p>
           <h2>Todos os lançamentos</h2>
           <p id="result-count" role="status">Carregando…</p>
         </div>
@@ -679,11 +695,44 @@
     </div>
   </section>
 
+  <!-- QUEM TOCA AQUI -->
+  <section class="section" id="roster-sec">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">04 / A crew</p>
+          <h2>Quem toca aqui</h2>
+          <p>Clica num nome pra ver só os lançamentos dele. Ctrl+clique abre o perfil.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <!-- A lista abaixo é gravada pelo gerador a cada coleta: fica no HTML
+           para buscador e leitor de tela verem os artistas sem rodar script. -->
+      <ul class="roster">
+<!-- ROSTER:INICIO -->
+<li><a class="roster-item" href="https://soundcloud.com/wesley-lachouski" data-artista="Wes" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-tcwr1ZSfCVHygscv-MBU2RQ-large.jpg" alt="" loading="lazy" decoding="async"><span>Wes</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/renan-rebou-as" data-artista="Crunchy" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-iFNZdUWKpXG7BVzK-zpyQYw-large.jpg" alt="" loading="lazy" decoding="async"><span>Crunchy</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/dksoundresearch" data-artista="DK" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-RifGBMOCovdSY2x5-AJNnMA-large.jpg" alt="" loading="lazy" decoding="async"><span>DK</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/leomorini" data-artista="Leonardo Morini" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg" alt="" loading="lazy" decoding="async"><span>Leonardo Morini</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/b0nmusiq" data-artista="b0n" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-000303872201-sz7sxd-large.jpg" alt="" loading="lazy" decoding="async"><span>b0n</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/gabriel-walter-iles" data-artista="Gabriel Walter Iles" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-000097632345-gzjbxv-large.jpg" alt="" loading="lazy" decoding="async"><span>Gabriel Walter Iles</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/joao-gielow" data-artista="GuilloF" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-FMQLYu2RB4iyC5yR-eA3J7w-large.jpg" alt="" loading="lazy" decoding="async"><span>GuilloF</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/mosersemh" data-artista="MSR" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-9Ao1anx1mPzWSLuo-zpqqZQ-large.jpg" alt="" loading="lazy" decoding="async"><span>MSR</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/zohermusic" data-artista="Zoher" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg" alt="" loading="lazy" decoding="async"><span>Zoher</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/elrafatavares" data-artista="Rafael Tavares" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-BxtnxIphyRM3qiGl-LIgmKA-large.jpg" alt="" loading="lazy" decoding="async"><span>Rafael Tavares</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/djschure" data-artista="DJ SCHURE" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-9d8ayeGxLvElDLVQ-oXhrqw-large.jpg" alt="" loading="lazy" decoding="async"><span>DJ SCHURE</span></a></li>
+<li><a class="roster-item" href="https://soundcloud.com/zuchimusic" data-artista="Z U C H I" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-Lv5hRvWlGYTAp3X6-YTsXxw-large.jpg" alt="" loading="lazy" decoding="async"><span>Z U C H I</span></a></li>
+<!-- ROSTER:FIM -->
+      </ul>
+    </div>
+  </section>
+
   <!-- AGENDA -->
   <section class="section" id="agenda">
     <div class="wrap">
       <div class="section-head">
         <div>
+          <p class="kicker">05 / Na pista</p>
           <h2>Agenda</h2>
           <p>Onde a cena se encontra — só casas com divulgação liberada.</p>
         </div>
@@ -703,7 +752,7 @@
         <span id="agenda-count" role="status">Carregando agenda…</span>
       </div>
       <div class="agenda-lista" id="agenda-lista"></div>
-      <noscript>
+<noscript>
         <div class="agenda-lista">
           <article class="evento">
             <div class="evento-data"><b>05</b><span>dez 2026</span><i>sábado</i></div>
@@ -735,7 +784,7 @@
   <section class="section" id="entrar">
     <div class="wrap">
       <div class="cta">
-        <span class="eyebrow">Vitrine aberta</span>
+        <p class="kicker">06 / Vitrine aberta</p>
         <h2>Toca em Blumenau? Teu próximo lançamento entra aqui.</h2>
         <p>
           A vitrine é da cena, não de uma gravadora. Sem taxa, sem exclusividade, sem release de
@@ -771,14 +820,24 @@
   </div>
 </footer>
 
+<!-- Barra fixa com o que está tocando: aparece quando algum player começa
+     e some quando a reprodução para. -->
+<div class="nowbar" id="nowbar" hidden>
+  <div class="nowbar-in">
+    <span class="sinal">Tocando</span>
+    <span class="nowbar-texto" id="nowbar-texto" role="status"></span>
+    <button type="button" class="btn" id="nowbar-parar">Parar</button>
+  </div>
+</div>
+
 <!-- Widget API do SoundCloud: só serve pra saber quando a faixa terminou e
      emendar na próxima. Se não carregar, a página funciona igual. -->
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <!-- Regras de ranking, playlist e curadoria da agenda (Top 10, playlist da
-     semana e o filtro que barra casas com status "nao_divulgar"). O mesmo
-     arquivo e usado pelo teste `node test_curadoria.js`. -->
+     semana e o filtro que barra casas sem divulgação liberada). -->
 <script src="curadoria.js"></script>
 <script>
+
 (function () {
   'use strict';
 
@@ -799,6 +858,9 @@
   var elFiltroCasa = document.getElementById('filtro-casa');
   var elAgendaLista = document.getElementById('agenda-lista');
   var elAgendaCount = document.getElementById('agenda-count');
+  var elNowbar = document.getElementById('nowbar');
+  var elNowbarTexto = document.getElementById('nowbar-texto');
+  var elNowbarParar = document.getElementById('nowbar-parar');
   var playlistFaixas = [];
   var playlistIdx = -1;
   var casasAgenda = [];
@@ -909,6 +971,22 @@
       if (btn) btn.hidden = false;
     }
     playing = null;
+    if (!elPlaylistPlayer || elPlaylistPlayer.hidden || !elPlaylistPlayer.querySelector('iframe')) esconderBarra();
+  }
+
+  /* Barra fixa embaixo da tela: mostra o que está tocando no momento,
+     seja da grade ou da playlist. Some quando tudo para. */
+  function mostrarBarra(texto) {
+    if (!elNowbar) return;
+    if (elNowbarTexto) elNowbarTexto.textContent = texto;
+    elNowbar.hidden = false;
+    document.body.classList.add('tem-player');
+  }
+
+  function esconderBarra() {
+    if (!elNowbar) return;
+    elNowbar.hidden = true;
+    document.body.classList.remove('tem-player');
   }
 
   /* Emenda na próxima faixa quando a atual termina, seguindo a ordem do
@@ -935,6 +1013,33 @@
     }
   }
 
+  /* Compartilhar: usa o menu nativo do celular quando existe; sem ele,
+     copia o link da faixa original e avisa no próprio botão. */
+  function compartilhar(it, btn) {
+    var texto = it.artista + ' — ' + it.titulo;
+    function copiado() {
+      if (!btn) return;
+      var original = btn.textContent;
+      btn.textContent = 'Link copiado';
+      setTimeout(function () { btn.textContent = original; }, 2000);
+    }
+    if (navigator.share) {
+      navigator.share({ title: texto, text: texto, url: it.url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(it.url).then(copiado, copiado);
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = it.url;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    copiado();
+  }
+
   function tocar(card, url) {
     var art = card.querySelector('.art');
     if (!art || art.querySelector('iframe')) return;
@@ -948,6 +1053,8 @@
     var btn = art.querySelector('.play');
     if (btn) btn.hidden = true;
     playing = card;
+    var tocando = emFoco[+card.dataset.i];
+    if (tocando) mostrarBarra('Tocando agora: ' + tocando.artista + ' — ' + tocando.titulo);
     emendarProxima(frame, card);
   }
 
@@ -1078,6 +1185,10 @@
           '<p class="card-date">' + [quandoFoi(it._d), duracao(it.duracao), it.genero]
             .filter(Boolean).map(esc).join(' · ') + '</p>' +
           '<a class="card-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a>' +
+          '<div class="card-acoes">' +
+            '<button type="button" class="btn btn-ouvir">▶ Ouvir</button>' +
+            '<button type="button" class="btn btn-share">Compartilhar</button>' +
+          '</div>' +
         '</div>' +
       '</article>';
     }).join('');
@@ -1086,6 +1197,10 @@
       var it = lista[+card.dataset.i];
       var btn = card.querySelector('.play');
       if (btn && it) btn.addEventListener('click', function () { tocar(card, it.url); });
+      var btnOuvir = card.querySelector('.btn-ouvir');
+      if (btnOuvir && it) btnOuvir.addEventListener('click', function () { tocar(card, it.url); });
+      var btnShare = card.querySelector('.btn-share');
+      if (btnShare && it) btnShare.addEventListener('click', function () { compartilhar(it, btnShare); });
     });
 
     if (ordem === 'justo' && !filtrando && lista.length < items.length) {
@@ -1234,6 +1349,7 @@
         playlistFaixas.length + ': ' + it.artista + ' — ' + it.titulo;
     }
     marcarPlaylist();
+    mostrarBarra('Tocando agora: ' + it.artista + ' — ' + it.titulo + ' · playlist da semana');
     emendarPlaylist(elPlaylistPlayer.querySelector('iframe'));
     elPlaylistPlayer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -1446,6 +1562,14 @@
   var elBtnPlaylistHero = document.getElementById('btn-playlist-hero');
   if (elBtnPlaylistHero) elBtnPlaylistHero.addEventListener('click', function () {
     tocarPlaylist(0);
+  });
+  if (elNowbarParar) elNowbarParar.addEventListener('click', function () {
+    pararTudo();
+    if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }
+    playlistIdx = -1;
+    if (elPlaylistAgora) elPlaylistAgora.textContent = '';
+    marcarPlaylist();
+    esconderBarra();
   });
 
   try {
