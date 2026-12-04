@@ -88,10 +88,16 @@ check('Top 10 NAO inventa plays/ouvintes/posicao externa',
   top.every(function (f) {
     return f.plays === undefined && f.ouvintes === undefined && f.play_count === undefined;
   }));
-check('Empate de data: artista com mais faixas na vitrine vem primeiro',
+check('Empate de data: artista com mais faixas na vitrine vem primeiro (dado sintetico)',
   (function () {
-    var de14 = top.filter(function (f) { return f.data === '2026-10-14'; });
-    return de14.length === 2 && de14[0].titulo.indexOf('FLOPPY') !== -1;
+    var sintetico = [
+      { artista: 'A Pouco', titulo: 'x1', data: '2026-12-01', url: 'https://soundcloud.com/a/x1' },
+      { artista: 'B Muito', titulo: 'y1', data: '2026-12-01', url: 'https://soundcloud.com/b/y1' },
+      { artista: 'B Muito', titulo: 'y2', data: '2026-11-01', url: 'https://soundcloud.com/b/y2' },
+      { artista: 'B Muito', titulo: 'y3', data: '2026-10-01', url: 'https://soundcloud.com/b/y3' }
+    ];
+    var t = Curadoria.top10(sintetico, 2);
+    return t[0].titulo === 'y1' && t[1].titulo === 'x1';
   })());
 
 /* --- 4. Playlist da semana --- */
@@ -101,6 +107,56 @@ check('Playlist da semana tem as 10 faixas mais recentes, na mesma ordem do Top 
   playlist.every(function (f, i) { return f.url === top[i].url; }));
 check('Playlist so aponta para faixas originais no SoundCloud',
   playlist.every(function (f) { return f.url.indexOf('https://soundcloud.com/') === 0; }));
+
+
+/* --- 5. Novos dessa semana + notificacao (gratis) ---
+ * Hoje e 2026-12-04 e a faixa mais recente da vitrine real e de 25/11
+ * (9 dias): "novos dessa semana" com os dados reais tem que estar VAZIO
+ * — nada pode ser inventado para encher a secao. Os casos com novidade
+ * usam dados sinteticos com data relativa a 2026-12-04. */
+var HOJE = '2026-12-04';
+var sinteticoNovos = [
+  { artista: 'Wes', titulo: 'Faixa de hoje', data: '2026-12-04', url: 'https://soundcloud.com/wes/hoje' },
+  { artista: 'b0n', titulo: 'Faixa de 7 dias', data: '2026-11-27', url: 'https://soundcloud.com/b0n/7dias' },
+  { artista: 'Zoher', titulo: 'Faixa de 8 dias', data: '2026-11-26', url: 'https://soundcloud.com/zoher/8dias' },
+  { artista: 'Wes', titulo: 'Faixa futura', data: '2026-12-10', url: 'https://soundcloud.com/wes/futura' },
+  { artista: 'DK', titulo: 'Faixa do DK — NUNCA pode notificar', data: '2026-12-04', url: 'https://soundcloud.com/dksoundresearch/x' }
+];
+check('Novos da semana: so faixas dos ultimos 7 dias (hoje incluido, 8 dias fora, futuro fora)',
+  (function () {
+    var n = Curadoria.novosDaSemana(sinteticoNovos, HOJE);
+    return n.length === 2 && n[0].titulo === 'Faixa de hoje' && n[1].titulo === 'Faixa de 7 dias';
+  })());
+check('Novos da semana com os dados reais esta vazio hoje (mais recente e 25/11, 9 dias) — sem inventar',
+  Curadoria.novosDaSemana(vitrine, HOJE).length === 0);
+check('DK nunca entra nos novos, nem com data de hoje',
+  Curadoria.novosDaSemana(sinteticoNovos, HOJE).every(function (f) { return f.artista !== 'DK'; }));
+check('Mesclar novidades: une data + varredura sem duplicar pela URL',
+  (function () {
+    var daVarredura = [
+      { artista: 'Wes', titulo: 'Faixa de hoje', url: 'https://soundcloud.com/wes/hoje' },
+      { artista: 'MSR', titulo: 'Entrou agora na vitrine', url: 'https://soundcloud.com/msr/nova', data: '2026-10-01' }
+    ];
+    var m = Curadoria.mesclarNovidades(sinteticoNovos, daVarredura, HOJE);
+    return m.length === 3 &&
+      m.filter(function (f) { return f.url === 'https://soundcloud.com/wes/hoje'; }).length === 1 &&
+      m.some(function (f) { return f.titulo === 'Entrou agora na vitrine'; });
+  })());
+check('Novos dos seguidos: so artistas seguidos, sem seguidos a lista e vazia',
+  (function () {
+    var n = Curadoria.novosDaSemana(sinteticoNovos, HOJE);
+    return Curadoria.novosDosSeguidos(n, ['Wes']).length === 1 &&
+      Curadoria.novosDosSeguidos(n, ['b0n']).length === 1 &&
+      Curadoria.novosDosSeguidos(n, []).length === 0 &&
+      Curadoria.novosDosSeguidos(n, ['Crunchy']).length === 0;
+  })());
+check('Contar nao vistos: sino conta so URLs fora da lista de vistos',
+  (function () {
+    var n = Curadoria.novosDaSemana(sinteticoNovos, HOJE);
+    return Curadoria.contarNaoVistos(n, []) === 2 &&
+      Curadoria.contarNaoVistos(n, ['https://soundcloud.com/wes/hoje']) === 1 &&
+      Curadoria.contarNaoVistos(n, n.map(function (f) { return f.url; })) === 0;
+  })());
 
 console.log(falhas === 0
   ? '\nTUDO OK: ' + 'curadoria, Top 10 e playlist validados.'

@@ -205,6 +205,38 @@
     background:var(--accent);color:#000;font-family:var(--font-mono);font-size:11.5px;font-weight:700;
     letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:2px;
   }
+  /* Selo NOVO: faixa lancada nos ultimos 7 dias. Mesmo laranja do site,
+     menor que o badge do destaque, pra caber no card e no Top 10. */
+  .badge-novo{
+    display:inline-flex;align-items:center;
+    background:var(--accent);color:#000;font-family:var(--font-mono);font-size:10.5px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:2px;
+    margin-left:8px;vertical-align:middle;white-space:nowrap;
+  }
+  /* Sino da nav: mostra quantas novidades dos artistas seguidos o
+     visitante ainda nao viu. Sem seguidos ou sem novidade, some. */
+  .sino{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;border:1px solid var(--line-2);background:var(--surface);
+    border-radius:2px;cursor:pointer;color:var(--text);font-size:18px;flex:0 0 auto;
+  }
+  .sino:hover{border-color:var(--accent)}
+  .sino-count{
+    position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;
+    display:grid;place-items:center;background:var(--accent);color:#000;
+    font-family:var(--font-mono);font-size:11px;font-weight:700;border-radius:10px;
+  }
+  /* Aviso de novidade de quem voce segue: faixa laranja, em cima do
+     destaque, so aparece quando ha novidade de artista seguido. */
+  .alerta-novos{
+    border:1px solid var(--accent);border-top:3px solid var(--accent);background:var(--accent-soft);
+    border-radius:var(--radius);padding:18px 20px;margin-top:24px;
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  }
+  .alerta-novos p{margin:0;font-size:15px;line-height:1.5}
+  .alerta-novos p b{color:var(--accent-text)}
+  .alerta-novos .alerta-acoes{display:flex;gap:10px;flex-wrap:wrap}
+  .novos-vazio{color:var(--muted);font-size:15px;line-height:1.6;margin:0}
   .feature-body h3{
     margin:18px 0 0;font-size:clamp(1.6rem,3.6vw,2.5rem);font-weight:700;
     letter-spacing:-.03em;line-height:1.05;
@@ -527,6 +559,10 @@
       <a class="nav-link" href="#entrar">Entrar</a>
     </div>
     <span class="nav-count" id="nav-count"></span>
+    <button type="button" class="sino" id="sino" hidden aria-label="Novidades dos artistas que você segue">
+      <span aria-hidden="true">🔔</span>
+      <span class="sino-count" id="sino-count" hidden>0</span>
+    </button>
     <a class="btn btn-primary" href="entrar.html">Entrar na vitrine</a>
   </div>
 </nav>
@@ -555,6 +591,46 @@
       <div class="stats" id="stats"></div>
     </div>
   </header>
+
+  <!-- AVISO DE NOVIDADE DE QUEM VOCE SEGUE — so aparece quando um artista
+       que voce segue lancou faixa nova. Sem seguidos ou sem novidade, some. -->
+  <div class="wrap">
+    <div class="alerta-novos" id="alerta-seguidos" hidden role="status">
+      <p id="alerta-seguidos-texto"></p>
+      <div class="alerta-acoes">
+        <a class="btn btn-primary" href="#novos" id="alerta-ver">Ver novidades</a>
+        <button type="button" class="btn" id="alerta-fechar">Depois</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOVOS DESSA SEMANA — faixas lancadas nos ultimos 7 dias, mais as que
+       entraram na vitrine na ultima coleta. Sem novidade, mostra o vazio
+       com elegancia, sem inventar lancamento nenhum. -->
+  <section class="section" id="novos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Novidades</p>
+          <h2>Novos dessa semana</h2>
+          <p id="novos-sub">Faixas lançadas nos últimos 7 dias — e as que acabaram de entrar na vitrine.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ol class="top10-list" id="novos-lista"></ol>
+      <p class="novos-vazio" id="novos-vazio" hidden></p>
+      <p class="nota-criterio">
+        Sem servidor, sem cadastro e sem custo: a vitrine compara a data da faixa e
+        a última coleta todo dia, no seu navegador. Ative o sino abaixo pra ser
+        avisado quando um artista que você segue lançar — a notificação só aparece
+        com a página aberta, porque não há servidor mandando push pra fora daqui.
+      </p>
+      <div class="playlist-actions">
+        <button type="button" class="btn btn-primary" id="btn-notificacoes">🔔 Ativar notificações</button>
+        <span class="playlist-agora" id="notificacoes-estado" role="status"></span>
+      </div>
+    </div>
+  </section>
 
   <!-- DESTAQUE DO DIA — em primeiro plano, logo abaixo do hero -->
   <section class="section" id="destaque-sec" hidden>
@@ -880,6 +956,16 @@
   var elNowbar = document.getElementById('nowbar');
   var elNowbarTexto = document.getElementById('nowbar-texto');
   var elNowbarParar = document.getElementById('nowbar-parar');
+  var elNovosLista = document.getElementById('novos-lista');
+  var elNovosVazio = document.getElementById('novos-vazio');
+  var elNovosSub = document.getElementById('novos-sub');
+  var elSino = document.getElementById('sino');
+  var elSinoCount = document.getElementById('sino-count');
+  var elAlertaSeguidos = document.getElementById('alerta-seguidos');
+  var elAlertaTexto = document.getElementById('alerta-seguidos-texto');
+  var elAlertaFechar = document.getElementById('alerta-fechar');
+  var elBtnNotificacoes = document.getElementById('btn-notificacoes');
+  var elNotificacoesEstado = document.getElementById('notificacoes-estado');
   var playlistFaixas = [];
   var playlistIdx = -1;
   var casasAgenda = [];
@@ -1198,7 +1284,8 @@
       return '<article class="card" data-i="' + i + '">' +
         blocoArte(it) +
         '<div class="card-body">' +
-          '<h3 class="card-title">' + esc(it.titulo) + '</h3>' +
+          '<h3 class="card-title">' + esc(it.titulo) +
+            (window.Curadoria && Curadoria.ehNovo(it) ? '<span class="badge-novo">Novo</span>' : '') + '</h3>' +
           seloArtista(it) +
           '<p class="card-date">' + [quandoFoi(it._d), duracao(it.duracao), it.genero]
             .filter(Boolean).map(esc).join(' · ') + '</p>' +
@@ -1300,7 +1387,8 @@
       return '<li class="top10-item">' +
         '<span class="rank" aria-label="Posição ' + it.posicao + '">' + it.posicao + '</span>' +
         arte +
-        '<div><p class="top10-titulo">' + esc(it.titulo) + '</p>' +
+        '<div><p class="top10-titulo">' + esc(it.titulo) +
+          (window.Curadoria && Curadoria.ehNovo(it) ? '<span class="badge-novo">Novo</span>' : '') + '</p>' +
           '<p class="top10-meta"><a href="artista.html?artista=' + encodeURIComponent(it.artista) + '">' +
             esc(it.artista) + '</a> · ' + esc(dataCurta(it._d) || it.data) +
             (it.genero ? ' · ' + esc(it.genero) : '') + '</p>' +
@@ -1324,6 +1412,202 @@
       function (btn) {
         btn.addEventListener('click', function () { tocarPlaylist(+btn.dataset.pl); });
       });
+  }
+
+  /* ---------- Novos dessa semana + notificacao (gratis) ----------
+   * Sem servidor, sem push, sem e-mail, sem cadastro: tudo e calculado
+   * aqui, no navegador, a partir do vitrine.json (data da faixa) e do
+   * status.json (o que entrou na ultima coleta). O sino conta as
+   * novidades dos artistas seguidos que o visitante ainda nao viu; a
+   * lista de vistos e de ja-notificados vive no localStorage, e a
+   * Notification API so dispara com a pagina aberta — nao existe push
+   * pra fora daqui sem um servidor, e a vitrine nao tem um. */
+  var CHAVE_NOVOS_VISTOS = 'vitrine-novos-vistos';
+  var CHAVE_NOTIFICADOS = 'vitrine-notificados';
+  var CHAVE_ALERTA_FECHADO = 'vitrine-alerta-seguidos-fechado';
+  var novosSemana = [];
+  var novosSeguidosLista = [];
+
+  function lerListaLocal(chave) {
+    try {
+      var v = JSON.parse(localStorage.getItem(chave) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function salvarListaLocal(chave, lista) {
+    try { localStorage.setItem(chave, JSON.stringify(lista)); } catch (e) {}
+  }
+
+  function estadoNotificacoes() {
+    if (!('Notification' in window)) return 'sem-suporte';
+    return Notification.permission; /* 'default' | 'granted' | 'denied' */
+  }
+
+  function atualizarBotaoNotificacoes() {
+    if (!elBtnNotificacoes) return;
+    var estado = estadoNotificacoes();
+    if (estado === 'granted') {
+      elBtnNotificacoes.textContent = '🔔 Notificações ativas';
+      if (elNotificacoesEstado) elNotificacoesEstado.textContent =
+        'Ativas neste navegador — aviso quando um artista que você segue lançar, com a página aberta.';
+    } else if (estado === 'denied') {
+      elBtnNotificacoes.textContent = '🔔 Notificações bloqueadas';
+      if (elNotificacoesEstado) elNotificacoesEstado.textContent =
+        'O navegador bloqueou — libere nas configurações do site pra ativar. A seção de novidades continua funcionando.';
+    } else if (estado === 'sem-suporte') {
+      elBtnNotificacoes.hidden = true;
+      if (elNotificacoesEstado) elNotificacoesEstado.textContent =
+        'Este navegador não suporta notificações — a seção de novidades acima continua funcionando.';
+    } else {
+      elBtnNotificacoes.textContent = '🔔 Ativar notificações';
+      if (elNotificacoesEstado) elNotificacoesEstado.textContent = '';
+    }
+  }
+
+  /* Dispara a notificacao local, uma vez por faixa: sem isto, cada
+     recarregada da pagina avisava a mesma faixa de novo. */
+  function notificarLocal(novos) {
+    if (estadoNotificacoes() !== 'granted' || !novos.length) return;
+    var ja = lerListaLocal(CHAVE_NOTIFICADOS);
+    var pendentes = novos.filter(function (f) { return ja.indexOf(f.url) === -1; });
+    if (!pendentes.length) return;
+    var primeiro = pendentes[0];
+    var texto = pendentes.length === 1
+      ? primeiro.artista + ' — ' + primeiro.titulo
+      : pendentes.length + ' lançamentos novos de quem você segue: ' +
+        pendentes.map(function (f) { return f.artista; })
+          .filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
+    try {
+      new Notification('Novo na Vitrine Local', { body: texto });
+    } catch (e) { return; }
+    salvarListaLocal(CHAVE_NOTIFICADOS, ja.concat(pendentes.map(function (f) { return f.url; })));
+  }
+
+  function atualizarSino() {
+    if (!elSino || !elSinoCount) return;
+    var naoVistos = window.Curadoria
+      ? Curadoria.contarNaoVistos(novosSeguidosLista, lerListaLocal(CHAVE_NOVOS_VISTOS)) : 0;
+    if (!novosSeguidosLista.length || !naoVistos) {
+      elSino.hidden = true;
+      elSinoCount.hidden = true;
+      return;
+    }
+    elSino.hidden = false;
+    elSinoCount.hidden = false;
+    elSinoCount.textContent = naoVistos > 9 ? '9+' : String(naoVistos);
+    elSino.setAttribute('aria-label', naoVistos + ' novidade(s) dos artistas que você segue — ver');
+  }
+
+  function marcarNovosVistos() {
+    salvarListaLocal(CHAVE_NOVOS_VISTOS,
+      lerListaLocal(CHAVE_NOVOS_VISTOS).concat(novosSemana.map(function (f) { return f.url; })));
+    atualizarSino();
+  }
+
+  function mostrarAlertaSeguidos() {
+    if (!elAlertaSeguidos || !elAlertaTexto) return;
+    if (!novosSeguidosLista.length) { elAlertaSeguidos.hidden = true; return; }
+    if (lerListaLocal(CHAVE_ALERTA_FECHADO).length) { elAlertaSeguidos.hidden = true; return; }
+    var nomes = novosSeguidosLista.map(function (f) { return f.artista; })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
+    elAlertaTexto.innerHTML = '<b>Novo ' + (nomes.length === 1 ? 'do ' : 'de ') +
+      esc(nomes.join(', ')) + ' que você segue:</b> ' +
+      esc(novosSeguidosLista[0].titulo) +
+      (novosSeguidosLista.length > 1
+        ? ' e mais ' + (novosSeguidosLista.length - 1) + ' faixa(s) nova(s).' : '.');
+    elAlertaSeguidos.hidden = false;
+  }
+
+  function renderNovos(novasDaVarredura) {
+    if (!window.Curadoria || !elNovosLista) return;
+    novosSemana = Curadoria.mesclarNovidades(items, novasDaVarredura || []);
+    novosSeguidosLista = Curadoria.novosDosSeguidos(novosSemana, lerSeguidos());
+    if (!novosSemana.length) {
+      elNovosLista.innerHTML = '';
+      if (elNovosVazio) {
+        elNovosVazio.hidden = false;
+        var maisRecente = items.length ? dataCurta(items[0]._d) || items[0].data : '';
+        elNovosVazio.textContent = 'Nada novo nos últimos 7 dias' +
+          (maisRecente ? ' — a faixa mais recente é de ' + maisRecente + '.' : '.') +
+          ' Assim que alguém da cena lançar, aparece aqui primeiro.';
+      }
+      if (elNovosSub) elNovosSub.textContent = 'Nenhum lançamento nos últimos 7 dias — por enquanto.';
+    } else {
+      if (elNovosVazio) elNovosVazio.hidden = true;
+      if (elNovosSub) elNovosSub.textContent = novosSemana.length +
+        (novosSemana.length === 1 ? ' lançamento novo' : ' lançamentos novos') +
+        ' nos últimos 7 dias.';
+      elNovosLista.innerHTML = novosSemana.map(function (it, i) {
+        return '<li class="top10-item">' +
+          '<span class="rank" aria-hidden="true">✦</span>' +
+          '<div><p class="top10-titulo">' + esc(it.titulo) +
+            '<span class="badge-novo">Novo</span></p>' +
+            '<p class="top10-meta"><a href="artista.html?artista=' + encodeURIComponent(it.artista) + '">' +
+              esc(it.artista) + '</a> · ' + esc(dataCurta(parseData(it.data)) || it.data || '') +
+              (it.genero ? ' · ' + esc(it.genero) : '') + '</p></div>' +
+          '<button type="button" class="btn" data-novo="' + i + '" ' +
+            'aria-label="Ouvir ' + esc(it.titulo) + '">Ouvir</button>' +
+        '</li>';
+      }).join('');
+      Array.prototype.forEach.call(elNovosLista.querySelectorAll('[data-novo]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var it = novosSemana[+btn.dataset.novo];
+          if (!it) return;
+          /* Reusa a playlist da semana como fila: a faixa nova entra
+             nela se ja estiver la; se nao, toca pelo card da grade. */
+          var idx = playlistFaixas.findIndex(function (f) { return f.url === it.url; });
+          if (idx >= 0) { tocarPlaylist(idx); return; }
+          var card = document.querySelector('.card[data-i]');
+          var alvo = null;
+          Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) {
+            if (emFoco[+c.dataset.i] && emFoco[+c.dataset.i].url === it.url) alvo = c;
+          });
+          if (alvo) { tocar(alvo, it.url); alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          else window.open(it.url, '_blank', 'noopener');
+        });
+      });
+    }
+    atualizarSino();
+    mostrarAlertaSeguidos();
+    notificarLocal(novosSeguidosLista);
+  }
+
+  function carregarNovos() {
+    /* A ultima coleta (status.json) diz o que entrou na vitrine de fato;
+       a data da faixa diz o que foi lancado de verdade nos ultimos 7 dias.
+       As duas fontes se somam, sem duplicar. Se o status nao responder,
+       a secao funciona so com as datas — nada some por causa disso. */
+    fetch(semCache('status.json'))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { renderNovos(s && s.novas_faixas ? s.novas_faixas : []); })
+      .catch(function () { renderNovos([]); });
+  }
+
+  function ligarNotificacoes() {
+    if (elSino) elSino.addEventListener('click', function () {
+      marcarNovosVistos();
+      var sec = document.getElementById('novos');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    if (elAlertaFechar) elAlertaFechar.addEventListener('click', function () {
+      salvarListaLocal(CHAVE_ALERTA_FECHADO, ['fechado']);
+      if (elAlertaSeguidos) elAlertaSeguidos.hidden = true;
+    });
+    var elAlertaVer = document.getElementById('alerta-ver');
+    if (elAlertaVer) elAlertaVer.addEventListener('click', function () { marcarNovosVistos(); });
+    if (elBtnNotificacoes) elBtnNotificacoes.addEventListener('click', function () {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        notificarLocal(novosSeguidosLista);
+        atualizarBotaoNotificacoes();
+        return;
+      }
+      Notification.requestPermission().then(function (p) {
+        atualizarBotaoNotificacoes();
+        if (p === 'granted') notificarLocal(novosSeguidosLista);
+      });
+    });
+    atualizarBotaoNotificacoes();
   }
 
   function marcarPlaylist() {
@@ -1689,6 +1973,7 @@
   ligarRoster();
   mostrarFrescor();
   carregarAgenda();
+  ligarNotificacoes();
 
   skeleton();
 
@@ -1714,6 +1999,7 @@
       render();
       renderTop10EPlaylist();
       renderSeguidos();
+      carregarNovos();
     })
     .catch(function (err) {
       console.error('Falha ao carregar vitrine.json:', err);
