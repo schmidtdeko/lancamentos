@@ -55,4 +55,4 @@ jobs:
           echo "--- status.json ---"
           cat status.json || echo "status.json não encontrado"
           echo "--- faixas por artista ---"
-          python -c "import json; d=json.load(open('vitrine.json')); print('\n'.join(f\"{a.get('nome','?')}: {len(a.get('faixas',[]))}\" for a in d.get('artistas', d if isinstance(d, list) else [])))" || echo "não foi possível ler vitrine.json"
+          python -c "import json, collections; d=json.load(open('vitrine.json')); c=collections.Counter(x.get('artista','?') for x in d); print('\n'.join(f'{k}: {v}' for k, v in sorted(c.items()))); print(f'Total: {len(d)} faixas, {len(c)} artistas')" || echo "não foi possível ler vitrine.json"
