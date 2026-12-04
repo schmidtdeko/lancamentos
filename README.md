@@ -34,7 +34,7 @@ que gira por artista, e player do SoundCloud embutido com playback contínuo.
 Além disso: Top 10 da vitrine e playlist da semana (ver abaixo) e agenda de
 festas com curadoria por casa (só casas com divulgação liberada em
 `casas.json`).
-O estado da busca vai para a URL (`?q=dk&artista=DK&ordem=recent`), então
+O estado da busca vai para a URL (`?q=wes&artista=Wes&ordem=recent`), então
 um filtro pode ser compartilhado por link. `saude.html` mostra o estado da
 coleta (última varredura, falhas, histórico) e não é indexada.
 
@@ -113,6 +113,14 @@ teste, nunca em `eventos.json`) e prova que ele some do resultado, junto
 com eventos de casas desconhecidas, sem perder nenhum evento real do DOCK.
 
 ## Entrar na vitrine
+
+> **Remoção a pedido do artista:** um perfil pode ser removido da vitrine
+> a pedido do próprio artista. A remoção é permanente: o perfil sai de
+> `artistas.txt` e entra em `PERFIS_EXCLUIDOS` em `gerar_vitrine.py`, que
+> filtra tanto a lista do repo quanto as inscrições do formulário — assim
+> ele não volta na varredura diária nem se alguém inscrever o perfil de
+> novo. Em 04/12/2026 o DK (https://soundcloud.com/dksoundresearch) foi
+> removido a pedido dele: 44 faixas / 12 artistas passaram a 39 / 11.
 
 A inscrição é feita na página própria `entrar.html`, com o visual da vitrine:
 nome do projeto, link do perfil no SoundCloud, gênero principal e contato
