@@ -31,9 +31,86 @@ Site: <https://schmidtdeko.github.io/lancamentos/>
 A página (`index.html`) é estática: busca, filtro por artista, ordenação
 (rodízio justo / recentes / antigos / A–Z), grade ou lista, destaque do dia
 que gira por artista, e player do SoundCloud embutido com playback contínuo.
+Além disso: Top 10 da vitrine e playlist da semana (ver abaixo) e agenda de
+festas com curadoria por casa (só casas com divulgação liberada em
+`casas.json`).
 O estado da busca vai para a URL (`?q=dk&artista=DK&ordem=recent`), então
 um filtro pode ser compartilhado por link. `saude.html` mostra o estado da
 coleta (última varredura, falhas, histórico) e não é indexada.
+
+## Top 10 e playlist da semana
+
+O `vitrine.json` não tem número de plays, ouvintes nem posição — então o
+Top 10 **não é um ranking de popularidade** e nenhum desses números é
+inventado. O critério, implementado em `curadoria.js` (`top10`) e testado
+por `test_curadoria.js`, é:
+
+1. data de lançamento, mais recente primeiro;
+2. em empate de data, o artista com mais faixas na vitrine vem primeiro;
+3. em empate, artista A–Z e título A–Z.
+
+A posição é só a ordem nessa lista. A playlist da semana são as 10 faixas
+mais recentes da vitrine, na mesma ordem do Top 10, tocando em sequência no
+player do SoundCloud já embutido na página (botão “Ouvir playlist da
+semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
+da vitrine, e cada faixa continua sendo a original, no perfil do artista.
+
+## Agenda e curadoria por casa
+
+A agenda vive em dois arquivos:
+
+| Arquivo | O quê |
+| --- | --- |
+| `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar` ou `nao_divulgar` — com `motivo`. |
+| `eventos.json` | Só eventos reais e verificados: `titulo`, `data`, `hora_inicio`, `casa_id`, `lineup`, `ingresso_url`, `fonte` e `verificado_em`. Eventos passados não entram. |
+
+Regras que valem sempre:
+
+- **Só casas com status `divulgar` aparecem.** Hoje só o DOCK
+  (D.O.C.K., Rua Itajaí, 35, Centro, Blumenau/SC) está liberado — todos os
+  eventos dele podem ser divulgados.
+- **INSIDE CLUB (Rua João Pessoa, 611, Velha, Blumenau/SC) está com
+  status `nao_divulgar`, por decisão de curadoria do André.** Nenhum evento
+  dela aparece, mesmo sendo casa noturna como o DOCK.
+- **Negar por padrão:** casa que não está no `casas.json` também não
+  aparece. O filtro (`curadoria.js`, `filtrarEventos`) resolve a casa por
+  id, nome ou apelido (“D.O.C.K.”, “DOCK” e “dock” são a mesma casa), então
+  um evento de casa bloqueada que chegue por fonte genérica (ex. Sympla)
+  cai fora antes de renderizar — e o motivo do bloqueio fica registrado.
+- **Nada inventado:** cada evento de `eventos.json` foi conferido na fonte
+  (Sympla) antes de entrar — data, lineup e link de ingresso. Preço não é
+  listado: a Sympla vende em lotes e o valor muda conforme o lote.
+
+### Adicionar uma casa nova
+
+Edite `casas.json` e acrescente uma entrada com `id` (curto, sem espaço,
+ex. `"dock"`), `nome`, `endereco`, `instagram`, `fonte_agenda`, `status`
+e `motivo`. Para **liberar** uma casa, use `"status": "divulgar"`; para
+**bloquear**, `"status": "nao_divulgar"` com o motivo da decisão. Depois
+rode `node test_curadoria.js` para confirmar que o filtro continua
+barrando o que deve barrar.
+
+### Adicionar um evento
+
+1. Confira o evento na fonte pública (Sympla ou Instagram da casa):
+   data, casa, lineup e link de ingresso.
+2. Acrescente uma entrada em `eventos.json` com `casa_id` igual ao `id` da
+   casa no `casas.json`, `data` em `AAAA-MM-DD`, `lineup` com os nomes
+   como estão na fonte, `ingresso_url` e `fonte` (o link conferido) e
+   `verificado_em` com a data da conferência.
+3. Rode `node test_curadoria.js` — ele falha se o evento for de casa
+   bloqueada/desconhecida, se estiver no passado ou se faltar
+   data/lineup/link de ingresso.
+
+### Testar o filtro
+
+```bash
+node test_curadoria.js
+```
+
+O teste inclui um evento **fictício** da INSIDE CLUB (só no arquivo de
+teste, nunca em `eventos.json`) e prova que ele some do resultado, junto
+com eventos de casas desconhecidas, sem perder nenhum evento real do DOCK.
 
 ## Entrar na vitrine
 
@@ -74,6 +151,10 @@ gerador segue só com `artistas.txt`.
 | `gerar_vitrine.py` | Coleta do SoundCloud + injeção no HTML |
 | `artistas.txt` | Lista fixa de perfis do SoundCloud |
 | `vitrine.json` | Faixas atuais da vitrine |
+| `casas.json` | Casas da agenda, com status divulgar / nao_divulgar |
+| `eventos.json` | Eventos reais e verificados da agenda (só casas liberadas) |
+| `curadoria.js` | Top 10, playlist da semana e filtro da agenda (navegador + Node) |
+| `test_curadoria.js` | Teste da curadoria: `node test_curadoria.js` |
 | `status.json` | Carimbo da última coleta |
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |

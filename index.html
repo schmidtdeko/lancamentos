@@ -372,6 +372,76 @@
     .card:hover{transform:none}
   }
 
+  .nav-link{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .nav-link:hover{color:var(--text)}
+
+  /* ---------- top 10 / playlist / agenda ---------- */
+  .nota-criterio{
+    margin:0 0 22px;max-width:72ch;color:var(--muted);font-size:13.5px;
+    border-left:3px solid var(--accent);padding:2px 0 2px 14px;
+  }
+  .nota-criterio code{background:var(--surface-2);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .top10-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .top10-item{
+    display:grid;grid-template-columns:44px 56px minmax(0,1fr) auto;gap:14px;align-items:center;
+    padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);
+  }
+  .top10-item:hover{border-color:rgba(255,106,19,.42)}
+  .rank{font-size:1.7rem;font-weight:900;letter-spacing:-.04em;text-align:center;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;font-variant-numeric:tabular-nums}
+  .top10-capa{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#16161d}
+  .top10-capa-fallback{
+    width:56px;height:56px;border-radius:10px;display:grid;place-items:center;
+    font-size:1.5rem;font-weight:900;background:linear-gradient(150deg,#1d1d27,#26161f);
+  }
+  .top10-titulo{margin:0;font-size:14.5px;font-weight:700;line-height:1.35}
+  .top10-meta{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .top10-criterio{margin:2px 0 0;font-size:12px;color:var(--muted-2)}
+  .playlist{margin-top:34px;border:1px solid rgba(255,106,19,.30);border-radius:calc(var(--radius) + 6px);
+    padding:clamp(20px,3.4vw,30px);
+    background:linear-gradient(140deg,rgba(255,106,19,.10),rgba(255,45,126,.06) 48%,transparent 80%),var(--bg-2)}
+  .playlist h3{margin:0;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+  .playlist p{margin:10px 0 0;color:#cdcdd7;max-width:72ch}
+  .playlist-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
+  .playlist-agora{font-size:13px;font-weight:700;color:#ffb083}
+  .playlist-player{margin-top:20px}
+  .playlist-player iframe{width:100%;height:166px;border:0;border-radius:var(--radius);background:#16161d}
+  .playlist-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
+  .playlist-lista button{
+    width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;
+    background:none;border:1px solid transparent;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--text);
+  }
+  .playlist-lista button:hover{background:var(--surface);border-color:var(--line)}
+  .playlist-lista button[aria-current="true"]{background:rgba(255,106,19,.13);border-color:var(--accent)}
+  .playlist-lista .num{font-weight:900;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .playlist-lista .pl-titulo{font-weight:700;font-size:14px}
+  .playlist-lista .pl-artista{color:var(--muted);font-size:13px}
+
+  /* ---------- agenda ---------- */
+  .filtro-casa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+  #agenda-count{color:var(--muted);font-size:13.5px}
+  .agenda-lista{display:grid;gap:14px}
+  .evento{
+    display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);
+    padding:18px;
+  }
+  @media (max-width:560px){.evento{grid-template-columns:1fr;gap:10px}}
+  .evento-data{text-align:center;border-right:1px solid var(--line);padding-right:18px}
+  @media (max-width:560px){.evento-data{text-align:left;border-right:none;padding-right:0;display:flex;gap:10px;align-items:baseline}}
+  .evento-data b{display:block;font-size:2rem;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .evento-data span{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .evento-data i{display:block;font-style:normal;font-size:12px;color:var(--muted-2)}
+  .evento h3{margin:0;font-size:1.1rem;font-weight:900;letter-spacing:-.02em}
+  .evento-casa{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+  .evento-casa a{color:#ffb083;border-bottom:1px solid transparent}
+  .evento-casa a:hover{border-color:currentColor}
+  .evento-lineup{margin:10px 0 0;font-size:14px}
+  .evento-lineup b{font-size:11.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .evento-obs{margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .evento-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
   /* ---------- chamada pros DJs ---------- */
   .cta{
     position:relative;overflow:hidden;
@@ -405,6 +475,8 @@
       Vitrine Local <span>/ Blumenau</span>
     </a>
     <div class="nav-spacer"></div>
+    <a class="nav-link" href="#top10">Top 10</a>
+    <a class="nav-link" href="#agenda">Agenda</a>
     <span class="nav-count" id="nav-count"></span>
     <a class="btn btn-primary" href="#entrar"><span class="only-wide">Quero entrar na vitrine</span><span class="only-narrow">Entrar na vitrine</span></a>
   </div>
@@ -423,6 +495,8 @@
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="#lancamentos">Ouvir os lançamentos</a>
+        <a class="btn btn-lg" href="#playlist" id="btn-playlist-hero">▶ Ouvir playlist da semana</a>
+        <a class="btn btn-lg" href="#agenda">Ver a agenda</a>
         <a class="btn btn-lg" href="#entrar">Colocar meu som aqui</a>
       </div>
       <div class="stats" id="stats"></div>
@@ -471,6 +545,45 @@
         <div class="rule"></div>
       </div>
       <div class="feature" id="feature"></div>
+    </div>
+  </section>
+
+  <!-- TOP 10 + PLAYLIST DA SEMANA -->
+  <section class="section" id="top10">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Top 10 da vitrine</h2>
+          <p>Os lançamentos mais recentes da cena, numa lista só.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <p class="nota-criterio">
+        Como a vitrine não recebe número de plays do SoundCloud, este Top 10
+        <strong>não é um ranking de popularidade</strong>: ele ordena as faixas por data de
+        lançamento (mais recente primeiro); em empate de data, vem primeiro o artista com
+        mais faixas na vitrine, depois A–Z. A posição é só a ordem nessa lista. Nenhum
+        play, ouvinte ou posição externa foi inventado — o critério está em
+        <code>curadoria.js</code> (<code>top10</code>) e é testado por
+        <code>test_curadoria.js</code>.
+      </p>
+      <ol class="top10-list" id="top10-lista"></ol>
+
+      <div class="playlist" id="playlist">
+        <h3>Playlist da semana</h3>
+        <p>
+          As 10 faixas mais recentes da vitrine, tocando em sequência no player do
+          SoundCloud — sem sair daqui e sem criar nenhuma playlist no SoundCloud. Cada
+          faixa continua sendo a original, no perfil do artista; quando uma termina,
+          a próxima da fila começa sozinha.
+        </p>
+        <div class="playlist-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-playlist">▶ Ouvir playlist da semana</button>
+          <span class="playlist-agora" id="playlist-agora" role="status"></span>
+        </div>
+        <div class="playlist-player" id="playlist-player" hidden></div>
+        <ol class="playlist-lista" id="playlist-lista"></ol>
+      </div>
     </div>
   </section>
 
@@ -568,6 +681,61 @@
     </div>
   </section>
 
+  <!-- AGENDA -->
+  <section class="section" id="agenda">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Agenda</h2>
+          <p>Onde a cena se encontra — só casas com divulgação liberada.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <p class="nota-criterio">
+        Curadoria por casa (<code>casas.json</code>): só entram eventos de casas com status
+        <strong>divulgar</strong>. Casa com status <strong>não divulgar</strong> nunca aparece,
+        nem que uma fonte genérica traga o evento dela — o filtro está em
+        <code>curadoria.js</code> e é testado por <code>test_curadoria.js</code>.
+        Eventos passados somem sozinhos. Cada evento foi conferido na fonte antes de
+        entrar: data, lineup e link de ingresso.
+      </p>
+      <div class="toolbar">
+        <label class="filtro-casa">Casa
+          <select class="field" id="filtro-casa" aria-label="Filtrar agenda por casa">
+            <option value="">Todas as casas liberadas</option>
+          </select>
+        </label>
+        <span id="agenda-count" role="status">Carregando agenda…</span>
+      </div>
+      <div class="agenda-lista" id="agenda-lista"></div>
+      <noscript>
+        <div class="agenda-lista">
+          <article class="evento">
+            <div class="evento-data"><b>05</b><span>dez 2026</span><i>sábado</i></div>
+            <div><h3>Intelectro 05/12 — 2ª edição</h3>
+            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
+            <p class="evento-lineup"><b>Lineup</b> Arnt, Anthony, Vivi Seixas, Mosr, Wags</p>
+            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/lgc/3653205" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
+          </article>
+          <article class="evento">
+            <div class="evento-data"><b>11</b><span>dez 2026</span><i>sexta-feira</i></div>
+            <div><h3>MINILAB apresenta HOLZ²</h3>
+            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
+            <p class="evento-lineup"><b>Lineup</b> HOLZ², TAVARES, MINILAB DJs</p>
+            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/lgc/3652869" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
+          </article>
+          <article class="evento">
+            <div class="evento-data"><b>12</b><span>dez 2026</span><i>sábado</i></div>
+            <div><h3>Involvers Label — Chapter One</h3>
+            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
+            <p class="evento-lineup"><b>Lineup</b> MAEZBI, VOIGLEICAM, GLAMOUR'S JOINT</p>
+            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/involvers-label/3628766" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
+          </article>
+        </div>
+      </noscript>
+    </div>
+  </section>
+
   <!-- CHAMADA PROS DJs -->
   <section class="section" id="entrar">
     <div class="wrap">
@@ -612,6 +780,10 @@
 <!-- Widget API do SoundCloud: só serve pra saber quando a faixa terminou e
      emendar na próxima. Se não carregar, a página funciona igual. -->
 <script src="https://w.soundcloud.com/player/api.js"></script>
+<!-- Regras de ranking, playlist e curadoria da agenda (Top 10, playlist da
+     semana e o filtro que barra casas com status "nao_divulgar"). O mesmo
+     arquivo e usado pelo teste `node test_curadoria.js`. -->
+<script src="curadoria.js"></script>
 <script>
 (function () {
   'use strict';
@@ -626,6 +798,17 @@
   var elUpdated = document.getElementById('updated');
   var btnGrid = document.getElementById('view-grid');
   var btnList = document.getElementById('view-list');
+  var elTop10 = document.getElementById('top10-lista');
+  var elPlaylistLista = document.getElementById('playlist-lista');
+  var elPlaylistPlayer = document.getElementById('playlist-player');
+  var elPlaylistAgora = document.getElementById('playlist-agora');
+  var elFiltroCasa = document.getElementById('filtro-casa');
+  var elAgendaLista = document.getElementById('agenda-lista');
+  var elAgendaCount = document.getElementById('agenda-count');
+  var playlistFaixas = [];
+  var playlistIdx = -1;
+  var casasAgenda = [];
+  var eventosAgenda = [];
 
   // ======================= CONFIGURAÇÃO =======================
 
@@ -974,6 +1157,200 @@
     sec.hidden = false;
   }
 
+  /* ---------- Top 10 + playlist da semana ---------- */
+  /* O criterio vive em curadoria.js e e o mesmo do teste: data de
+     lancamento (mais recente primeiro), desempate por quantas faixas o
+     artista tem na vitrine. Nada de plays — o vitrine.json nao tem. */
+  function renderTop10EPlaylist() {
+    if (!window.Curadoria || !elTop10) return;
+    var top = Curadoria.top10(items);
+    playlistFaixas = Curadoria.playlistDaSemana(items);
+
+    elTop10.innerHTML = top.map(function (it, i) {
+      var img = capa(it.capa);
+      var inicial = esc((it.artista || '?').trim().charAt(0).toUpperCase());
+      var arte = img
+        ? '<img class="top10-capa" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="top10-capa-fallback" aria-hidden="true">' + inicial + '</span>';
+      return '<li class="top10-item">' +
+        '<span class="rank" aria-label="Posição ' + it.posicao + '">' + it.posicao + '</span>' +
+        arte +
+        '<div><p class="top10-titulo">' + esc(it.titulo) + '</p>' +
+          '<p class="top10-meta">' + esc(it.artista) + ' · ' + esc(dataCurta(it._d) || it.data) +
+            (it.genero ? ' · ' + esc(it.genero) : '') + '</p>' +
+          '<p class="top10-criterio">' + esc(it.criterio) + '</p></div>' +
+        '<button type="button" class="btn" data-pl="' + i + '" ' +
+          'aria-label="Ouvir ' + esc(it.titulo) + ' na playlist da semana">Ouvir</button>' +
+      '</li>';
+    }).join('');
+
+    elPlaylistLista.innerHTML = playlistFaixas.map(function (it, i) {
+      return '<li><button type="button" data-pl="' + i + '" aria-current="false">' +
+        '<span class="num">' + (i + 1) + '.</span>' +
+        '<span><span class="pl-titulo">' + esc(it.titulo) + '</span><br>' +
+        '<span class="pl-artista">' + esc(it.artista) + ' · ' + esc(dataCurta(it._d) || it.data) +
+        (duracao(it.duracao) ? ' · ' + esc(duracao(it.duracao)) : '') + '</span></span>' +
+      '</button></li>';
+    }).join('');
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll('#top10 [data-pl], #playlist-lista [data-pl]'),
+      function (btn) {
+        btn.addEventListener('click', function () { tocarPlaylist(+btn.dataset.pl); });
+      });
+  }
+
+  function marcarPlaylist() {
+    Array.prototype.forEach.call(elPlaylistLista.querySelectorAll('button'), function (btn, i) {
+      btn.setAttribute('aria-current', String(i === playlistIdx));
+    });
+  }
+
+  /* Quando a faixa da playlist termina, emenda na proxima da fila — o
+     mesmo mecanismo do playback continuo da grade, mas seguindo a ordem
+     da playlist em vez da ordem da grade. */
+  function emendarPlaylist(frame) {
+    if (!window.SC || !SC.Widget) return;
+    try {
+      var widget = SC.Widget(frame);
+      widget.bind(SC.Widget.Events.FINISH, function () {
+        if (playlistIdx + 1 < playlistFaixas.length) {
+          tocarPlaylist(playlistIdx + 1);
+        } else if (elPlaylistAgora) {
+          elPlaylistAgora.textContent = 'Playlist da semana terminada — as ' +
+            playlistFaixas.length + ' faixas mais recentes da vitrine.';
+        }
+      });
+    } catch (e) {
+      console.warn('Widget API indisponível, sem avanço automático da playlist:', e);
+    }
+  }
+
+  /* Toca a faixa i da playlist no player embutido da secao. Nao cria
+     playlist no SoundCloud: e uma fila dentro da vitrine, e o iframe
+     aponta sempre para a faixa original. */
+  function tocarPlaylist(i) {
+    if (!playlistFaixas.length || !elPlaylistPlayer) return;
+    playlistIdx = Math.max(0, Math.min(i, playlistFaixas.length - 1));
+    var it = playlistFaixas[playlistIdx];
+    elPlaylistPlayer.hidden = false;
+    elPlaylistPlayer.innerHTML =
+      '<iframe title="Player do SoundCloud — playlist da semana" allow="autoplay" ' +
+      'scrolling="no" src="' + player(it.url, true) + '"></iframe>';
+    if (elPlaylistAgora) {
+      elPlaylistAgora.textContent = 'Tocando ' + (playlistIdx + 1) + ' de ' +
+        playlistFaixas.length + ': ' + it.artista + ' — ' + it.titulo;
+    }
+    marcarPlaylist();
+    emendarPlaylist(elPlaylistPlayer.querySelector('iframe'));
+    elPlaylistPlayer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ---------- Agenda com curadoria por casa ---------- */
+  var DIA_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira',
+    'quinta-feira', 'sexta-feira', 'sábado'];
+
+  function diaSemana(dataISO) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dataISO || '');
+    if (!m) return '';
+    return DIA_SEMANA[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+  }
+
+  function casaDaAgenda(ref) {
+    if (!window.Curadoria) return null;
+    return Curadoria.resolverCasa(casasAgenda, ref);
+  }
+
+  function renderAgenda() {
+    if (!window.Curadoria || !elAgendaLista) return;
+    /* O filtro roda AQUI, em cima de qualquer lista que chegar — mesmo que
+       uma fonte generica traga evento de casa bloqueada, ele cai fora
+       antes de renderizar. Casa desconhecida tambem cai (negar por padrao). */
+    var filtrados = Curadoria.filtrarEventos(casasAgenda, eventosAgenda);
+    var lista = Curadoria.eventosFuturos(filtrados.permitidos)
+      .sort(function (a, b) {
+        return String(a.data) < String(b.data) ? -1 : (String(a.data) > String(b.data) ? 1 : 0);
+      });
+    if (elFiltroCasa.value) {
+      lista = lista.filter(function (ev) {
+        var casa = casaDaAgenda(ev.casa_id);
+        return casa && casa.id === elFiltroCasa.value;
+      });
+    }
+
+    if (elAgendaCount) {
+      elAgendaCount.textContent = lista.length === 0
+        ? 'Nenhum evento por aqui (ainda).'
+        : lista.length + (lista.length === 1 ? ' evento' : ' eventos') +
+          ' · só casas com divulgação liberada.';
+    }
+    if (!lista.length) {
+      elAgendaLista.innerHTML = '<div class="empty"><b>Nada na agenda por aqui</b>' +
+        'Nenhum evento futuro de casa liberada. Quando o DOCK anunciar a próxima, ela entra aqui depois de conferida na fonte.</div>';
+      return;
+    }
+
+    elAgendaLista.innerHTML = lista.map(function (ev) {
+      var casa = casaDaAgenda(ev.casa_id);
+      var dia = +ev.data.slice(8, 10);
+      var mes = MES[+ev.data.slice(5, 7) - 1];
+      var ano = ev.data.slice(0, 4);
+      var hora = ev.hora_inicio
+        ? ' · ' + esc(ev.hora_inicio) + (ev.hora_fim ? '–' + esc(ev.hora_fim) : '')
+        : '';
+      var casaTxt = casa
+        ? esc(casa.nome) + ' — ' + esc(casa.endereco)
+        : esc(ev.casa_id || '');
+      var insta = (casa && casa.instagram_url)
+        ? ' · <a href="' + esc(casa.instagram_url) + '" target="_blank" rel="noopener">@' +
+          esc(casa.instagram) + '</a>'
+        : '';
+      var fonte = (ev.fonte && ev.fonte !== ev.ingresso_url)
+        ? '<a class="btn" href="' + esc(ev.fonte) + '" target="_blank" rel="noopener">Fonte ↗</a>'
+        : '';
+      return '<article class="evento">' +
+        '<div class="evento-data"><b>' + dia + '</b><span>' + mes + ' ' + ano + '</span>' +
+          '<i>' + esc(diaSemana(ev.data)) + hora + '</i></div>' +
+        '<div><h3>' + esc(ev.titulo) + '</h3>' +
+          '<p class="evento-casa">' + casaTxt + insta + '</p>' +
+          '<p class="evento-lineup"><b>Lineup</b> ' +
+            (ev.lineup || []).map(esc).join(', ') + '</p>' +
+          (ev.observacao ? '<p class="evento-obs">' + esc(ev.observacao) + '</p>' : '') +
+          '<div class="evento-acoes">' +
+            '<a class="btn btn-primary" href="' + esc(ev.ingresso_url) + '" target="_blank" rel="noopener">Ingressos ↗</a>' +
+            fonte +
+          '</div></div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function carregarAgenda() {
+    if (!window.Curadoria || !elAgendaLista) return;
+    Promise.all([
+      fetch(semCache('casas.json')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+      fetch(semCache('eventos.json')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    ]).then(function (res) {
+      casasAgenda = (res[0] && res[0].casas) || [];
+      eventosAgenda = Array.isArray(res[1]) ? res[1] : [];
+      /* O filtro de casas so lista casas com status "divulgar": casa
+         bloqueada nem aparece como opcao. */
+      casasAgenda
+        .filter(function (c) { return c.status === 'divulgar'; })
+        .forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c.id;
+          o.textContent = c.nome;
+          elFiltroCasa.appendChild(o);
+        });
+      renderAgenda();
+    }).catch(function (err) {
+      console.error('Falha ao carregar agenda:', err);
+      if (elAgendaCount) elAgendaCount.textContent = 'Não deu pra carregar a agenda.';
+      elAgendaLista.innerHTML = '<div class="empty"><b>Agenda indisponível agora</b>' +
+        'Os arquivos <code>casas.json</code> e <code>eventos.json</code> não responderam. Recarrega a página.</div>';
+    });
+  }
+
   function stats() {
     var artistas = {};
     var maisNovo = null;
@@ -1069,6 +1446,15 @@
   });
   btnGrid.addEventListener('click', function () { setView('grid'); });
   btnList.addEventListener('click', function () { setView('list'); });
+  if (elFiltroCasa) elFiltroCasa.addEventListener('change', renderAgenda);
+  var elBtnPlaylist = document.getElementById('btn-playlist');
+  if (elBtnPlaylist) elBtnPlaylist.addEventListener('click', function () {
+    tocarPlaylist(playlistIdx >= 0 ? playlistIdx : 0);
+  });
+  var elBtnPlaylistHero = document.getElementById('btn-playlist-hero');
+  if (elBtnPlaylistHero) elBtnPlaylistHero.addEventListener('click', function () {
+    tocarPlaylist(0);
+  });
 
   try {
     var salvo = localStorage.getItem('vitrine-view');
@@ -1131,6 +1517,7 @@
 
   ligarRoster();
   mostrarFrescor();
+  carregarAgenda();
 
   var elForm = document.getElementById('cta-formulario');
   if (FORMULARIO) {
@@ -1162,6 +1549,7 @@
       aplicarEstadoURL();
       destaque();
       render();
+      renderTop10EPlaylist();
     })
     .catch(function (err) {
       console.error('Falha ao carregar vitrine.json:', err);
