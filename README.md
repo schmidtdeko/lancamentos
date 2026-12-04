@@ -55,6 +55,39 @@ player do SoundCloud já embutido na página (botão “Ouvir playlist da
 semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
 da vitrine, e cada faixa continua sendo a original, no perfil do artista.
 
+## Notificação de lançamento novo (grátis)
+
+Tudo de graça, sem servidor, sem cadastro e sem custo: a notificação é
+calculada no navegador de quem abre a página, a partir do que já existe
+(`vitrine.json` + `status.json`). Implementada em `curadoria.js`
+(`novosDaSemana`, `mesclarNovidades`, `novosDosSeguidos`,
+`contarNaoVistos`) e testada por `test_curadoria.js`.
+
+- **"Novos dessa semana" na home:** faixas lançadas nos últimos 7 dias
+  (data da faixa) mais as que entraram na vitrine na última coleta
+  (`status.json`, `novas_faixas`), sem duplicar pela URL. As faixas novas
+  ganham o selo **NOVO** na grade, no Top 10 e na página do artista.
+- **Aviso de quem você segue:** quem segue um artista (`localStorage`, do
+  perfil) e esse artista lançou faixa nova vê um aviso em destaque na home
+  ("Novo do Wes que você segue") e um sino 🔔 na navegação com a contagem
+  de novidades ainda não vistas. Clicar no sino marca tudo como visto.
+- **Notificação do navegador (opcional):** o botão "Ativar notificações"
+  pede permissão à Notification API. Se liberado, quando a página estiver
+  aberta e houver novidade de artista seguido, aparece uma notificação
+  local — uma vez por faixa, sem repetir a cada recarregada. Se o navegador
+  negar, a seção de novidades continua funcionando.
+- **Hoje (04/12/2026) a seção está vazia — e é assim mesmo:** a faixa mais
+  recente da vitrine é de 25/11, 9 dias atrás, fora da janela de 7 dias.
+  A seção mostra "Nada novo nos últimos 7 dias" em vez de inventar
+  lançamento. Assim que alguém lançar, aparece aqui primeiro.
+
+**O que ela NÃO faz:** não há push fora do site (a notificação só aparece
+com a página aberta — não existe servidor mandando push), não há e-mail e
+não há aviso para quem não segue o artista. Push/e-mail de verdade
+precisariam de um serviço externo com cadastro — fora do orçamento zero
+deste projeto. **O DK nunca é notificado:** as funções de novidade
+descartam qualquer faixa dele, mesmo que apareça nos dados por engano.
+
 ## Perfil de cada artista
 
 Cada artista tem uma página própria, `artista.html?artista=<nome>` — ex.

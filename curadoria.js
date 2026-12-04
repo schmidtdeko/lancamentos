@@ -147,6 +147,88 @@
     return top10(faixas, n == null ? 10 : n);
   }
 
+  /* ---------- Notificacao de lancamento novo (gratis) ----------
+   * Sem servidor, sem push, sem e-mail, sem cadastro: tudo e calculado
+   * no navegador, a partir do que ja existe (vitrine.json + status.json).
+   * "Novo" tem duas fontes, unidas sem duplicar:
+   *  a) data da faixa: lancada nos ultimos 7 dias;
+   *  b) varredura: entrou no vitrine.json na ultima coleta (status.json
+   *     traz `novas_faixas`), mesmo que a data no SoundCloud seja antiga
+   *     — e o caso de um perfil que entrou agora na vitrine.
+   * O DK esta fora por decisao dele: qualquer faixa dele e descartada
+   * aqui, mesmo que apareca nos dados por engano. */
+  var DIAS_NOVO = 7;
+  var EXCLUIDOS_NOTIFICACAO = ['dk', 'dksoundresearch'];
+
+  function ehArtistaExcluido(faixa) {
+    var artista = normalizarTexto(faixa.artista || '');
+    var url = String(faixa.url || '').toLowerCase();
+    return EXCLUIDOS_NOTIFICACAO.some(function (x) {
+      return artista === x || url.indexOf(x) !== -1;
+    });
+  }
+
+  /* Data ISO (AAAA-MM-DD) dentro dos ultimos 7 dias, contando hoje.
+     Data futura nao conta como novo — e dado errado, nao lancamento. */
+  function ehNovo(faixa, hojeISO) {
+    if (!faixa || !faixa.data || ehArtistaExcluido(faixa)) return false;
+    var hoje = hojeISO || new Date().toISOString().slice(0, 10);
+    var data = String(faixa.data).slice(0, 10);
+    if (data > hoje) return false;
+    var ms = Date.parse(data + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z');
+    var dias = Math.round(ms / 86400000);
+    return dias >= -DIAS_NOVO && dias <= 0;
+  }
+
+  /* Faixas lancadas nos ultimos 7 dias, mais recentes primeiro. */
+  function novosDaSemana(faixas, hojeISO) {
+    var copia = (faixas || []).filter(function (f) { return ehNovo(f, hojeISO); });
+    copia.sort(function (a, b) {
+      return String(b.data || '') < String(a.data || '') ? -1 :
+        (String(b.data || '') > String(a.data || '') ? 1 : 0);
+    });
+    return copia;
+  }
+
+  /* Une as novidades por data com as da ultima varredura (status.json),
+     sem duplicar pela URL. A varredura traz so artista/titulo/url — a
+     data vem do vitrine.json quando a faixa esta la; se nao estiver,
+     ela entra sem data, no fim da lista. */
+  function mesclarNovidades(faixas, novasDaVarredura, hojeISO) {
+    var porUrl = {};
+    var saida = [];
+    function incluir(f) {
+      if (!f || !f.url || porUrl[f.url] || ehArtistaExcluido(f)) return;
+      porUrl[f.url] = true;
+      saida.push(f);
+    }
+    novosDaSemana(faixas, hojeISO).forEach(incluir);
+    (novasDaVarredura || []).forEach(function (n) {
+      var completa = null;
+      (faixas || []).forEach(function (f) { if (f.url === n.url) completa = f; });
+      incluir(completa || { artista: n.artista, titulo: n.titulo, url: n.url, data: n.data || '' });
+    });
+    saida.sort(function (a, b) {
+      return String(b.data || '') < String(a.data || '') ? -1 :
+        (String(b.data || '') > String(a.data || '') ? 1 : 0);
+    });
+    return saida;
+  }
+
+  /* Novidades so dos artistas que o visitante segue (lista do
+     localStorage). Sem seguidos, a lista e vazia — nunca inventa. */
+  function novosDosSeguidos(novos, seguidos) {
+    var lista = seguidos || [];
+    return (novos || []).filter(function (f) { return lista.indexOf(f.artista) !== -1; });
+  }
+
+  /* Quantas novidades o visitante ainda nao viu (URLs fora da lista de
+     vistos, guardada no localStorage). E o numero do sino. */
+  function contarNaoVistos(novos, vistos) {
+    var v = vistos || [];
+    return (novos || []).filter(function (f) { return v.indexOf(f.url) === -1; }).length;
+  }
+
   return {
     normalizarTexto: normalizarTexto,
     resolverCasa: resolverCasa,
@@ -155,6 +237,12 @@
     eventosFuturos: eventosFuturos,
     contarPorArtista: contarPorArtista,
     top10: top10,
-    playlistDaSemana: playlistDaSemana
+    playlistDaSemana: playlistDaSemana,
+    DIAS_NOVO: DIAS_NOVO,
+    ehNovo: ehNovo,
+    novosDaSemana: novosDaSemana,
+    mesclarNovidades: mesclarNovidades,
+    novosDosSeguidos: novosDosSeguidos,
+    contarNaoVistos: contarNaoVistos
   };
 });

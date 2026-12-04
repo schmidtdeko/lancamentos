@@ -237,7 +237,8 @@ def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_arti
         "faixas_por_artista": FAIXAS_POR_ARTISTA,
         "novos_artistas": sorted(novos_artistas),
         "novas_faixas": [
-            {"artista": f["artista"], "titulo": f["titulo"], "url": f["url"]}
+            {"artista": f["artista"], "titulo": f["titulo"], "url": f["url"],
+             "data": f.get("data", "")}
             for f in novas_faixas
         ],
         "execucao": link_da_execucao(),
