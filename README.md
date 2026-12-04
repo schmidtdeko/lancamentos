@@ -28,12 +28,17 @@ Site: <https://schmidtdeko.github.io/lancamentos/>
 4. Se algo mudou, a Action commita como `update: novos lançamentos na
    vitrine` e o GitHub Pages publica sozinho.
 
-A página (`index.html`) é estática: busca, filtro por artista, ordenação
-(rodízio justo / recentes / antigos / A–Z), grade ou lista, destaque do dia
-que gira por artista, e player do SoundCloud embutido com playback contínuo.
-O estado da busca vai para a URL (`?q=dk&artista=DK&ordem=recent`), então
-um filtro pode ser compartilhado por link. `saude.html` mostra o estado da
-coleta (última varredura, falhas, histórico) e não é indexada.
+A página (`index.html`) é estática: busca (artista, faixa e gênero), filtro
+por artista e por gênero (com contagem em cada opção; o gênero é normalizado
+na coleta — "Electronic", "Eletrônica" e "MInimal-Deep-Tech" viram um só — e
+faixas sem gênero têm a opção "Sem gênero", em vez de sumirem do filtro),
+ordenação (rodízio justo / recentes / antigos / A–Z), grade ou lista,
+"Carregar mais" de 18 em 18, destaque do dia que gira por artista, botão de
+compartilhar em cada faixa e no destaque, e player do SoundCloud embutido com
+playback contínuo. O estado da busca vai para a URL
+(`?q=dk&artista=DK&genero=Techno&ordem=recent`), então um filtro pode ser
+compartilhado por link. `saude.html` mostra o estado da coleta (última
+varredura, falhas, histórico) e não é indexada.
 
 ## Entrar na vitrine
 
@@ -78,5 +83,5 @@ gerador segue só com `artistas.txt`.
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
-| `tracker.py`, `known_skus.json` | Não fazem parte da vitrine (rastreador Discord, sem uso na Action) |
-| `backup/` | Diretório vazio, sem uso atual |
+| `tracker.py`, `known_skus.json` | Não fazem parte da vitrine (rastreador Discord, sem uso na Action). Avaliado em 04/12/2026 e mantido de propósito: nada garante que não rode fora da Action; remover é decisão do dono do repo |
+| `backup/` | Originais de 2026-09-04 (`gerar_vitrine-original-*.py`, `index-original-*.html`) — ponto de retorno se alguma melhoria quebrar a vitrine |
