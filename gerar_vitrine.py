@@ -406,6 +406,12 @@ def gravar_arquivos_de_busca():
             f"  <url>\n    <loc>{SITE_URL}</loc>\n"
             f"    <lastmod>{hoje}</lastmod>\n"
             "    <changefreq>daily</changefreq>\n  </url>\n"
+            f"  <url>\n    <loc>{SITE_URL}artista.html</loc>\n"
+            f"    <lastmod>{hoje}</lastmod>\n"
+            "    <changefreq>weekly</changefreq>\n  </url>\n"
+            f"  <url>\n    <loc>{SITE_URL}entrar.html</loc>\n"
+            f"    <lastmod>{hoje}</lastmod>\n"
+            "    <changefreq>monthly</changefreq>\n  </url>\n"
             "</urlset>\n"
         )
 
