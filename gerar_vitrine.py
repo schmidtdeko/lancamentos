@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 
@@ -401,6 +402,7 @@ def gravar_arquivos_de_busca():
 
 def coletar_lancamentos():
     # Lido antes de qualquer escrita, senao nao ha com o que comparar depois.
+    inicio = time.monotonic()
     faixas_antes, artistas_antes = estado_anterior()
 
     perfis = carregar_perfis()
@@ -444,6 +446,11 @@ def coletar_lancamentos():
         # de cortar - senao as vagas do artista sao preenchidas com faixas
         # aleatorias do perfil em vez das mais recentes.
         faixas.sort(key=lambda f: f["data"], reverse=True)
+        if not faixas:
+            # Perfil resolveu mas nao devolveu faixa nenhuma: conta renomeada,
+            # esvaziada ou privada. Antes passava em silencio e o artista
+            # sumia da vitrine sem ninguem saber por que.
+            aviso("Perfil sem faixas", f"{url} resolveu, mas nao devolveu nenhuma faixa.")
         if FAIXAS_POR_ARTISTA > 0:
             achadas = len(faixas)
             faixas = faixas[:FAIXAS_POR_ARTISTA]
@@ -469,6 +476,7 @@ def coletar_lancamentos():
         por_artista[item["artista"]] = por_artista.get(item["artista"], 0) + 1
 
     print(f"{len(vitrine)} faixas de {len(por_artista)} artistas gravadas em {SAIDA}.")
+    print(f"Varredura levou {time.monotonic() - inicio:.1f}s.")
     for artista, quantas in sorted(por_artista.items(), key=lambda kv: -kv[1]):
         print(f"  {quantas:>2}x {artista}")
 
@@ -489,6 +497,12 @@ def coletar_lancamentos():
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas)
 
     if falhas:
+        # ::error aparece destacado no topo da pagina da execucao, nao
+        # enterrado no log: e o aviso que a issue #1 pediu quando um perfil
+        # nao pode ser lido. Nao falha o job: a vitrine dos outros continua.
+        erro(
+            f"{len(falhas)} de {len(perfis)} perfis nao entraram: " + ", ".join(falhas)
+        )
         aviso(
             f"{len(falhas)} de {len(perfis)} perfis nao entraram",
             "Confira se o link esta certo ou se a conta ainda existe: " + ", ".join(falhas),

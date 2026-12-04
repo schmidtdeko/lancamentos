@@ -13,6 +13,17 @@
 <meta property="og:description" content="Os lançamentos mais recentes dos produtores e DJs de Blumenau e região. Atualizado todo dia.">
 <!-- URL absoluta: o WhatsApp e o Facebook não resolvem caminho relativo aqui -->
 <meta property="og:image" content="https://schmidtdeko.github.io/lancamentos/og.png">
+<link rel="canonical" href="https://schmidtdeko.github.io/lancamentos/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Vitrine Local",
+  "inLanguage": "pt-BR",
+  "url": "https://schmidtdeko.github.io/lancamentos/",
+  "description": "Os lançamentos mais recentes dos produtores e DJs de Blumenau e região. Atualizado todo dia, direto do SoundCloud."
+}
+</script>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Vitrine Local — produção e DJs de Blumenau e região">
@@ -121,6 +132,12 @@
   .btn-primary:hover{background:var(--grad);filter:brightness(1.08)}
   .btn-lg{padding:13px 24px;font-size:15px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .skip-link{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    background:var(--grad);color:#fff;font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:999px;transition:top .18s var(--ease);
+  }
+  .skip-link:focus{top:12px}
 
   /* ---------- hero ---------- */
   .hero{padding:70px 0 44px;position:relative}
@@ -379,6 +396,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#lancamentos">Pular para os lançamentos</a>
+
 <nav class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top">
@@ -461,7 +480,7 @@
       <div class="section-head">
         <div>
           <h2>Todos os lançamentos</h2>
-          <p id="result-count">Carregando…</p>
+          <p id="result-count" role="status">Carregando…</p>
         </div>
         <div class="rule"></div>
       </div>
@@ -488,6 +507,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="17" width="18" height="3" rx="1.5"/></svg>
           </button>
         </div>
+        <button type="button" class="btn" id="limpar-filtros" hidden>Limpar filtros</button>
       </div>
 
       <div class="grid" id="grid" aria-live="polite"></div>
@@ -846,6 +866,8 @@
 
     var ordem = elSort.value;
     var filtrando = !!(art || termo);
+    if (elLimpar) elLimpar.hidden = !filtrando && ordem === 'justo';
+    gravarEstadoURL();
 
     if (ordem === 'justo') {
       // Filtrando por um artista específico, o teto não faz sentido: quem
@@ -934,7 +956,7 @@
     var box = document.getElementById('feature');
     box.innerHTML =
       '<div class="feature-art" id="feature-art">' +
-        '<iframe title="Player do SoundCloud" allow="autoplay" scrolling="no" ' +
+        '<iframe title="Player do SoundCloud" allow="autoplay" scrolling="no" loading="lazy" ' +
           'src="' + player(alvo.url, true).replace('auto_play=true', 'auto_play=false') + '" ' +
           'style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>' +
       '</div>' +
@@ -1002,12 +1024,49 @@
   }
 
   var debounce;
+  var elLimpar = document.getElementById('limpar-filtros');
+
+  /* Estado na URL: busca, artista, ordem e modo passam a ser compartilháveis
+     (?q=dk&artista=DK&ordem=recent). Sem isto, mandar "olha só o DK" pra
+     alguém abria a vitrine inteira, sem filtro nenhum. */
+  function gravarEstadoURL() {
+    var p = new URLSearchParams();
+    if (elQ.value.trim()) p.set('q', elQ.value.trim());
+    if (elArtist.value) p.set('artista', elArtist.value);
+    if (elSort.value && elSort.value !== 'justo') p.set('ordem', elSort.value);
+    if (view === 'list') p.set('modo', 'lista');
+    var qs = p.toString();
+    history.replaceState(null, '', qs ? '?' + qs : location.pathname + location.hash);
+  }
+
+  function aplicarEstadoURL() {
+    var p = new URLSearchParams(location.search);
+    if (p.get('q')) elQ.value = p.get('q');
+    if (p.get('ordem') && elSort.querySelector('option[value="' + p.get('ordem') + '"]')) {
+      elSort.value = p.get('ordem');
+    }
+    var art = p.get('artista');
+    if (art && elArtist.querySelector('option[value="' + art.replace(/"/g, '') + '"]')) {
+      elArtist.value = art;
+    }
+    if (p.get('modo') === 'lista') setView('list');
+    marcarRoster();
+  }
+
   elQ.addEventListener('input', function () {
     clearTimeout(debounce);
     debounce = setTimeout(render, 130);
   });
   elArtist.addEventListener('change', function () { marcarRoster(); render(); });
   elSort.addEventListener('change', render);
+  if (elLimpar) elLimpar.addEventListener('click', function () {
+    elQ.value = '';
+    elArtist.value = '';
+    elSort.value = 'justo';
+    marcarRoster();
+    render();
+    elQ.focus();
+  });
   btnGrid.addEventListener('click', function () { setView('grid'); });
   btnList.addEventListener('click', function () { setView('list'); });
 
@@ -1100,6 +1159,7 @@
       });
       stats();
       preencherArtistas();
+      aplicarEstadoURL();
       destaque();
       render();
     })
