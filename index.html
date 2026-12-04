@@ -230,6 +230,16 @@
   .roster-item[aria-current="true"]{
     border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);
   }
+  li.roster-item{padding-right:7px}
+  li.roster-item > a{display:flex;align-items:center;gap:9px;min-width:0}
+  li.roster-item > a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .roster-item .deseguir{
+    border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;
+    padding:6px 4px;min-width:28px;min-height:28px;flex:0 0 auto;
+  }
+  .roster-item .deseguir:hover{color:#ff8a8a}
+  .top10-meta a{color:var(--accent-text);border-bottom:1px solid transparent}
+  .top10-meta a:hover{border-color:currentColor}
 
   /* ---------- índice estático ---------- */
   .indice{
@@ -697,7 +707,7 @@
         <div>
           <p class="kicker">04 / A crew</p>
           <h2>Quem toca aqui</h2>
-          <p>Clica num nome pra ver só os lançamentos dele. Ctrl+clique abre o perfil.</p>
+          <p>Clica num nome pra abrir o perfil dele, com todas as faixas. Ctrl+clique abre o perfil no SoundCloud.</p>
         </div>
         <div class="rule"></div>
       </div>
@@ -718,6 +728,21 @@
 <li><a class="roster-item" href="https://soundcloud.com/zuchimusic" data-artista="Z U C H I" target="_blank" rel="noopener"><img class="avatar" src="https://i1.sndcdn.com/avatars-Lv5hRvWlGYTAp3X6-YTsXxw-large.jpg" alt="" loading="lazy" decoding="async"><span>Z U C H I</span></a></li>
 <!-- ROSTER:FIM -->
       </ul>
+    </div>
+  </section>
+
+  <!-- ARTISTAS QUE VOCÊ SEGUE -->
+  <section class="section" id="seguidos-sec" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Seguindo</p>
+          <h2>Artistas que você segue</h2>
+          <p>Salvo só neste navegador — sem conta, sem custo. Toca no ✕ pra deixar de seguir.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ul class="roster" id="seguidos-lista"></ul>
     </div>
   </section>
 
@@ -1061,10 +1086,9 @@
       : '<span class="avatar avatar-vazio" aria-hidden="true">' + inicial + '</span>';
 
     var nome = esc(it.artista);
-    var corpo = it.perfil
-      ? '<a class="artista-nome" href="' + esc(it.perfil) + '" target="_blank" rel="noopener" ' +
-        'title="Ver ' + nome + ' no SoundCloud">' + nome + '</a>'
-      : '<span class="artista-nome">' + nome + '</span>';
+    var perfilUrl = 'artista.html?artista=' + encodeURIComponent(it.artista);
+    var corpo = '<a class="artista-nome" href="' + esc(perfilUrl) + '" ' +
+      'title="Ver o perfil de ' + nome + ' na vitrine">' + nome + '</a>';
 
     return '<div class="artista">' + foto + corpo + '</div>';
   }
@@ -1277,7 +1301,8 @@
         '<span class="rank" aria-label="Posição ' + it.posicao + '">' + it.posicao + '</span>' +
         arte +
         '<div><p class="top10-titulo">' + esc(it.titulo) + '</p>' +
-          '<p class="top10-meta">' + esc(it.artista) + ' · ' + esc(dataCurta(it._d) || it.data) +
+          '<p class="top10-meta"><a href="artista.html?artista=' + encodeURIComponent(it.artista) + '">' +
+            esc(it.artista) + '</a> · ' + esc(dataCurta(it._d) || it.data) +
             (it.genero ? ' · ' + esc(it.genero) : '') + '</p>' +
           '<p class="top10-criterio">' + esc(it.criterio) + '</p></div>' +
         '<button type="button" class="btn" data-pl="' + i + '" ' +
@@ -1571,23 +1596,59 @@
     if (salvo === 'list') { view = 'list'; btnGrid.setAttribute('aria-pressed', 'false'); btnList.setAttribute('aria-pressed', 'true'); }
   } catch (e) {}
 
-  /* O roster vem do HTML como links pro perfil — é o que buscador e quem
-     está sem JavaScript conseguem usar. Com script, clique simples passa a
-     filtrar a vitrine; clique com ctrl/cmd/shift ou botão do meio segue
-     abrindo o perfil, que é o que o link promete. */
+  /* O roster vem do HTML como links pro perfil no SoundCloud — é o que
+     buscador e quem está sem JavaScript conseguem usar. Com script, clique
+     simples abre a página de perfil do artista (artista.html); clique com
+     ctrl/cmd/shift ou botão do meio segue abrindo o perfil no SoundCloud,
+     que é o que o link promete. */
+  /* Seguir é só local: a lista vive em localStorage, sem conta e sem
+     custo. O botão fica na página de perfil; aqui só aparece a lista. */
+  var CHAVE_SEGUIDOS = 'vitrine-seguidos';
+  function lerSeguidos() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHAVE_SEGUIDOS) || '[]');
+      return Array.isArray(v) ? v.filter(function (n) { return typeof n === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function salvarSeguidos(lista) {
+    try { localStorage.setItem(CHAVE_SEGUIDOS, JSON.stringify(lista)); } catch (e) {}
+  }
+  function renderSeguidos() {
+    var sec = document.getElementById('seguidos-sec');
+    var listaEl = document.getElementById('seguidos-lista');
+    if (!sec || !listaEl) return;
+    var nomes = lerSeguidos().filter(function (n) {
+      return items.some(function (it) { return it.artista === n; });
+    });
+    if (!nomes.length) { sec.hidden = true; listaEl.innerHTML = ''; return; }
+    sec.hidden = false;
+    listaEl.innerHTML = nomes.map(function (n) {
+      var it = items.filter(function (x) { return x.artista === n; })[0] || {};
+      var foto = it.avatar
+        ? '<img class="avatar" src="' + esc(it.avatar) + '" alt="" loading="lazy" decoding="async">'
+        : '';
+      return '<li class="roster-item"><a href="artista.html?artista=' + encodeURIComponent(n) + '">' +
+        foto + '<span>' + esc(n) + '</span></a>' +
+        '<button type="button" class="deseguir" data-artista="' + esc(n) + '" ' +
+        'aria-label="Deixar de seguir ' + esc(n) + '">✕</button></li>';
+    }).join('');
+    Array.prototype.forEach.call(listaEl.querySelectorAll('.deseguir'), function (btn) {
+      btn.addEventListener('click', function () {
+        salvarSeguidos(lerSeguidos().filter(function (n) { return n !== btn.dataset.artista; }));
+        renderSeguidos();
+      });
+    });
+  }
+
   function ligarRoster() {
     var itens = document.querySelectorAll('.roster-item');
     Array.prototype.forEach.call(itens, function (a) {
       var nome = a.dataset.artista || a.textContent.trim();
-      a.title = 'Ver só o ' + nome + ' na vitrine (ctrl+clique abre o perfil)';
+      a.title = 'Ver o perfil de ' + nome + ' na vitrine (ctrl+clique abre no SoundCloud)';
       a.addEventListener('click', function (ev) {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
         ev.preventDefault();
-        elArtist.value = (elArtist.value === nome) ? '' : nome;
-        marcarRoster();
-        render();
-        document.getElementById('lancamentos')
-          .scrollIntoView({ behavior: 'smooth', block: 'start' });
+        location.href = 'artista.html?artista=' + encodeURIComponent(nome);
       });
     });
   }
@@ -1652,6 +1713,7 @@
       destaque();
       render();
       renderTop10EPlaylist();
+      renderSeguidos();
     })
     .catch(function (err) {
       console.error('Falha ao carregar vitrine.json:', err);

@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil — Vitrine Local</title>
+<meta name="description" content="Perfil do artista na Vitrine Local: todas as faixas dele em Blumenau e região, direto do SoundCloud.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* VØID dark editorial: preto puro, uma superfície, UM acento (laranja).
+     Sem gradiente, sem neon roxo, sem canto arredondado grande. Display em
+     Space Grotesk, dados e rótulos em Space Mono. */
+  :root{
+    --bg:#000000;
+    --bg-2:#0a0a0a;
+    --surface:#111111;
+    --surface-2:#181818;
+    --line:rgba(255,255,255,.14);
+    --line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0;
+    --muted:#a3a3ad;
+    --muted-2:#8a8a96;
+    --accent:#ff6a13;
+    --accent-soft:rgba(255,106,19,.13);
+    --accent-text:#ffb083;
+    --radius:3px;
+    --maxw:1240px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --ease:cubic-bezier(.2,.7,.3,1);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-display);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body.tem-player{padding-bottom:72px}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  ::selection{background:var(--accent);color:#000}
+
+  /* grão sutil sobre o preto puro, sem nenhuma cor de fundo */
+  body::after{
+    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  section{scroll-margin-top:76px}
+
+  /* ---------- nav fixa ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(0,0,0,.92);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:16px;white-space:nowrap;flex:0 0 auto}
+  .brand-mark{
+    width:30px;height:30px;background:var(--accent);color:#000;
+    display:grid;place-items:center;font-size:17px;font-weight:700;border-radius:2px;
+  }
+  .brand small{font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.08em}
+  .nav-links{display:flex;align-items:center;gap:18px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-link{font-family:var(--font-mono);font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap;padding:6px 0}
+  .nav-link:hover{color:var(--text)}
+  .nav-count{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  @media (max-width:900px){.nav-count{display:none}.brand small{display:none}}
+  @media (max-width:720px){.nav-in{gap:12px}.nav .btn{padding:10px 14px;font-size:13px}}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line-2);background:var(--surface);
+    padding:11px 18px;border-radius:2px;font-size:14px;font-weight:700;
+    cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease);
+    white-space:nowrap;min-height:44px;
+  }
+  .btn:hover{background:var(--surface-2);border-color:var(--text)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
+  .btn-primary:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn-lg{padding:14px 24px;font-size:15px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    background:var(--accent);color:#000;font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:2px;transition:top .18s var(--ease);
+  }
+  .skip-link:focus{top:12px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 40px;position:relative;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--font-mono);font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-text);border:1px solid rgba(255,106,19,.45);
+    padding:7px 12px;border-radius:2px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .hero h1{
+    margin:26px 0 0;font-weight:700;letter-spacing:-.03em;line-height:.9;
+    font-size:clamp(3.4rem,12vw,8rem);text-transform:uppercase;
+  }
+  .hero h1 .linha{display:block}
+  .hero h1 .vazado{
+    color:transparent;
+    -webkit-text-stroke:2px var(--text);
+    text-stroke:2px var(--text);
+  }
+  @supports not (-webkit-text-stroke:1px #000){.hero h1 .vazado{color:var(--text)}}
+  .hero h1 .laranja{color:var(--accent)}
+  .lead{margin:22px 0 0;max-width:56ch;font-size:clamp(1rem,1.6vw,1.15rem);color:#c9c9d2}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .hero-links{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+  .hero-links a{
+    font-family:var(--font-mono);font-size:13px;color:var(--muted);
+    border-bottom:1px solid var(--line-2);padding-bottom:2px;
+  }
+  .hero-links a:hover{color:var(--text);border-color:var(--accent)}
+
+  /* waveform animada do hero: só decoração, sem som */
+  .waveform{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:36px;overflow:hidden}
+  .waveform i{
+    flex:1;min-width:3px;background:var(--accent);border-radius:1px;
+    height:var(--h,50%);transform-origin:bottom;
+    animation:onda 1.15s ease-in-out var(--d,0s) infinite alternate;
+  }
+  .waveform i:nth-child(3n){background:rgba(255,106,19,.45)}
+  @keyframes onda{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+
+  .stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+  .stat{min-width:132px}
+  .stat b{display:block;font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat i{font-style:normal;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+
+  /* ---------- seções ---------- */
+  .section{padding:48px 0}
+  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px}
+  .kicker{
+    margin:0 0 8px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+  }
+  .section-head h2{
+    margin:0;font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;
+    letter-spacing:-.03em;text-transform:uppercase;line-height:1;
+  }
+  .section-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+  .rule{flex:1;height:1px;background:var(--line);margin-bottom:9px}
+
+  /* ---------- destaque do dia, em primeiro plano ---------- */
+  .feature{
+    display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);overflow:hidden;
+    background:var(--surface);
+  }
+  @media (max-width:820px){.feature{grid-template-columns:1fr}}
+  .feature-art{position:relative;aspect-ratio:1;background:#16161d;border-right:1px solid var(--line)}
+  @media (max-width:820px){.feature-art{border-right:none;border-bottom:1px solid var(--line)}}
+  .feature-body{padding:clamp(24px,3.4vw,40px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .badge{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:7px;
+    background:var(--accent);color:#000;font-family:var(--font-mono);font-size:11.5px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:2px;
+  }
+  .feature-body h3{
+    margin:18px 0 0;font-size:clamp(1.6rem,3.6vw,2.5rem);font-weight:700;
+    letter-spacing:-.03em;line-height:1.05;
+  }
+  .feature-artist{margin:12px 0 0;font-size:1.05rem;font-weight:700;color:var(--accent-text)}
+  .feature-meta{margin:8px 0 0;color:var(--muted);font-family:var(--font-mono);font-size:13px}
+  .feature-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+
+  /* ---------- quem toca aqui ---------- */
+  .roster{
+    list-style:none;margin:0;padding:0;
+    display:flex;flex-wrap:wrap;gap:10px;
+  }
+  .roster-item{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 15px 7px 7px;border-radius:2px;
+    border:1px solid var(--line);background:var(--surface);
+    font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;
+    transition:border-color .18s var(--ease),background .18s var(--ease),transform .18s var(--ease);
+  }
+  .roster-item:hover{background:var(--surface-2);border-color:var(--accent);transform:translateY(-2px)}
+  .roster-item .avatar{width:30px;height:30px}
+  .roster-item[aria-current="true"]{
+    border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);
+  }
+  li.roster-item{padding-right:7px}
+  li.roster-item > a{display:flex;align-items:center;gap:9px;min-width:0}
+  li.roster-item > a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .roster-item .deseguir{
+    border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;
+    padding:6px 4px;min-width:28px;min-height:28px;flex:0 0 auto;
+  }
+  .roster-item .deseguir:hover{color:#ff8a8a}
+  .top10-meta a{color:var(--accent-text);border-bottom:1px solid transparent}
+  .top10-meta a:hover{border-color:currentColor}
+
+  /* ---------- índice estático ---------- */
+  .indice{
+    margin-top:26px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--surface);
+  }
+  .indice summary{
+    cursor:pointer;padding:14px 18px;font-size:13.5px;font-weight:700;
+    color:var(--muted);list-style-position:inside;
+  }
+  .indice summary:hover{color:var(--text)}
+  .indice[open] summary{border-bottom:1px solid var(--line)}
+  .indice ul{
+    margin:0;padding:14px 18px 18px 34px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 24px;
+    font-size:13px;color:var(--muted);
+  }
+  .indice a{border-bottom:1px solid transparent}
+  .indice a:hover{color:var(--text);border-color:var(--accent)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    padding:14px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--surface);margin-bottom:24px;
+  }
+  .search{position:relative;flex:1 1 240px;min-width:0}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+  .search input{
+    width:100%;padding:12px 14px 12px 40px;border-radius:2px;
+    background:#000;border:1px solid var(--line);min-height:44px;
+  }
+  .search input::placeholder{color:var(--muted-2)}
+  .search input:focus{border-color:var(--accent);outline:none;background:#000}
+  .field{
+    padding:11px 13px;border-radius:2px;background:#000;
+    border:1px solid var(--line);cursor:pointer;max-width:100%;min-height:44px;
+  }
+  .field:hover{border-color:var(--line-2)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:#000}
+  .seg button{
+    background:none;border:none;padding:10px 13px;cursor:pointer;min-height:44px;min-width:44px;
+    color:var(--muted);display:grid;place-items:center;transition:background .16s,color .16s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text)}
+  .seg button:hover{color:var(--text)}
+
+  /* ---------- grade ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+
+  .card{
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:var(--surface);
+    transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease);
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 40px rgba(0,0,0,.6)}
+  .art{position:relative;aspect-ratio:1;background:#16161d;overflow:hidden}
+  .art img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),filter .3s}
+  .card:hover .art img{transform:scale(1.05)}
+  /* Faixa sem capa no SoundCloud: sem isto o card fica preto e parece
+     defeito, o que deprecia o trabalho do artista. Aqui vira uma capa
+     genérica com a inicial dele. */
+  .art-fallback{
+    position:absolute;inset:0;display:grid;place-items:center;gap:6px;
+    align-content:center;text-align:center;padding:12px;
+    background:#191922;
+  }
+  .art-fallback b{
+    font-size:3.1rem;font-weight:700;line-height:1;letter-spacing:-.04em;
+    color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.5);
+  }
+  .art-fallback i{
+    font-style:normal;font-family:var(--font-mono);font-size:10px;font-weight:400;letter-spacing:.16em;
+    text-transform:uppercase;color:rgba(255,255,255,.55);
+  }
+  .play{
+    position:absolute;inset:0;width:100%;border:none;background:none;cursor:pointer;
+    display:grid;place-items:center;padding:0;
+  }
+  .play::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,.05) 55%,transparent);
+    opacity:.85;transition:opacity .22s;
+  }
+  .card:hover .play::before{opacity:1}
+  .play-icon{
+    position:relative;width:54px;height:54px;border-radius:50%;background:var(--accent);
+    display:grid;place-items:center;box-shadow:0 8px 26px rgba(0,0,0,.5);
+    transform:scale(.82);opacity:0;transition:transform .24s var(--ease),opacity .24s var(--ease);
+  }
+  .card:hover .play-icon,.play:focus-visible .play-icon{transform:scale(1);opacity:1}
+  @media (hover:none){.play-icon{transform:scale(1);opacity:.92}}
+  .art iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#16161d}
+
+  .card-body{padding:16px;display:flex;flex-direction:column;flex:1}
+  .card-title{
+    margin:0;font-size:15px;font-weight:700;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .artista{display:flex;align-items:center;gap:8px;margin:10px 0 0;min-width:0}
+  .avatar{
+    width:24px;height:24px;border-radius:50%;flex:0 0 auto;object-fit:cover;
+    background:#22222c;border:1px solid var(--line-2);
+  }
+  .avatar-vazio{
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+    color:rgba(255,255,255,.5);background:#1d1d27;
+  }
+  .artista-nome{
+    font-size:12.5px;font-weight:700;color:var(--accent-text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
+  }
+  a.artista-nome:hover{color:#ffd0b3;border-color:currentColor}
+
+  .feature-body .artista{margin:14px 0 0;gap:11px}
+  .feature-body .avatar{width:40px;height:40px}
+  .feature-body .avatar-vazio{font-size:17px}
+  .feature-body .artista-nome{font-size:1.05rem;white-space:normal}
+  .card-date{margin:4px 0 0;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-2)}
+  .card-acoes{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+  .card-acoes .btn{flex:1;padding:10px 12px;font-size:13.5px}
+  .btn-ouvir{background:var(--accent);border-color:var(--accent);color:#000}
+  .btn-ouvir:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn-share{flex:0 1 auto}
+  .card-link{
+    display:inline-block;margin-top:12px;font-size:12.5px;font-weight:700;
+    color:var(--muted);border-bottom:1px solid transparent;transition:color .16s,border-color .16s;
+  }
+  .card-link:hover{color:var(--text);border-color:var(--accent)}
+
+  /* ---------- lista ---------- */
+  .grid.list{grid-template-columns:1fr;gap:10px}
+  .grid.list .card{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center}
+  .grid.list .card:hover{transform:none}
+  .grid.list .art{border-right:1px solid var(--line)}
+  .grid.list .play-icon{width:38px;height:38px}
+  .grid.list .card-body{padding:12px 16px}
+  .grid.list .card-title{-webkit-line-clamp:1}
+  .grid.list .card-acoes{padding-top:10px}
+  .grid.list .art iframe{position:absolute;inset:0}
+  @media (max-width:560px){.grid.list .card{grid-template-columns:76px minmax(0,1fr)}}
+
+  .empty{
+    padding:60px 20px;text-align:center;color:var(--muted);
+    border:1px dashed var(--line-2);border-radius:var(--radius);
+  }
+  .empty b{display:block;color:var(--text);font-size:1.1rem;margin-bottom:6px}
+
+  /* skeleton de carregamento */
+  .sk{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+  .sk-art{aspect-ratio:1;background:linear-gradient(100deg,#15151c 30%,#1e1e28 50%,#15151c 70%);background-size:220% 100%;animation:sh 1.3s linear infinite}
+  .sk-l{height:11px;margin:14px 15px 0;border-radius:2px;background:#1a1a22}
+  .sk-l.s{width:55%;margin-bottom:16px}
+  @keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+
+  /* ---------- top 10 / playlist / agenda ---------- */
+  .nota-criterio{
+    margin:0 0 22px;max-width:72ch;color:var(--muted);font-size:13.5px;
+    border-left:3px solid var(--accent);padding:2px 0 2px 14px;
+  }
+  .nota-criterio code{background:var(--surface-2);padding:1px 6px;border-radius:2px;font-family:var(--font-mono);font-size:12.5px}
+  .top10-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .top10-item{
+    display:grid;grid-template-columns:52px 56px minmax(0,1fr) auto;gap:14px;align-items:center;
+    padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+  }
+  .top10-item:hover{border-color:var(--accent)}
+  .rank{font-size:1.9rem;font-weight:700;letter-spacing:-.04em;text-align:center;
+    color:var(--accent);font-variant-numeric:tabular-nums}
+  .top10-capa{width:56px;height:56px;border-radius:2px;object-fit:cover;background:#16161d}
+  .top10-capa-fallback{
+    width:56px;height:56px;border-radius:2px;display:grid;place-items:center;
+    font-size:1.5rem;font-weight:700;background:#1d1d27;
+  }
+  .top10-titulo{margin:0;font-size:14.5px;font-weight:700;line-height:1.35}
+  .top10-meta{margin:3px 0 0;font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+  .top10-criterio{margin:2px 0 0;font-size:12px;color:var(--muted-2)}
+  .playlist{margin-top:34px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);
+    padding:clamp(20px,3.4vw,30px);background:var(--surface)}
+  .playlist h3{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
+  .playlist p{margin:10px 0 0;color:#cdcdd7;max-width:72ch}
+  .playlist-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
+  .playlist-agora{font-family:var(--font-mono);font-size:13px;color:var(--accent-text)}
+  .playlist-player{margin-top:20px}
+  .playlist-player iframe{width:100%;height:166px;border:0;border-radius:var(--radius);background:#16161d}
+  .playlist-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
+  .playlist-lista button{
+    width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;
+    background:none;border:1px solid transparent;border-radius:2px;padding:10px 12px;cursor:pointer;color:var(--text);min-height:44px;
+  }
+  .playlist-lista button:hover{background:var(--surface-2);border-color:var(--line)}
+  .playlist-lista button[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .playlist-lista .num{font-family:var(--font-mono);font-weight:700;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .playlist-lista .pl-titulo{font-weight:700;font-size:14px}
+  .playlist-lista .pl-artista{font-family:var(--font-mono);color:var(--muted);font-size:13px}
+
+  /* ---------- agenda ---------- */
+  .filtro-casa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+  #agenda-count{font-family:var(--font-mono);color:var(--muted);font-size:13px}
+  .agenda-lista{display:grid;gap:14px}
+  .evento{
+    display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+    padding:20px;
+  }
+  @media (max-width:560px){.evento{grid-template-columns:1fr;gap:10px}}
+  .evento-data{text-align:center;border-right:1px solid var(--line);padding-right:18px}
+  @media (max-width:560px){.evento-data{text-align:left;border-right:none;padding-right:0;display:flex;gap:10px;align-items:baseline}}
+  .evento-data b{display:block;font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .evento-data span{display:block;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .evento-data i{display:block;font-style:normal;font-family:var(--font-mono);font-size:12px;color:var(--muted-2)}
+  .evento h3{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
+  .evento-casa{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+  .evento-casa a{color:var(--accent-text);border-bottom:1px solid transparent}
+  .evento-casa a:hover{border-color:currentColor}
+  .evento-lineup{margin:10px 0 0;font-size:14px}
+  .evento-lineup b{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .evento-obs{margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .evento-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+  /* ---------- chamada pros DJs ---------- */
+  .cta{
+    position:relative;overflow:hidden;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
+    padding:clamp(30px,5vw,58px);
+    background:var(--surface);
+  }
+  .cta h2{margin:14px 0 0;font-size:clamp(1.6rem,4.2vw,2.7rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;text-transform:uppercase;max-width:20ch}
+  .cta p{margin:16px 0 0;max-width:56ch;color:#cdcdd7;font-size:1.02rem}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:34px 0 0}
+  .step{border-top:2px solid var(--accent);padding-top:14px}
+  .step b{display:block;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+  .step p{margin:0;font-size:14px;color:#bfbfca;max-width:none}
+  .cta-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+
+  /* ---------- player fixo ---------- */
+  .nowbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:#111;border-top:2px solid var(--accent);
+  }
+  .nowbar[hidden]{display:none}
+  .nowbar-in{
+    max-width:var(--maxw);margin:0 auto;padding:10px 20px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .nowbar .sinal{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+  .nowbar-texto{
+    flex:1;min-width:0;font-family:var(--font-mono);font-size:13px;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .nowbar .btn{min-height:40px;padding:8px 16px}
+
+  /* ---------- footer ---------- */
+  .footer{border-top:1px solid var(--line);margin-top:52px;padding:30px 0 46px;color:var(--muted-2);font-size:13px}
+  .footer-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .footer a{color:var(--muted);border-bottom:1px solid transparent}
+  .footer a:hover{color:var(--text);border-color:var(--accent)}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    .waveform i{animation:none;transform:scaleY(.6)}
+    .card:hover{transform:none}
+  }
+
+  /* ---------- perfil do artista ---------- */
+  .perfil{padding:48px 0 8px}
+  .perfil-head{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:start}
+  @media (max-width:640px){.perfil-head{grid-template-columns:1fr;gap:18px}}
+  .perfil-avatar{width:150px;height:150px;border-radius:3px;object-fit:cover;border:1px solid var(--line-2);background:#16161d}
+  .perfil-avatar-vazio{width:150px;height:150px;border-radius:3px;display:grid;place-items:center;font-size:4rem;font-weight:700;background:#1d1d27;border:1px solid var(--line-2)}
+  .perfil-nome{margin:6px 0 0;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;letter-spacing:-.03em;line-height:1;text-transform:uppercase}
+  .perfil-sub{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:60ch}
+  .perfil-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn-seguindo{background:var(--surface-2);border-color:var(--accent);color:var(--accent-text)}
+  .generos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none;padding:0}
+  .generos li{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;border:1px solid var(--line-2);border-radius:2px;padding:6px 10px;color:var(--muted);background:var(--surface)}
+  .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+  .nao-encontrado{padding:60px 0}
+  .nao-encontrado h1{font-size:clamp(1.8rem,5vw,2.6rem)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#perfil">Pular para o perfil</a>
+<nav class="nav" aria-label="Navegação principal">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      Vitrine Local <small>/ Blumenau</small>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html#top10">Top 10</a>
+      <a class="nav-link" href="index.html#lancamentos">Lançamentos</a>
+      <a class="nav-link" href="index.html#roster-sec">Quem toca aqui</a>
+      <a class="nav-link" href="index.html#agenda">Agenda</a>
+    </div>
+    <a class="btn btn-primary" href="entrar.html">Entrar na vitrine</a>
+  </div>
+</nav>
+<main>
+  <div class="wrap">
+    <p style="margin:22px 0 0"><a href="index.html" style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">← Voltar para a vitrine</a></p>
+  </div>
+
+  <section class="section perfil" id="perfil" hidden>
+    <div class="wrap">
+      <div class="perfil-head">
+        <div id="perfil-foto"></div>
+        <div>
+          <p class="kicker">Perfil da cena</p>
+          <h1 class="perfil-nome" id="perfil-nome"></h1>
+          <p class="perfil-sub" id="perfil-sub"></p>
+          <ul class="generos" id="perfil-generos"></ul>
+          <div class="perfil-acoes">
+            <button type="button" class="btn btn-primary" id="btn-seguir" aria-pressed="false">+ Seguir</button>
+            <a class="btn" id="btn-soundcloud" href="#" target="_blank" rel="noopener">Ver no SoundCloud ↗</a>
+            <a class="btn" id="btn-filtrar" href="#">Ver só as faixas dele na vitrine</a>
+          </div>
+        </div>
+      </div>
+      <div class="stats" id="perfil-stats" style="margin-top:34px"></div>
+    </div>
+  </section>
+
+  <section class="section" id="faixas-sec" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Na vitrine</p>
+          <h2 id="faixas-titulo">Lançamentos</h2>
+          <p id="faixas-count" role="status"></p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section" id="outros-sec" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">A crew</p>
+          <h2>Outros artistas</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ul class="outros" id="outros-lista"></ul>
+    </div>
+  </section>
+
+  <section class="section nao-encontrado" id="nao-encontrado" hidden>
+    <div class="wrap">
+      <p class="kicker">Perfil não encontrado</p>
+      <h1>Esse artista não está na vitrine.</h1>
+      <p style="color:var(--muted);max-width:56ch">Pode ter saído a pedido dele, ou o link estar com o nome diferente. Escolhe um artista da lista:</p>
+      <ul class="outros">
+<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>
+<li><a href="artista.html?artista=DJ SCHURE">DJ SCHURE</a></li>
+<li><a href="artista.html?artista=Gabriel Walter Iles">Gabriel Walter Iles</a></li>
+<li><a href="artista.html?artista=GuilloF">GuilloF</a></li>
+<li><a href="artista.html?artista=Leonardo Morini">Leonardo Morini</a></li>
+<li><a href="artista.html?artista=MSR">MSR</a></li>
+<li><a href="artista.html?artista=Rafael Tavares">Rafael Tavares</a></li>
+<li><a href="artista.html?artista=Wes">Wes</a></li>
+<li><a href="artista.html?artista=Z U C H I">Z U C H I</a></li>
+<li><a href="artista.html?artista=Zoher">Zoher</a></li>
+<li><a href="artista.html?artista=b0n">b0n</a></li>
+      </ul>
+      <p style="margin-top:28px"><a class="btn btn-primary" href="index.html">Voltar para a vitrine</a></p>
+    </div>
+  </section>
+  <noscript>
+    <div class="wrap">
+      <p style="color:var(--muted)">Esta página precisa de JavaScript para carregar as faixas. Artistas da vitrine:</p>
+      <ul class="outros">
+<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>
+<li><a href="artista.html?artista=DJ SCHURE">DJ SCHURE</a></li>
+<li><a href="artista.html?artista=Gabriel Walter Iles">Gabriel Walter Iles</a></li>
+<li><a href="artista.html?artista=GuilloF">GuilloF</a></li>
+<li><a href="artista.html?artista=Leonardo Morini">Leonardo Morini</a></li>
+<li><a href="artista.html?artista=MSR">MSR</a></li>
+<li><a href="artista.html?artista=Rafael Tavares">Rafael Tavares</a></li>
+<li><a href="artista.html?artista=Wes">Wes</a></li>
+<li><a href="artista.html?artista=Z U C H I">Z U C H I</a></li>
+<li><a href="artista.html?artista=Zoher">Zoher</a></li>
+<li><a href="artista.html?artista=b0n">b0n</a></li>
+      </ul>
+    </div>
+  </noscript>
+</main>
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>Vitrine Local — cena de Blumenau e região. Feito pela crew, pra crew.</span>
+    <span><a href="index.html">Voltar para a vitrine</a></span>
+  </div>
+</footer>
+<div class="nowbar" id="nowbar" hidden>
+  <div class="nowbar-in">
+    <span class="sinal">Tocando</span>
+    <span class="nowbar-texto" id="nowbar-texto" role="status"></span>
+    <button type="button" class="btn" id="nowbar-parar">Parar</button>
+  </div>
+</div>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Perfis removidos a pedido do artista — espelha PERFIS_EXCLUIDOS de
+     gerar_vitrine.py. Defesa em profundidade: o vitrine.json já não traz
+     esses perfis, mas se um dia trouxer, a página não gera perfil pra eles. */
+  var EXCLUIDOS = ['dksoundresearch'];
+  var CHAVE_SEGUIDOS = 'vitrine-seguidos';
+
+  var grid = document.getElementById('grid');
+  var elNowbar = document.getElementById('nowbar');
+  var elNowbarTexto = document.getElementById('nowbar-texto');
+  var playing = null;
+  var emFoco = [];
+  var view = 'grid';
+
+  function semCache(arquivo) {
+    return arquivo + '?cb=' + Math.floor(Date.now() / 60000);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function parseData(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  var MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function dataCurta(d) {
+    if (!d || isNaN(d.getTime())) return '';
+    return d.getDate() + ' ' + MES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function duracao(ms) {
+    if (!ms || ms <= 0) return '';
+    var s = Math.round(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0')
+      : m + ':' + String(r).padStart(2, '0');
+  }
+  function quandoFoi(d) {
+    if (!d || isNaN(d.getTime())) return '';
+    var dias = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (dias < 1) return 'hoje';
+    if (dias === 1) return 'ontem';
+    if (dias < 30) return 'há ' + dias + ' dias';
+    if (dias < 365) return 'há ' + Math.floor(dias / 30) + ' meses';
+    return 'há ' + Math.floor(dias / 365) + ' anos';
+  }
+  function player(url, visual) {
+    var u = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) +
+      '&auto_play=true&visual=' + (visual ? 'true' : 'false') +
+      '&show_teaser=false&show_comments=false&color=%23ff6a13';
+    return u;
+  }
+  function capa(u, tamanho) {
+    if (!u) return '';
+    return u.replace(/-large\.(jpg|png)$/, '-' + (tamanho || 't300x300') + '.$1');
+  }
+  function pararTudo() {
+    if (playing) {
+      var art = playing.querySelector('.art');
+      if (art) {
+        var f = art.querySelector('iframe');
+        if (f) f.remove();
+        var b = art.querySelector('.play');
+        if (b) b.hidden = false;
+      }
+      playing = null;
+    }
+    esconderBarra();
+  }
+  function mostrarBarra(texto) {
+    elNowbarTexto.textContent = texto;
+    elNowbar.hidden = false;
+    document.body.classList.add('tem-player');
+  }
+  function esconderBarra() {
+    elNowbar.hidden = true;
+    document.body.classList.remove('tem-player');
+  }
+  function emendarProxima(frame, card) {
+    if (!window.SC || !SC.Widget) return;
+    try {
+      var widget = SC.Widget(frame);
+      widget.bind(SC.Widget.Events.FINISH, function () {
+        var i = +card.dataset.i;
+        var proximo = grid.querySelector('[data-i="' + (i + 1) + '"]');
+        if (!proximo || !emFoco[i + 1]) return;
+        tocar(proximo, emFoco[i + 1].url);
+        proximo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+    } catch (e) {
+      console.warn('Widget API indisponível, sem playback contínuo:', e);
+    }
+  }
+  function compartilhar(it, btn) {
+    var texto = it.artista + ' — ' + it.titulo;
+    function copiado() {
+      if (!btn) return;
+      var original = btn.textContent;
+      btn.textContent = 'Link copiado';
+      setTimeout(function () { btn.textContent = original; }, 2000);
+    }
+    if (navigator.share) {
+      navigator.share({ title: texto, text: texto, url: it.url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(it.url).then(copiado, copiado);
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = it.url;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    copiado();
+  }
+  function tocar(card, url) {
+    var art = card.querySelector('.art');
+    if (!art || art.querySelector('iframe')) return;
+    pararTudo();
+    var frame = document.createElement('iframe');
+    frame.title = 'Player do SoundCloud';
+    frame.allow = 'autoplay';
+    frame.setAttribute('scrolling', 'no');
+    frame.src = player(url, view === 'grid');
+    art.appendChild(frame);
+    var btn = art.querySelector('.play');
+    if (btn) btn.hidden = true;
+    playing = card;
+    var tocando = emFoco[+card.dataset.i];
+    if (tocando) mostrarBarra('Tocando agora: ' + tocando.artista + ' — ' + tocando.titulo);
+    emendarProxima(frame, card);
+  }
+  function blocoArte(it) {
+    var img = capa(it.capa);
+    var inicial = esc((it.artista || '?').trim().charAt(0).toUpperCase());
+    var visual = img
+      ? '<img src="' + esc(img) + '" alt="Capa de ' + esc(it.titulo) + '" loading="lazy" decoding="async">'
+      : '<div class="art-fallback" aria-hidden="true"><b>' + inicial + '</b>' +
+        '<i>' + esc(it.artista) + '</i></div>';
+    return '<div class="art">' + visual +
+      '<button type="button" class="play" aria-label="Tocar ' + esc(it.titulo) + ' de ' + esc(it.artista) + '">' +
+        '<span class="play-icon" aria-hidden="true">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.2v13.6a1 1 0 0 0 1.53.85l10.2-6.8a1 1 0 0 0 0-1.7L9.53 4.35A1 1 0 0 0 8 5.2z"/></svg>' +
+        '</span>' +
+      '</button></div>';
+  }
+
+  function lerSeguidos() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHAVE_SEGUIDOS) || '[]');
+      return Array.isArray(v) ? v.filter(function (n) { return typeof n === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function salvarSeguidos(lista) {
+    try { localStorage.setItem(CHAVE_SEGUIDOS, JSON.stringify(lista)); } catch (e) {}
+  }
+
+  function mostrarNaoEncontrado() {
+    document.getElementById('nao-encontrado').hidden = false;
+    document.title = 'Artista não encontrado — Vitrine Local';
+  }
+
+  function render(nome, faixas, todos) {
+    var maisRecente = faixas[0];
+    var avatar = maisRecente.avatar || '';
+    var inicial = esc(nome.trim().charAt(0).toUpperCase());
+    document.getElementById('perfil-foto').innerHTML = avatar
+      ? '<img class="perfil-avatar" src="' + esc(avatar) + '" alt="Foto de ' + esc(nome) + '">'
+      : '<span class="perfil-avatar-vazio" aria-hidden="true">' + inicial + '</span>';
+    document.getElementById('perfil-nome').textContent = nome;
+    document.title = nome + ' — Vitrine Local';
+    var generos = [];
+    faixas.forEach(function (it) {
+      (it.genero || '').split(',').forEach(function (g) {
+        g = g.trim();
+        if (g && generos.indexOf(g) === -1) generos.push(g);
+      });
+    });
+    document.getElementById('perfil-sub').textContent =
+      faixas.length + (faixas.length === 1 ? ' faixa' : ' faixas') + ' na vitrine · lançamento mais recente ' +
+      (dataCurta(maisRecente._d) || maisRecente.data) + '.';
+    document.getElementById('perfil-generos').innerHTML = generos.map(function (g) {
+      return '<li>' + esc(g) + '</li>';
+    }).join('');
+    document.getElementById('perfil-stats').innerHTML =
+      '<div class="stat"><b>' + faixas.length + '</b><i>' + (faixas.length === 1 ? 'faixa na vitrine' : 'faixas na vitrine') + '</i></div>' +
+      '<div class="stat"><b>' + esc(dataCurta(maisRecente._d) || maisRecente.data) + '</b><i>lançamento mais recente</i></div>' +
+      '<div class="stat"><b>' + esc(generos.length ? generos.join(', ') : '—') + '</b><i>' + (generos.length === 1 ? 'gênero' : 'gêneros') + '</i></div>';
+    document.getElementById('btn-soundcloud').href = maisRecente.perfil || '#';
+    document.getElementById('btn-filtrar').href = 'index.html?artista=' + encodeURIComponent(nome);
+    document.getElementById('faixas-titulo').textContent = 'Lançamentos de ' + nome;
+    document.getElementById('faixas-count').textContent =
+      faixas.length + (faixas.length === 1 ? ' faixa' : ' faixas') + ', da mais recente pra mais antiga.';
+
+    var btnSeguir = document.getElementById('btn-seguir');
+    function pintarSeguir() {
+      var seguindo = lerSeguidos().indexOf(nome) !== -1;
+      btnSeguir.textContent = seguindo ? '✓ Seguindo' : '+ Seguir';
+      btnSeguir.setAttribute('aria-pressed', String(seguindo));
+      btnSeguir.classList.toggle('btn-seguindo', seguindo);
+    }
+    btnSeguir.addEventListener('click', function () {
+      var lista = lerSeguidos();
+      var i = lista.indexOf(nome);
+      if (i === -1) lista.push(nome); else lista.splice(i, 1);
+      salvarSeguidos(lista);
+      pintarSeguir();
+    });
+    pintarSeguir();
+
+    /* Sem bio inventada: o vitrine.json não traz biografia, então o perfil
+       mostra só o que existe de verdade — faixas, datas e gêneros. */
+    emFoco = faixas;
+    grid.innerHTML = faixas.map(function (it, i) {
+      return '<article class="card" data-i="' + i + '">' +
+        blocoArte(it) +
+        '<div class="card-body">' +
+          '<h3 class="card-title">' + esc(it.titulo) + '</h3>' +
+          '<p class="card-date">' + [quandoFoi(it._d), duracao(it.duracao), it.genero]
+            .filter(Boolean).map(esc).join(' · ') + '</p>' +
+          '<a class="card-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a>' +
+          '<div class="card-acoes">' +
+            '<button type="button" class="btn btn-ouvir">▶ Ouvir</button>' +
+            '<button type="button" class="btn btn-share">Compartilhar</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (card) {
+      var it = faixas[+card.dataset.i];
+      var btn = card.querySelector('.play');
+      if (btn && it) btn.addEventListener('click', function () { tocar(card, it.url); });
+      var btnOuvir = card.querySelector('.btn-ouvir');
+      if (btnOuvir && it) btnOuvir.addEventListener('click', function () { tocar(card, it.url); });
+      var btnShare = card.querySelector('.btn-share');
+      if (btnShare && it) btnShare.addEventListener('click', function () { compartilhar(it, btnShare); });
+    });
+
+    var outros = todos.filter(function (n) { return n !== nome; });
+    document.getElementById('outros-lista').innerHTML = outros.map(function (n) {
+      return '<li><a class="roster-item" href="artista.html?artista=' + encodeURIComponent(n) + '">' +
+        '<span>' + esc(n) + '</span></a></li>';
+    }).join('');
+
+    /* JSON-LD do artista, com os dados reais da vitrine — sem bio inventada. */
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'MusicGroup',
+      name: nome,
+      url: 'https://schmidtdeko.github.io/lancamentos/artista.html?artista=' + encodeURIComponent(nome),
+      sameAs: maisRecente.perfil ? [maisRecente.perfil] : []
+    });
+    document.head.appendChild(ld);
+
+    document.getElementById('perfil').hidden = false;
+    document.getElementById('faixas-sec').hidden = false;
+    document.getElementById('outros-sec').hidden = false;
+  }
+
+  document.getElementById('nowbar-parar').addEventListener('click', function () {
+    pararTudo();
+  });
+
+  var alvo = new URLSearchParams(location.search).get('artista');
+  if (!alvo) { mostrarNaoEncontrado(); return; }
+  fetch(semCache('vitrine.json'))
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      var items = (Array.isArray(data) ? data : []).filter(function (it) { return it && it.url; });
+      items.forEach(function (it) {
+        it.artista = it.artista || 'Artista desconhecido';
+        it.titulo = it.titulo || 'Sem título';
+        it._d = parseData(it.data);
+      });
+      var nomes = [];
+      items.forEach(function (it) { if (nomes.indexOf(it.artista) === -1) nomes.push(it.artista); });
+      var nome = null;
+      nomes.forEach(function (n) {
+        if (n.toLowerCase() === alvo.trim().toLowerCase()) nome = n;
+      });
+      if (!nome) { mostrarNaoEncontrado(); return; }
+      var faixas = items.filter(function (it) { return it.artista === nome; });
+      var excluido = EXCLUIDOS.some(function (slug) {
+        return (faixas[0].perfil || '').toLowerCase().indexOf(slug) !== -1;
+      });
+      if (excluido || !faixas.length) { mostrarNaoEncontrado(); return; }
+      faixas.sort(function (a, b) { return (b._d - a._d) || a.titulo.localeCompare(b.titulo, 'pt-BR'); });
+      render(nome, faixas, nomes.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }));
+    })
+    .catch(function (err) {
+      console.error('Falha ao carregar vitrine.json:', err);
+      grid.innerHTML = '<div class="empty"><b>Não deu pra carregar o perfil</b>' +
+        'A vitrine não respondeu agora. Espera um pouco e recarrega a página.</div>';
+      document.getElementById('faixas-sec').hidden = false;
+    });
+})();
+</script>
+</body>
+</html>

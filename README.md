@@ -55,6 +55,28 @@ player do SoundCloud já embutido na página (botão “Ouvir playlist da
 semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
 da vitrine, e cada faixa continua sendo a original, no perfil do artista.
 
+## Perfil de cada artista
+
+Cada artista tem uma página própria, `artista.html?artista=<nome>` — ex.
+`artista.html?artista=Wes`. A página mostra a foto do perfil no SoundCloud,
+o link do perfil, todas as faixas dele na vitrine (da mais recente pra mais
+antiga), os gêneros que aparecem nas faixas, a contagem e o lançamento mais
+recente, com ouvir e compartilhar em cada faixa. O botão **Seguir** salva o
+artista só no navegador de quem clicou (`localStorage`, sem conta e sem
+custo); a home mostra a seção "Artistas que você segue" com quem foi
+seguido — o ✕ tira da lista.
+
+O roster ("Quem toca aqui"), o nome do artista nos cards e o Top 10 levam
+para o perfil. O filtro por artista na home continua existindo, e o perfil
+tem o link "Ver só as faixas dele na vitrine" (`index.html?artista=<nome>`).
+
+**Sem bio inventada:** o `vitrine.json` não traz biografia, então o perfil
+não mostra bio nenhuma — só o que existe de verdade (faixas, datas e
+gêneros). **O DK não tem perfil:** removido a pedido dele em 04/12/2026, o
+`artista.html` também bloqueia o perfil dele (mesma lista `PERFIS_EXCLUIDOS`
+do gerador) e mostra "artista não encontrado" — nenhum link da home leva
+para ele.
+
 ## Agenda e curadoria por casa
 
 A agenda vive em dois arquivos:
