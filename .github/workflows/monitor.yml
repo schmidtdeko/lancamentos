@@ -10,6 +10,10 @@ on:
 jobs:
   update-json:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: vitrine
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -44,3 +48,11 @@ jobs:
 
           git commit -m "update: novos lançamentos na vitrine"
           git push
+
+      - name: Mostrar resumo da varredura
+        if: always()
+        run: |
+          echo "--- status.json ---"
+          cat status.json || echo "status.json não encontrado"
+          echo "--- faixas por artista ---"
+          python -c "import json; d=json.load(open('vitrine.json')); print('\n'.join(f\"{a.get('nome','?')}: {len(a.get('faixas',[]))}\" for a in d.get('artistas', d if isinstance(d, list) else [])))" || echo "não foi possível ler vitrine.json"
