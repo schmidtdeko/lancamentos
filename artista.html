@@ -6,6 +6,16 @@
 <title>Perfil — Cena Blumenau</title>
 <meta name="description" content="Perfil do artista na Cena Blumenau: todas as faixas dele em Blumenau e região, direto do SoundCloud.">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://cenablumenau.com.br/artista.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cena Blumenau">
+<meta property="og:url" content="https://cenablumenau.com.br/artista.html">
+<meta property="og:title" content="Perfil — Cena Blumenau">
+<meta property="og:description" content="Perfil do artista na Cena Blumenau: todas as faixas dele em Blumenau e região, direto do SoundCloud.">
+<meta property="og:image" content="https://cenablumenau.com.br/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Perfil — Cena Blumenau">
+<meta name="twitter:description" content="Perfil do artista na Cena Blumenau: todas as faixas dele em Blumenau e região, direto do SoundCloud.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -594,7 +604,7 @@
   </section>
   <noscript>
     <div class="wrap">
-      <p style="color:var(--muted)">Esta página precisa de JavaScript para carregar as faixas. Artistas da cena:</p>
+      <p style="color:var(--muted)">Esta página precisa de JavaScript para carregar as faixas. Perfis de produtores e DJs de Blumenau e região, no Vale do Itajaí (SC), na Cena Blumenau:</p>
       <ul class="outros">
 <li><a href="artista.html?artista=Crunchy">Crunchy</a></li>
 <li><a href="artista.html?artista=DJ SCHURE">DJ SCHURE</a></li>
@@ -877,17 +887,54 @@
         '<span>' + esc(n) + '</span></a></li>';
     }).join('');
 
-    /* JSON-LD do artista, com os dados reais da cena — sem bio inventada. */
+    /* JSON-LD do artista, com os dados reais da cena — sem bio inventada.
+       MusicGroup com as faixas (MusicRecording) e, quando houver, genero e
+       imagem. Canonical/OG/description tambem ganham o nome do artista, pra
+       cada perfil ter meta propria quando o buscador renderizar a pagina. */
+    var urlArtista = 'https://cenablumenau.com.br/artista.html?artista=' + encodeURIComponent(nome);
     var ld = document.createElement('script');
     ld.type = 'application/ld+json';
-    ld.textContent = JSON.stringify({
+    var grupo = {
       '@context': 'https://schema.org',
       '@type': 'MusicGroup',
       name: nome,
-      url: 'https://cenablumenau.com.br/artista.html?artista=' + encodeURIComponent(nome),
+      url: urlArtista,
       sameAs: maisRecente.perfil ? [maisRecente.perfil] : []
+    };
+    if (avatar) grupo.image = avatar;
+    if (generos.length) grupo.genre = generos;
+    grupo.track = faixas.map(function (it) {
+      var rec = {
+        '@type': 'MusicRecording',
+        name: it.titulo,
+        url: it.url,
+        byArtist: { '@type': 'MusicGroup', name: nome }
+      };
+      if (it.data && it.data !== '1970-01-01') rec.datePublished = it.data;
+      if (it.genero) rec.genre = it.genero;
+      return rec;
     });
+    ld.textContent = JSON.stringify(grupo);
     document.head.appendChild(ld);
+    var descArtista = nome + ' na Cena Blumenau: ' + faixas.length +
+      (faixas.length === 1 ? ' faixa' : ' faixas') +
+      ' de Blumenau e região, direto do SoundCloud. Lançamento mais recente em ' +
+      (dataCurta(maisRecente._d) || maisRecente.data) + '.';
+    document.title = nome + ' — Cena Blumenau';
+    function setMeta(attr, val, conteudo) {
+      var sel = 'meta[' + attr + '="' + val + '"]';
+      var m = document.querySelector(sel);
+      if (!m) { m = document.createElement('meta'); m.setAttribute(attr, val); document.head.appendChild(m); }
+      m.setAttribute('content', conteudo);
+    }
+    setMeta('name', 'description', descArtista);
+    setMeta('property', 'og:title', nome + ' — Cena Blumenau');
+    setMeta('property', 'og:description', descArtista);
+    setMeta('property', 'og:url', urlArtista);
+    setMeta('name', 'twitter:title', nome + ' — Cena Blumenau');
+    setMeta('name', 'twitter:description', descArtista);
+    var can = document.querySelector('link[rel="canonical"]');
+    if (can) can.setAttribute('href', urlArtista);
 
     document.getElementById('perfil').hidden = false;
     document.getElementById('faixas-sec').hidden = false;

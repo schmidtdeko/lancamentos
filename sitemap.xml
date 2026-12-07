@@ -2,17 +2,72 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cenablumenau.com.br/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://cenablumenau.com.br/artista.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://cenablumenau.com.br/entrar.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=b0n</loc>
+    <lastmod>2026-09-09</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Crunchy</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=DJ%20SCHURE</loc>
+    <lastmod>2026-02-12</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Gabriel%20Walter%20Iles</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=GuilloF</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Leonardo%20Morini</loc>
+    <lastmod>2026-09-18</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=MSR</loc>
+    <lastmod>2026-05-13</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Rafael%20Tavares</loc>
+    <lastmod>2026-03-21</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Wes</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Z%20U%20C%20H%20I</loc>
+    <lastmod>2023-09-12</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://cenablumenau.com.br/artista.html?artista=Zoher</loc>
+    <lastmod>2026-04-14</lastmod>
+    <changefreq>weekly</changefreq>
   </url>
 </urlset>
