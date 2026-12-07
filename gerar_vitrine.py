@@ -30,8 +30,8 @@ ARQUIVO_BASE = "artistas.txt"
 
 SAIDA = "vitrine.json"
 
-# Endereco publico da vitrine. Trocar aqui se um dia sair do github.io.
-SITE_URL = "https://schmidtdeko.github.io/lancamentos/"
+# Endereco publico do site (dominio proprio).
+SITE_URL = "https://cenablumenau.com.br/"
 
 # Quando/como a coleta rodou, para a pagina poder dizer "varrida ha 2 horas"
 # em vez de deixar o visitante achar que o site travou.
@@ -300,7 +300,7 @@ def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas)
 
     teto = FAIXAS_POR_ARTISTA
     linhas = [
-        "## Vitrine varrida",
+        "## Cena Blumenau varrida",
         "",
         f"**{sum(por_artista.values())} faixas** de **{len(por_artista)} artistas**, "
         f"em {len(perfis)} perfis consultados. Teto de {teto} faixas por artista.",
