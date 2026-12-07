@@ -1,9 +1,9 @@
-# Vitrine Local
+# Cena Blumenau
 
-Vitrine de lançamentos dos produtores e DJs de Blumenau e região, atualizada
+Lançamentos dos produtores e DJs de Blumenau e região, atualizada
 todo dia direto do SoundCloud — sem curadoria de algoritmo.
 
-Site: <https://schmidtdeko.github.io/lancamentos/>
+Site: <https://cenablumenau.com.br/>
 
 ## Como funciona
 
@@ -16,7 +16,7 @@ Site: <https://schmidtdeko.github.io/lancamentos/>
    - a planilha de respostas do formulário de inscrição (Google Sheets,
      compartilhada como "Qualquer pessoa com o link: Leitor").
 3. Para cada perfil, busca as faixas mais recentes no SoundCloud (no máximo
-   5 por artista — teto justo, pra ninguém dominar a vitrine) e grava:
+   5 por artista — teto justo, pra ninguém dominar a cena) e grava:
    - `vitrine.json` — as faixas que a página carrega;
    - `status.json` — carimbo da coleta (hora, faixas, artistas, falhas);
    - `historico.json` — uma linha por execução com novidade (máx. 200);
@@ -31,7 +31,7 @@ Site: <https://schmidtdeko.github.io/lancamentos/>
 A página (`index.html`) é estática: busca, filtro por artista, ordenação
 (rodízio justo / recentes / antigos / A–Z), grade ou lista, destaque do dia
 que gira por artista, e player do SoundCloud embutido com playback contínuo.
-Além disso: Top 10 da vitrine e playlist da semana (ver abaixo) e agenda de
+Além disso: Top 10 da cena e playlist da semana (ver abaixo) e agenda de
 festas com curadoria por casa (só casas com divulgação liberada em
 `casas.json`).
 O estado da busca vai para a URL (`?q=wes&artista=Wes&ordem=recent`), então
@@ -46,14 +46,14 @@ inventado. O critério, implementado em `curadoria.js` (`top10`) e testado
 por `test_curadoria.js`, é:
 
 1. data de lançamento, mais recente primeiro;
-2. em empate de data, o artista com mais faixas na vitrine vem primeiro;
+2. em empate de data, o artista com mais faixas na cena vem primeiro;
 3. em empate, artista A–Z e título A–Z.
 
 A posição é só a ordem nessa lista. A playlist da semana são as 10 faixas
-mais recentes da vitrine, na mesma ordem do Top 10, tocando em sequência no
+mais recentes da cena, na mesma ordem do Top 10, tocando em sequência no
 player do SoundCloud já embutido na página (botão “Ouvir playlist da
 semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
-da vitrine, e cada faixa continua sendo a original, no perfil do artista.
+da cena, e cada faixa continua sendo a original, no perfil do artista.
 
 ## Notificação de lançamento novo (grátis)
 
@@ -64,7 +64,7 @@ calculada no navegador de quem abre a página, a partir do que já existe
 `contarNaoVistos`) e testada por `test_curadoria.js`.
 
 - **"Novos dessa semana" na home:** faixas lançadas nos últimos 7 dias
-  (data da faixa) mais as que entraram na vitrine na última coleta
+  (data da faixa) mais as que entraram na cena na última coleta
   (`status.json`, `novas_faixas`), sem duplicar pela URL. As faixas novas
   ganham o selo **NOVO** na grade, no Top 10 e na página do artista.
 - **Aviso de quem você segue:** quem segue um artista (`localStorage`, do
@@ -77,7 +77,7 @@ calculada no navegador de quem abre a página, a partir do que já existe
   local — uma vez por faixa, sem repetir a cada recarregada. Se o navegador
   negar, a seção de novidades continua funcionando.
 - **Hoje (04/12/2026) a seção está vazia — e é assim mesmo:** a faixa mais
-  recente da vitrine é de 25/11, 9 dias atrás, fora da janela de 7 dias.
+  recente da cena é de 25/11, 9 dias atrás, fora da janela de 7 dias.
   A seção mostra "Nada novo nos últimos 7 dias" em vez de inventar
   lançamento. Assim que alguém lançar, aparece aqui primeiro.
 
@@ -92,7 +92,7 @@ descartam qualquer faixa dele, mesmo que apareça nos dados por engano.
 
 Cada artista tem uma página própria, `artista.html?artista=<nome>` — ex.
 `artista.html?artista=Wes`. A página mostra a foto do perfil no SoundCloud,
-o link do perfil, todas as faixas dele na vitrine (da mais recente pra mais
+o link do perfil, todas as faixas dele na cena (da mais recente pra mais
 antiga), os gêneros que aparecem nas faixas, a contagem e o lançamento mais
 recente, com ouvir e compartilhar em cada faixa. O botão **Seguir** salva o
 artista só no navegador de quem clicou (`localStorage`, sem conta e sem
@@ -101,7 +101,7 @@ seguido — o ✕ tira da lista.
 
 O roster ("Quem toca aqui"), o nome do artista nos cards e o Top 10 levam
 para o perfil. O filtro por artista na home continua existindo, e o perfil
-tem o link "Ver só as faixas dele na vitrine" (`index.html?artista=<nome>`).
+tem o link "Ver só as faixas dele na cena" (`index.html?artista=<nome>`).
 
 **Sem bio inventada:** o `vitrine.json` não traz biografia, então o perfil
 não mostra bio nenhuma — só o que existe de verdade (faixas, datas e
@@ -121,17 +121,13 @@ A agenda vive em dois arquivos:
 
 Regras que valem sempre:
 
-- **Só casas com status `divulgar` aparecem.** Hoje só o DOCK
-  (D.O.C.K., Rua Itajaí, 35, Centro, Blumenau/SC) está liberado — todos os
-  eventos dele podem ser divulgados.
-- **INSIDE CLUB (Rua João Pessoa, 611, Velha, Blumenau/SC) está com
-  status `nao_divulgar`, por decisão de curadoria do André.** Nenhum evento
-  dela aparece, mesmo sendo casa noturna como o DOCK.
+- **Só casas com status `divulgar` aparecem.** Quais casas estão liberadas — e por quê — está em `casas.json`, com o motivo de cada decisão. Todos os eventos de uma casa liberada podem ser divulgados.
+- **Casas com status `nao_divulgar` não aparecem**, por decisão de curadoria do André, mesmo sendo casas noturnas. Nenhum evento delas aparece.
 - **Negar por padrão:** casa que não está no `casas.json` também não
   aparece. O filtro (`curadoria.js`, `filtrarEventos`) resolve a casa por
-  id, nome ou apelido (“D.O.C.K.”, “DOCK” e “dock” são a mesma casa), então
-  um evento de casa bloqueada que chegue por fonte genérica (ex. Sympla)
-  cai fora antes de renderizar — e o motivo do bloqueio fica registrado.
+  id, nome ou apelido, então um evento de casa bloqueada que chegue por
+  fonte genérica (ex. Sympla) cai fora antes de renderizar — e o motivo do
+  bloqueio fica registrado.
 - **Nada inventado:** cada evento de `eventos.json` foi conferido na fonte
   (Sympla) antes de entrar — data, lineup e link de ingresso. Preço não é
   listado: a Sympla vende em lotes e o valor muda conforme o lote.
@@ -139,7 +135,7 @@ Regras que valem sempre:
 ### Adicionar uma casa nova
 
 Edite `casas.json` e acrescente uma entrada com `id` (curto, sem espaço,
-ex. `"dock"`), `nome`, `endereco`, `instagram`, `fonte_agenda`, `status`
+ex. `"casa-exemplo"`), `nome`, `endereco`, `instagram`, `fonte_agenda`, `status`
 e `motivo`. Para **liberar** uma casa, use `"status": "divulgar"`; para
 **bloquear**, `"status": "nao_divulgar"` com o motivo da decisão. Depois
 rode `node test_curadoria.js` para confirmar que o filtro continua
@@ -163,13 +159,13 @@ barrando o que deve barrar.
 node test_curadoria.js
 ```
 
-O teste inclui um evento **fictício** da INSIDE CLUB (só no arquivo de
+O teste inclui um evento **fictício** de uma casa bloqueada (só no arquivo de
 teste, nunca em `eventos.json`) e prova que ele some do resultado, junto
-com eventos de casas desconhecidas, sem perder nenhum evento real do DOCK.
+com eventos de casas desconhecidas, sem perder nenhum evento real de casa liberada.
 
-## Entrar na vitrine
+## Entrar na cena
 
-> **Remoção a pedido do artista:** um perfil pode ser removido da vitrine
+> **Remoção a pedido do artista:** um perfil pode ser removido da cena
 > a pedido do próprio artista. A remoção é permanente: o perfil sai de
 > `artistas.txt` e entra em `PERFIS_EXCLUIDOS` em `gerar_vitrine.py`, que
 > filtra tanto a lista do repo quanto as inscrições do formulário — assim
@@ -177,7 +173,7 @@ com eventos de casas desconhecidas, sem perder nenhum evento real do DOCK.
 > novo. Em 04/12/2026 o DK (https://soundcloud.com/dksoundresearch) foi
 > removido a pedido dele: 44 faixas / 12 artistas passaram a 39 / 11.
 
-A inscrição é feita na página própria `entrar.html`, com o visual da vitrine:
+A inscrição é feita na página própria `entrar.html`, com o visual da cena:
 nome do projeto, link do perfil no SoundCloud, gênero principal e contato
 (Instagram ou WhatsApp, opcionais). O link do SoundCloud é validado na hora
 (aceita com ou sem `https://`, `www.` e `m.`) e o envio vai direto para o
@@ -190,7 +186,7 @@ do site aponta mais para ele.
 > ("Internal error"), e as contas do Google Sheets e do Google Drive não
 > estão conectadas neste ambiente — sem elas não dá para ligar as respostas
 > a uma planilha automaticamente. Para terminar a ligação:
-> 1. Crie no Google Forms o formulário "Entrar na Vitrine — Vitrine Local"
+> 1. Crie no Google Forms o formulário "Entrar na Cena — Cena Blumenau"
 >    com os 4 campos (nome, SoundCloud, gênero, contato) e publique-o.
 > 2. Pegue o `formId` e os `entry.*` de cada pergunta (link pré-preenchido) e
 >    preencha o bloco `CONFIG` no topo do script de `entrar.html`.
@@ -239,10 +235,10 @@ gerador segue só com `artistas.txt`.
 
 | Arquivo | O quê |
 | --- | --- |
-| `index.html` | A vitrine (gerada em parte pela coleta) |
+| `index.html` | A cena (gerada em parte pela coleta) |
 | `gerar_vitrine.py` | Coleta do SoundCloud + injeção no HTML |
 | `artistas.txt` | Lista fixa de perfis do SoundCloud |
-| `vitrine.json` | Faixas atuais da vitrine |
+| `vitrine.json` | Faixas atuais da cena |
 | `casas.json` | Casas da agenda, com status divulgar / nao_divulgar |
 | `eventos.json` | Eventos reais e verificados da agenda (só casas liberadas) |
 | `curadoria.js` | Top 10, playlist da semana e filtro da agenda (navegador + Node) |
@@ -251,5 +247,5 @@ gerador segue só com `artistas.txt`.
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
-| `tracker.py`, `known_skus.json` | Não fazem parte da vitrine (rastreador Discord, sem uso na Action) |
+| `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |

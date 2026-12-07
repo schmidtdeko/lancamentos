@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrar na vitrine — Vitrine Local</title>
-<meta name="description" content="Toca em Blumenau? Coloca teu som na Vitrine Local: nome do projeto e link do teu SoundCloud, sem taxa e sem exclusividade.">
+<title>Entrar na cena — Cena Blumenau</title>
+<meta name="description" content="Toca em Blumenau? Coloca teu som na Cena Blumenau: nome do projeto e link do teu SoundCloud, sem taxa e sem exclusividade.">
 <meta name="theme-color" content="#000000">
-<link rel="canonical" href="https://schmidtdeko.github.io/lancamentos/entrar.html">
+<link rel="canonical" href="https://cenablumenau.com.br/entrar.html">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* Mesmo sistema da vitrine: preto puro, uma superfície, UM acento (laranja).
+  /* Mesmo sistema da cena: preto puro, uma superfície, UM acento (laranja).
      Space Grotesk para display, Space Mono para dados e rótulos. */
   :root{
     --bg:#000000; --bg-2:#0a0a0a; --surface:#111111; --surface-2:#181818;
@@ -72,22 +72,22 @@
 <body>
 <a class="skip-link" href="#form-entrar">Pular para o formulário</a>
 <main class="wrap">
-  <a class="voltar" href="index.html">← Voltar para a vitrine</a>
+  <a class="voltar" href="index.html">← Voltar para a cena</a>
 
-  <span class="eyebrow">Vitrine aberta</span>
-  <h1>Entrar na <span>vitrine</span></h1>
+  <span class="eyebrow">Cena aberta</span>
+  <h1>Entrar na <span>cena</span></h1>
   <p class="lead">Toca em Blumenau ou na região? Teu próximo lançamento entra aqui. Sem taxa,
   sem exclusividade, sem release de imprensa — é só mandar teu perfil que a página
   passa a buscar teus lançamentos sozinha, todo dia.</p>
 
   <div class="steps">
     <div class="step"><b>01 — Manda teu perfil</b><p>Nome do projeto e o link do teu SoundCloud. Nada de arquivo, nada de cadastro.</p></div>
-    <div class="step"><b>02 — Entra no rodízio</b><p>Todo artista tem o mesmo número de vagas na vitrine, não importa quantos uploads tem.</p></div>
+    <div class="step"><b>02 — Entra no rodízio</b><p>Todo artista tem o mesmo número de vagas na cena, não importa quantos uploads tem.</p></div>
     <div class="step"><b>03 — Nunca mais precisa lembrar</b><p>Todo dia a página busca teus lançamentos novos e se atualiza sozinha.</p></div>
   </div>
 
   <p class="aviso" id="aviso-config" hidden>As inscrições estão sendo ligadas ao formulário novo. O envio por aqui
-  volta já já — enquanto isso, o resto da vitrine continua no ar.</p>
+  volta já já — enquanto isso, o resto da cena continua no ar.</p>
 
   <form id="form-entrar" novalidate>
     <label for="nome">Nome do projeto / artista</label>
@@ -110,13 +110,13 @@
     <label for="contato">Contato — Instagram ou WhatsApp <span>(opcional)</span></label>
     <input class="field" id="contato" name="contato" type="text" autocomplete="off"
       placeholder="Ex.: @seu.instagram ou (47) 99999-9999">
-    <p class="ajuda">Só para falar contigo se teu perfil não entrar por algum motivo. Não aparece na vitrine.</p>
+    <p class="ajuda">Só para falar contigo se teu perfil não entrar por algum motivo. Não aparece na cena.</p>
     <p class="erro" id="erro-contato"></p>
 
-    <button class="btn" type="submit" id="btn-enviar">Quero entrar na vitrine</button>
+    <button class="btn" type="submit" id="btn-enviar">Quero entrar na cena</button>
 
     <div class="estado ok" id="estado-ok" role="status" hidden>
-      <b>Recebido!</b> Tua inscrição foi enviada. Na próxima atualização da vitrine teu perfil
+      <b>Recebido!</b> Tua inscrição foi enviada. Na próxima atualização da cena teu perfil
       já entra no rodízio — se ele não aparecer em até 2 dias, fala com a gente pelo Instagram da cena.
     </div>
     <div class="estado erro" id="estado-erro" role="alert" hidden>
@@ -129,7 +129,7 @@
 
   <noscript><p>Ativa o JavaScript para enviar tua inscrição por aqui.</p></noscript>
 
-  <footer>Vitrine Local — cena de Blumenau e região. Feito pela crew, pra crew.</footer>
+  <footer>Cena Blumenau — música de Blumenau e região. Feito pela crew, pra crew.</footer>
 </main>
 
 <script>
@@ -140,7 +140,7 @@
   // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
   // O formulário antigo foi fechado ("não aceita mais respostas") e aposentado.
   // Para ligar este front ao formulário NOVO, preencha aqui:
-  //   1. Crie o formulário "Entrar na Vitrine — Vitrine Local" com os 4 campos
+  //   1. Crie o formulário "Entrar na Cena — Cena Blumenau" com os 4 campos
   //      (nome, SoundCloud, gênero, contato) e publique-o.
   //   2. formId: o ID na URL do formulário (entre /d/e/ e /viewform).
   //   3. entries: os IDs de cada pergunta (entry.123456789), que aparecem no
@@ -248,7 +248,7 @@
       mostrarFalha('Tenta de novo em alguns segundos.');
     }).finally(function () {
       btn.disabled = false;
-      btn.textContent = 'Quero entrar na vitrine';
+      btn.textContent = 'Quero entrar na cena';
     });
   });
 })();

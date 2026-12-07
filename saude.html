@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estado da Vitrine Local</title>
-<meta name="description" content="Estado da coleta diária da Vitrine Local: última varredura, falhas e histórico.">
+<title>Estado da Cena Blumenau</title>
+<meta name="description" content="Estado da coleta diária da Cena Blumenau: última varredura, falhas e histórico.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,10 +86,10 @@
 <div class="wrap">
 
   <header>
-    <h1>Estado da Vitrine Local</h1>
+    <h1>Estado da Cena Blumenau</h1>
     <p>
-      Página de consulta, não faz parte da vitrine.
-      <a href="./">Voltar pra vitrine</a> ·
+      Página de consulta, não faz parte da cena.
+      <a href="./">Voltar pra cena</a> ·
       <a href="https://github.com/schmidtdeko/lancamentos/actions/workflows/monitor.yml" target="_blank" rel="noopener">Ver as execuções no GitHub</a>
     </p>
   </header>
@@ -221,7 +221,7 @@
 
     (s.novos_artistas || []).forEach(function (n) {
       itens.push('<div><span class="tag novo">artista</span><span class="oque"><b>' +
-        esc(n) + '</b> entrou na vitrine</span></div>');
+        esc(n) + '</b> entrou na cena</span></div>');
     });
 
     (s.novas_faixas || []).forEach(function (f) {
@@ -301,7 +301,7 @@
         HORAS_RUIM + 'h vale investigar.');
     } else if (nFalhas) {
       pintar('alerta', 'Rodando, com ' + nFalhas + (nFalhas > 1 ? ' perfis fora' : ' perfil fora'),
-        'Varrida ' + haQuanto(idade) + '. A vitrine está no ar; os perfis abaixo não entraram.');
+        'Varrida ' + haQuanto(idade) + '. A cena está no ar; os perfis abaixo não entraram.');
     } else {
       pintar('ok', 'Tudo em ordem',
         'Varrida ' + haQuanto(idade) + ' (' + curta(s.atualizado_em) + '). ' +
