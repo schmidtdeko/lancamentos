@@ -157,22 +157,19 @@
   'use strict';
 
   // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
-  // O formulário antigo foi fechado ("não aceita mais respostas") e aposentado.
-  // Para ligar este front ao formulário NOVO, preencha aqui:
-  //   1. Crie o formulário "Entrar na Cena — Cena Blumenau" com os 4 campos
-  //      (nome, SoundCloud, gênero, contato) e publique-o.
-  //   2. formId: o ID na URL do formulário (entre /d/e/ e /viewform).
-  //   3. entries: os IDs de cada pergunta (entry.123456789), que aparecem no
-  //      link pré-preenchido do formulário (menu ⋮ > "Obter link pré-preenchido").
-  //   4. viewformUrl: a URL pública do formulário, para o link de fallback.
-  //   5. Ligue as respostas a uma planilha nova e anote o ID dela em
-  //      gerar_vitrine.py (PLANILHA_ID), para a coleta diária ler as inscrições.
+  // Formulário ativo: "Entrar na Cena Blumenau", publicado e aceitando respostas.
+  //   formId: o ID entre /d/e/ e /viewform na URL pública do formulário.
+  //   entries: os IDs de cada pergunta (entry.123456789), extraídos do
+  //     FB_PUBLIC_LOAD_DATA do viewform.
+  //   viewformUrl: a URL pública do formulário, para o link de fallback.
+  // As respostas caem na planilha nova, cujo ID está em gerar_vitrine.py
+  // (PLANILHA_ID) — a coleta diária lê as inscrições de lá.
   // Enquanto formId estiver vazio, o envio mostra o aviso acima e não inventa
   // sucesso — nada é enviado para lugar nenhum.
   var CONFIG = {
-    formId: '',
-    entries: { nome: '', soundcloud: '', genero: '', contato: '' },
-    viewformUrl: ''
+    formId: '1FAIpQLSeUZ6QiwDzu4_zSavgMvggs_2kOZJiKjfGIH_voKZ5ad4uy3A',
+    entries: { nome: 'entry.1685023966', soundcloud: 'entry.834923943', genero: 'entry.87040829', contato: 'entry.690771777' },
+    viewformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeUZ6QiwDzu4_zSavgMvggs_2kOZJiKjfGIH_voKZ5ad4uy3A/viewform'
   };
 
   var form = document.getElementById('form-entrar');
