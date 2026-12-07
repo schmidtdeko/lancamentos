@@ -16,7 +16,7 @@ client = SoundCloud()
 # Planilha de RESPOSTAS do formulario de inscricao, lida como CSV.
 # Precisa estar compartilhada como "Qualquer pessoa com o link: Leitor",
 # senao o export responde 401 e o script segue so com a lista do repo.
-PLANILHA_ID = "1HVBQQ0fZsTBEE6hyIRrjfFaN-GTCY2bU-lbyNFaWyrM"
+PLANILHA_ID = "1c0pOzRl8m3BIWH22vPHsy47qkC3DVxMiyNteQi7ECmA"
 URL_DA_PLANILHA = f"https://docs.google.com/spreadsheets/d/{PLANILHA_ID}/export?format=csv"
 
 
