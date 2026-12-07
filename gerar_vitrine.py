@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
+from urllib.parse import quote
 
 from soundcloud import SoundCloud
 
@@ -49,6 +50,10 @@ PAGINA_HTML = "index.html"
 # entao buscador e leitor de tela veem os artistas mesmo sem executar script.
 MARCA_ROSTER = ("<!-- ROSTER:INICIO -->", "<!-- ROSTER:FIM -->")
 MARCA_INDICE = ("<!-- INDICE:INICIO -->", "<!-- INDICE:FIM -->")
+# JSON-LD estruturado da cena, gravado entre marcadores no <head> do
+# index.html. Gerado a cada coleta a partir do vitrine.json, entao nunca
+# fica desatualizado quando entra artista ou faixa nova.
+MARCA_JSONLD = ("<!-- SEO-LD:INICIO -->", "<!-- SEO-LD:FIM -->")
 
 
 def aviso(titulo, texto):
@@ -348,6 +353,80 @@ def _por_artista_ordenado(vitrine):
     return list(vistos.values())
 
 
+def duracao_iso(ms):
+    """Milissegundos do SoundCloud -> duracao ISO 8601 (PT4M12S)."""
+    try:
+        s = int(ms or 0) // 1000
+    except Exception:
+        return ""
+    if s <= 0:
+        return ""
+    h, resto = divmod(s, 3600)
+    m, seg = divmod(resto, 60)
+    dur = "PT"
+    if h:
+        dur += f"{h}H"
+    if m:
+        dur += f"{m}M"
+    if seg or (not h and not m):
+        dur += f"{seg}S"
+    return dur
+
+
+def url_artista(nome):
+    """URL da pagina de perfil do artista (query param, como a pagina le)."""
+    return SITE_URL + "artista.html?artista=" + quote(nome, safe="")
+
+
+def gerar_json_ld(vitrine):
+    """@graph com um MusicGroup por artista e um MusicRecording por faixa.
+
+    So usa o que existe no vitrine.json: nome, perfil e avatar do SoundCloud,
+    titulo, url, data e genero da faixa. Nada de bio, genero ou data inventada.
+    """
+    por_artista = {}
+    for item in sorted(vitrine, key=lambda x: x["data"], reverse=True):
+        por_artista.setdefault(item["artista"], []).append(item)
+
+    grafo = []
+    for nome, faixas in sorted(por_artista.items(), key=lambda kv: kv[0].lower()):
+        representante = faixas[0]
+        grupo = {
+            "@type": "MusicGroup",
+            "name": nome,
+            "url": url_artista(nome),
+        }
+        if representante.get("perfil"):
+            grupo["sameAs"] = [representante["perfil"]]
+        if representante.get("avatar"):
+            grupo["image"] = representante["avatar"]
+        generos = sorted({(f.get("genero") or "").strip() for f in faixas} - {""})
+        if generos:
+            grupo["genre"] = generos
+        grafo.append(grupo)
+
+        for f in faixas:
+            rec = {
+                "@type": "MusicRecording",
+                "name": f["titulo"],
+                "url": f["url"],
+                "byArtist": {"@type": "MusicGroup", "name": nome},
+            }
+            if f.get("data") and f["data"] != "1970-01-01":
+                rec["datePublished"] = f["data"]
+            if (f.get("genero") or "").strip():
+                rec["genre"] = f["genero"].strip()
+            dur = duracao_iso(f.get("duracao"))
+            if dur:
+                rec["duration"] = dur
+            grafo.append(rec)
+
+    return ('<script type="application/ld+json">\n' +
+            json.dumps({"@context": "https://schema.org", "@graph": grafo},
+                       indent=2, ensure_ascii=False) +
+            '\n</script>')
+
+
 def injetar_no_html(vitrine):
     """Grava o roster e o indice de faixas dentro do index.html.
 
@@ -368,11 +447,14 @@ def injetar_no_html(vitrine):
     for item in _por_artista_ordenado(vitrine):
         nome, perfil, avatar = e(item["artista"]), e(item["perfil"]), e(item["avatar"])
         inicial = e(item["artista"][:1].upper())
-        foto = (f'<img class="avatar" src="{avatar}" alt="" loading="lazy" decoding="async">'
+        # Link interno pra pagina do artista (e o que o buscador segue); o
+        # perfil do SoundCloud fica em data-soundcloud, usado pelo clique com
+        # ctrl/cmd. Alt descritivo no avatar, que antes era vazio.
+        foto = (f'<img class="avatar" src="{avatar}" alt="Foto de {nome}" loading="lazy" decoding="async">'
                 if avatar else f'<span class="avatar avatar-vazio">{inicial}</span>')
         roster.append(
-            f'<li><a class="roster-item" href="{perfil}" data-artista="{nome}" '
-            f'target="_blank" rel="noopener">{foto}<span>{nome}</span></a></li>'
+            f'<li><a class="roster-item" href="{e(url_artista(item["artista"]))}" '
+            f'data-artista="{nome}" data-soundcloud="{perfil}">{foto}<span>{nome}</span></a></li>'
         )
 
     indice = [f'<li><a href="{e(i["url"])}">{e(i["titulo"])} — {e(i["artista"])}</a></li>'
@@ -381,6 +463,7 @@ def injetar_no_html(vitrine):
     for (abre, fecha), conteudo in (
         (MARCA_ROSTER, "\n".join(roster)),
         (MARCA_INDICE, "\n".join(indice)),
+        (MARCA_JSONLD, gerar_json_ld(vitrine)),
     ):
         i, j = pagina.find(abre), pagina.find(fecha)
         if i == -1 or j == -1 or j < i:
@@ -392,29 +475,43 @@ def injetar_no_html(vitrine):
         f.write(pagina)
 
 
-def gravar_arquivos_de_busca():
+def gravar_arquivos_de_busca(vitrine=None):
     """robots.txt e sitemap.xml. Higiene basica: sozinhos nao rendem nada,
-    servem so para o buscador nao ter desculpa de nao achar a pagina."""
+    servem so para o buscador nao ter desculpa de nao achar a pagina.
+
+    O sitemap lista tambem uma URL por artista (artista.html?artista=...),
+    com lastmod da faixa mais recente dele: e o unico jeito de o buscador
+    conhecer os perfis, ja que nao ha uma pagina estatica por artista.
+    A pagina de saude fica de fora de proposito: e diagnostico, nao conteudo.
+    """
     hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     with open("robots.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write("User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n")
 
+    urls = [
+        (SITE_URL, hoje, "daily"),
+        (SITE_URL + "artista.html", hoje, "weekly"),
+        (SITE_URL + "entrar.html", hoje, "monthly"),
+    ]
+    if vitrine:
+        ultimas = {}
+        for item in vitrine:
+            nome = item["artista"]
+            data = item.get("data") or ""
+            if data and data != "1970-01-01" and data > ultimas.get(nome, ""):
+                ultimas[nome] = data
+        for nome in sorted(ultimas, key=lambda n: n.lower()):
+            urls.append((url_artista(nome), ultimas[nome], "weekly"))
+
     with open("sitemap.xml", "w", encoding="utf-8", newline="\n") as f:
-        f.write(
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            f"  <url>\n    <loc>{SITE_URL}</loc>\n"
-            f"    <lastmod>{hoje}</lastmod>\n"
-            "    <changefreq>daily</changefreq>\n  </url>\n"
-            f"  <url>\n    <loc>{SITE_URL}artista.html</loc>\n"
-            f"    <lastmod>{hoje}</lastmod>\n"
-            "    <changefreq>weekly</changefreq>\n  </url>\n"
-            f"  <url>\n    <loc>{SITE_URL}entrar.html</loc>\n"
-            f"    <lastmod>{hoje}</lastmod>\n"
-            "    <changefreq>monthly</changefreq>\n  </url>\n"
-            "</urlset>\n"
-        )
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        for loc, lastmod, freq in urls:
+            f.write(f"  <url>\n    <loc>{html.escape(loc)}</loc>\n"
+                    f"    <lastmod>{lastmod}</lastmod>\n"
+                    f"    <changefreq>{freq}</changefreq>\n  </url>\n")
+        f.write("</urlset>\n")
 
 
 def coletar_lancamentos():
@@ -510,7 +607,7 @@ def coletar_lancamentos():
     gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas)
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
-    gravar_arquivos_de_busca()
+    gravar_arquivos_de_busca(vitrine)
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas)
 
     if falhas:
