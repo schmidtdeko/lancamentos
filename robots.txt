@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://schmidtdeko.github.io/lancamentos/sitemap.xml
+Sitemap: https://cenablumenau.com.br/sitemap.xml
