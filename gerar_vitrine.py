@@ -28,6 +28,15 @@ URL_DA_PLANILHA = f"https://docs.google.com/spreadsheets/d/{PLANILHA_ID}/export?
 PLANILHA_REMOCAO_ID = ""
 URL_DA_PLANILHA_REMOCAO = f"https://docs.google.com/spreadsheets/d/{PLANILHA_REMOCAO_ID}/export?format=csv"
 
+# Planilha de RESPOSTAS do formulario de eventos ("Enviar evento"), lida
+# como CSV. Mesmo esquema das outras planilhas: compartilhar como
+# "Qualquer pessoa com o link: Leitor". Enquanto estiver vazia, a contagem
+# de eventos pendentes fica desligada (o status.json nao ganha o campo).
+# Passo manual: no formulario de eventos, ligar as respostas a uma planilha
+# nova (Respostas > Vincular ao Planilhas) e colar o ID dela aqui.
+PLANILHA_EVENTOS_ID = ""
+URL_DA_PLANILHA_EVENTOS = f"https://docs.google.com/spreadsheets/d/{PLANILHA_EVENTOS_ID}/export?format=csv"
+
 
 # Perfis removidos a pedido do proprio artista: nunca voltam a vitrine,
 # nem se alguem inscrever o perfil de novo no formulario/planilha.
@@ -210,6 +219,39 @@ def remocoes_pendentes():
     return total
 
 
+def eventos_pendentes():
+    """Quantos eventos enviados aguardam aprovacao do Andre.
+
+    So a CONTAGEM: o status.json e publico, entao nome da casa, titulo e
+    contato do envio nao vao parar la. Um envio conta quando a linha tem
+    nome da casa e data (os dois identificadores minimos do evento).
+    Envios de teste — casa comecando com TESTE — nao contam. Sem
+    PLANILHA_EVENTOS_ID configurado, devolve None (contagem desligada)
+    em vez de falhar a varredura.
+    """
+    if not PLANILHA_EVENTOS_ID:
+        return None
+    try:
+        resposta = urllib.request.urlopen(URL_DA_PLANILHA_EVENTOS, timeout=30)
+        linhas = resposta.read().decode("utf-8").splitlines()
+    except Exception as e:
+        aviso("Planilha de eventos indisponivel", str(e))
+        return None
+
+    total = 0
+    for i, linha in enumerate(csv.reader(linhas)):
+        if i == 0:
+            continue  # cabecalho da planilha de respostas
+        # Colunas do formulario de eventos, na ordem das perguntas:
+        # Carimbo, Nome da casa, Endereco, Titulo, Data, Hora inicio,
+        # Hora fim, Lineup, Link de ingressos, Contato.
+        if len(linha) > 1 and linha[1].strip().lower().startswith("teste"):
+            continue  # envio de teste, nao e evento real pendente
+        if len(linha) > 4 and linha[1].strip() and linha[4].strip():
+            total += 1
+    return total
+
+
 def carregar_perfis():
     """Junta a lista do repo com as inscricoes do formulario, sem repetir perfil."""
     perfis, vistos = [], set()
@@ -266,7 +308,7 @@ def link_da_execucao():
     return f"{servidor}/{repo}/actions/runs/{run}" if repo and run else ""
 
 
-def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None):
+def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None, eventos=None):
     """Carimbo da coleta: alimenta o selo da vitrine e a pagina de saude."""
     dados = {
         # UTC com Z: a pagina converte para o fuso de quem abre.
@@ -293,6 +335,11 @@ def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_arti
     # ligada; sem ela, o campo nem existe.
     if remocoes is not None:
         dados["remocoes_pendentes"] = remocoes
+    # Contagem de eventos enviados aguardando aprovacao, sem casa, titulo
+    # nem contato (o status.json e publico). So entra quando a planilha de
+    # eventos esta ligada; sem ela, o campo nem existe.
+    if eventos is not None:
+        dados["eventos_pendentes"] = eventos
     with open(STATUS, "w", encoding="utf-8") as f:
         json.dump(dados, f, indent=2, ensure_ascii=False)
 
@@ -337,7 +384,7 @@ def gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
         json.dump(historico[:TETO_HISTORICO], f, indent=2, ensure_ascii=False)
 
 
-def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None):
+def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None, eventos=None):
     """Tabela na pagina da execucao do GitHub Actions.
 
     O log cru tem tudo isso, mas informacao que da trabalho de achar e
@@ -377,6 +424,17 @@ def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas,
             f"- **{remocoes} pedido(s)** na planilha de remocoes. Nada e removido "
             "sozinho: confira se o SoundCloud do pedido bate com o artista "
             "cadastrado antes de remover (ver README, secao \"Sair da cena\").",
+            "",
+        ]
+
+    if eventos:
+        linhas += [
+            "### Eventos aguardando aprovacao",
+            "",
+            f"- **{eventos} envio(s)** na planilha de eventos. Nada entra na agenda "
+            "sozinho: confira se a casa e o evento sao legitimos e se a casa tem "
+            "divulgar liberado em casas.json antes de adicionar a eventos.json "
+            "(ver README, secao \"Enviar evento\").",
             "",
         ]
 
@@ -667,11 +725,19 @@ def coletar_lancamentos():
         aviso("Remocoes pendentes",
               f"{remocoes} pedido(s) de remocao aguardando aprovacao na planilha de remocoes.")
 
-    gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes)
+    # Eventos enviados aguardando aprovacao: so a contagem aparece no
+    # status.json e no resumo. Nada entra na agenda sozinho — a aprovacao e
+    # manual, pelo Andre, na planilha de eventos (ver README).
+    eventos = eventos_pendentes()
+    if eventos:
+        aviso("Eventos pendentes",
+              f"{eventos} envio(s) de evento aguardando aprovacao na planilha de eventos.")
+
+    gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
     gravar_arquivos_de_busca(vitrine)
-    resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes)
+    resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
 
     if falhas:
         # ::error aparece destacado no topo da pagina da execucao, nao

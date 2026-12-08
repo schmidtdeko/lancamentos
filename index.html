@@ -1036,6 +1036,9 @@
   .filtro-casa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
   #agenda-count{font-family:var(--font-mono);color:var(--muted);font-size:13px}
   .agenda-lista{display:grid;gap:14px}
+  .agenda-enviar{margin:18px 0 0;font-size:13.5px}
+  .agenda-enviar a{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+  .agenda-enviar a:hover{color:var(--text)}
   .evento{
     display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;
     border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
@@ -1431,6 +1434,7 @@
         <span id="agenda-count" role="status">Carregando agenda…</span>
       </div>
       <div class="agenda-lista" id="agenda-lista"></div>
+      <p class="agenda-enviar"><a href="enviar-evento.html">Tem um evento na cena? Enviar evento →</a></p>
 <noscript>
         <div class="agenda-lista">
           <article class="evento">

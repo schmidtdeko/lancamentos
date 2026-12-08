@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar evento — Cena Blumenau</title>
+<meta name="description" content="Tem um evento de música eletrônica em Blumenau ou região? Manda aqui que ele vai pra aprovação. Nada entra na agenda sozinho.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://cenablumenau.com.br/enviar-evento.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cena Blumenau">
+<meta property="og:url" content="https://cenablumenau.com.br/enviar-evento.html">
+<meta property="og:title" content="Enviar evento — Cena Blumenau">
+<meta property="og:description" content="Tem um evento de música eletrônica em Blumenau ou região? Manda aqui que ele vai pra aprovação. Nada entra na agenda sozinho.">
+<meta property="og:image" content="https://cenablumenau.com.br/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Enviar evento — Cena Blumenau">
+<meta name="twitter:description" content="Tem um evento de música eletrônica em Blumenau ou região? Manda aqui que ele vai pra aprovação. Nada entra na agenda sozinho.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Enviar evento — Cena Blumenau",
+  "inLanguage": "pt-BR",
+  "url": "https://cenablumenau.com.br/enviar-evento.html",
+  "description": "Tem um evento de música eletrônica em Blumenau ou região? Manda aqui que ele vai pra aprovação. Nada entra na agenda sozinho."
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Mesmo sistema da cena: preto puro, uma superfície, UM acento (laranja).
+     Space Grotesk para display, Space Mono para dados e rótulos. */
+  :root{
+    --bg:#000000; --bg-2:#0a0a0a; --surface:#111111; --surface-2:#181818;
+    --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0; --muted:#a3a3ad; --muted-2:#8a8a96;
+    --accent:#ff6a13; --accent-text:#ffb083;
+    --radius:3px; --maxw:760px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  .skip-link{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    background:var(--accent);color:#000;font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:2px;
+  }
+  .skip-link:focus{top:12px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:24px 20px 64px}
+  .voltar{display:inline-block;margin:8px 0 28px;color:var(--muted);text-decoration:none;font-weight:700;font-family:var(--font-mono);font-size:13px}
+  .voltar:hover{color:var(--text)}
+  .eyebrow{display:inline-block;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);border:1px solid rgba(255,106,19,.45);padding:7px 12px;border-radius:2px}
+  h1{font-size:clamp(2.4rem,8vw,3.6rem);line-height:.95;margin:18px 0 12px;font-weight:700;letter-spacing:-.03em;text-transform:uppercase}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 28px;max-width:56ch}
+  form{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);padding:24px}
+  label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
+  label:first-child{margin-top:0}
+  label span{color:var(--muted);font-weight:500}
+  .field{width:100%;background:#000;border:1px solid var(--line-2);border-radius:2px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px;min-height:48px}
+  textarea.field{resize:vertical;min-height:96px}
+  .field:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .field[aria-invalid="true"]{border-color:#ff4d4d}
+  .ajuda{color:var(--muted-2);font-size:13px;margin:6px 0 0}
+  .erro{color:#ff8a8a;font-size:13.5px;margin:6px 0 0;min-height:1em}
+  .linha{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:560px){.linha{grid-template-columns:1fr}}
+  .btn{display:inline-block;border:1px solid var(--accent);border-radius:2px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:16px;padding:14px 28px;cursor:pointer;margin-top:22px;min-height:52px}
+  .btn:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .estado{border-radius:2px;padding:16px 18px;margin-top:20px;font-size:15px}
+  .estado.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4)}
+  .estado.erro{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.45)}
+  .estado[hidden]{display:none}
+  .fallback{margin-top:16px;color:var(--muted);font-size:14px}
+  .fallback[hidden]{display:none}
+  .fallback a{color:var(--accent-text);border-bottom:1px solid var(--accent)}
+  .aviso{border:1px solid rgba(255,106,19,.5);background:rgba(255,106,19,.08);border-radius:2px;padding:14px 16px;margin:0 0 24px;font-size:14.5px}
+  .aviso[hidden]{display:none}
+  footer{color:var(--muted-2);font-size:13px;margin-top:40px}
+  .saida{margin:12px 0 0;font-size:12.5px}
+  .saida a{color:var(--muted-2);text-decoration:underline dotted;text-underline-offset:3px}
+  .saida a:hover{color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#form-evento">Pular para o formulário</a>
+<main class="wrap">
+  <a class="voltar" href="index.html#agenda">← Voltar para a agenda</a>
+
+  <span class="eyebrow">Agenda colaborativa</span>
+  <h1>Enviar um <span>evento</span></h1>
+  <p class="lead">Tem um evento de música eletrônica em Blumenau ou região? Manda aqui.
+  O envio não entra na agenda sozinho: ele vai pra uma lista de eventos
+  pendentes e só é publicado depois de conferir se a casa e o evento são
+  legítimos — e só aparecem eventos de casas com divulgação liberada. Se
+  aprovado, teu evento entra na agenda da cena.</p>
+
+  <p class="aviso" id="aviso-config" hidden>O formulário de eventos ainda está sendo ligado.
+  O envio por aqui volta já já — enquanto isso, o resto da cena continua no ar.</p>
+
+  <form id="form-evento" novalidate>
+    <label for="casa">Nome da casa / local</label>
+    <input class="field" id="casa" name="casa" type="text" required autocomplete="off"
+      placeholder="Ex.: DOCK">
+    <p class="erro" id="erro-casa"></p>
+
+    <label for="endereco">Endereço da casa</label>
+    <input class="field" id="endereco" name="endereco" type="text" required autocomplete="off"
+      placeholder="Ex.: Rua Itajaí, 35, Centro, Blumenau/SC">
+    <p class="erro" id="erro-endereco"></p>
+
+    <label for="titulo">Título do evento</label>
+    <input class="field" id="titulo" name="titulo" type="text" required autocomplete="off"
+      placeholder="Ex.: MINILAB apresenta HOLZ²">
+    <p class="erro" id="erro-titulo"></p>
+
+    <div class="linha">
+      <div>
+        <label for="data">Data do evento</label>
+        <input class="field" id="data" name="data" type="date" required>
+        <p class="erro" id="erro-data"></p>
+      </div>
+      <div>
+        <label for="hora-inicio">Hora de início</label>
+        <input class="field" id="hora-inicio" name="hora-inicio" type="time" required>
+        <p class="erro" id="erro-hora-inicio"></p>
+      </div>
+    </div>
+
+    <label for="hora-fim">Hora de fim <span>(opcional)</span></label>
+    <input class="field" id="hora-fim" name="hora-fim" type="time">
+    <p class="ajuda">Se o evento tem hora marcada pra acabar, conta aqui.</p>
+    <p class="erro" id="erro-hora-fim"></p>
+
+    <label for="lineup">Lineup / artistas</label>
+    <textarea class="field" id="lineup" name="lineup" required autocomplete="off"
+      placeholder="Ex.: HOLZ², TAVARES, MINILAB DJs"></textarea>
+    <p class="ajuda">Quem toca na noite, separados por vírgula.</p>
+    <p class="erro" id="erro-lineup"></p>
+
+    <label for="ingresso">Link de ingressos <span>(opcional)</span></label>
+    <input class="field" id="ingresso" name="ingresso" type="text" inputmode="url" autocomplete="off"
+      placeholder="Ex.: sympla.com.br/evento/...">
+    <p class="ajuda">O link onde o público compra o ingresso. Vale com ou sem
+    <span lang="en">https://</span>.</p>
+    <p class="erro" id="erro-ingresso"></p>
+
+    <label for="contato">Contato de quem envia <span>(opcional)</span></label>
+    <input class="field" id="contato" name="contato" type="text" autocomplete="off"
+      placeholder="Ex.: @seu.instagram ou (47) 99999-9999">
+    <p class="ajuda">Pra gente falar contigo se precisar conferir alguma coisa do evento.</p>
+    <p class="erro" id="erro-contato"></p>
+
+    <button class="btn" type="submit" id="btn-enviar">Enviar evento</button>
+
+    <div class="estado ok" id="estado-ok" role="status" hidden>
+      <b>Evento enviado.</b> Teu envio foi pra lista de eventos pendentes. Ele não
+      entra na agenda sozinho — só é publicado depois de conferir se a casa e o
+      evento são legítimos. Se aprovado, ele aparece na agenda da cena.
+    </div>
+    <div class="estado erro" id="estado-erro" role="alert" hidden>
+      <b>Não deu pra enviar agora.</b> <span id="estado-erro-texto">Tenta de novo em alguns segundos.</span>
+    </div>
+
+    <p class="fallback" id="fallback" hidden>Prefere preencher direto no formulário?
+      <a id="link-formulario" href="#" target="_blank" rel="noopener">Abrir o formulário</a></p>
+  </form>
+
+  <noscript><p>Ativa o JavaScript para enviar teu evento por aqui.</p></noscript>
+
+  <footer>Cena Blumenau — música de Blumenau e região. Feito pela crew, pra crew.
+  <p class="saida"><a href="index.html#agenda">Ver a agenda</a> · <a href="entrar.html">Quero entrar na cena</a></p></footer>
+</main>
+
+<script>
+
+(function () {
+  'use strict';
+
+  // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
+  // Formulário de eventos: "Enviar evento — Cena Blumenau", publicado e
+  // aceitando respostas. Criado pela API do Google Forms em 08/12/2026.
+  //   formId: o ID entre /d/e/ e /viewform na URL pública do formulário.
+  //   entries: os IDs de cada pergunta (entry.123456789). ATENÇÃO: o ID não
+  //     é o primeiro número do item no FB_PUBLIC_LOAD_DATA do viewform, e sim
+  //     o número dentro do array aninhado da pergunta — validado com um envio
+  //     real de teste em 08/12/2026 (resposta TESTE nas respostas do form).
+  //   viewformUrl: a URL pública do formulário, para o link de fallback.
+  // As respostas caem no próprio formulário até ligar a planilha de eventos
+  // (ver README, seção "Enviar evento"): sem PLANILHA_EVENTOS_ID em
+  // gerar_vitrine.py, a contagem de eventos pendentes fica desligada.
+  // Enquanto formId estiver vazio, o envio mostra o aviso acima e não inventa
+  // sucesso — nada é enviado para lugar nenhum.
+  var CONFIG = {
+    formId: '1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw',
+    entries: {
+      casa: 'entry.1988504162',
+      endereco: 'entry.1707774040',
+      titulo: 'entry.1810606758',
+      data: 'entry.871547252',
+      horaInicio: 'entry.563719757',
+      horaFim: 'entry.1247188013',
+      lineup: 'entry.637070469',
+      ingresso: 'entry.727961558',
+      contato: 'entry.1900683733'
+    },
+    viewformUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform'
+  };
+
+  var form = document.getElementById('form-evento');
+  var btn = document.getElementById('btn-enviar');
+  var aviso = document.getElementById('aviso-config');
+  var estadoOk = document.getElementById('estado-ok');
+  var estadoErro = document.getElementById('estado-erro');
+  var estadoErroTexto = document.getElementById('estado-erro-texto');
+  var fallback = document.getElementById('fallback');
+  var linkFormulario = document.getElementById('link-formulario');
+
+  var configurado = Boolean(CONFIG.formId && CONFIG.entries.casa && CONFIG.entries.data
+    && CONFIG.entries.horaInicio && CONFIG.entries.lineup);
+  if (!configurado) { aviso.hidden = false; }
+  if (CONFIG.viewformUrl) {
+    fallback.hidden = false;
+    linkFormulario.href = CONFIG.viewformUrl;
+  }
+
+  function normalizarUrl(valor) {
+    var v = (valor || '').trim();
+    if (!v) { return ''; }
+    if (!/^https?:\/\//i.test(v)) { v = 'https://' + v; }
+    return v;
+  }
+
+  function urlValida(valor) {
+    var v = normalizarUrl(valor);
+    var m = /^https?:\/\/[^/\s]+\.[a-z]{2,}(\/\S*)?$/i.exec(v);
+    return !!m;
+  }
+
+  function hojeISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dia = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + dia;
+  }
+
+  function mostrarErro(campo, idErro, msg) {
+    var el = document.getElementById(idErro);
+    if (el) { el.textContent = msg || ''; }
+    if (campo) { campo.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  }
+
+  function mostrarFalha(msg) {
+    estadoOk.hidden = true;
+    estadoErroTexto.textContent = msg;
+    estadoErro.hidden = false;
+  }
+
+  function obrigatorio(campo, idErro, msg) {
+    if (!campo.value.trim()) { mostrarErro(campo, idErro, msg); return false; }
+    mostrarErro(campo, idErro, '');
+    return true;
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    estadoOk.hidden = true;
+    estadoErro.hidden = true;
+
+    var casa = document.getElementById('casa');
+    var endereco = document.getElementById('endereco');
+    var titulo = document.getElementById('titulo');
+    var data = document.getElementById('data');
+    var horaInicio = document.getElementById('hora-inicio');
+    var horaFim = document.getElementById('hora-fim');
+    var lineup = document.getElementById('lineup');
+    var ingresso = document.getElementById('ingresso');
+
+    var ok = true;
+    ok = obrigatorio(casa, 'erro-casa', 'Conta pra gente onde o evento acontece.') && ok;
+    ok = obrigatorio(endereco, 'erro-endereco', 'Cola o endereço da casa.') && ok;
+    ok = obrigatorio(titulo, 'erro-titulo', 'Dá um título pro evento.') && ok;
+
+    if (!data.value) { mostrarErro(data, 'erro-data', 'Escolhe a data do evento.'); ok = false; }
+    else if (data.value < hojeISO()) { mostrarErro(data, 'erro-data', 'A data precisa ser hoje ou no futuro — evento passado não entra na agenda.'); ok = false; }
+    else { mostrarErro(data, 'erro-data', ''); }
+
+    if (!horaInicio.value) { mostrarErro(horaInicio, 'erro-hora-inicio', 'Conta a que horas começa.'); ok = false; }
+    else { mostrarErro(horaInicio, 'erro-hora-inicio', ''); }
+
+    ok = obrigatorio(lineup, 'erro-lineup', 'Conta quem toca na noite.') && ok;
+
+    ingresso.value = normalizarUrl(ingresso.value);
+    if (ingresso.value && !urlValida(ingresso.value)) { mostrarErro(ingresso, 'erro-ingresso', 'Esse link não parece válido. Confere e tenta de novo.'); ok = false; }
+    else { mostrarErro(ingresso, 'erro-ingresso', ''); }
+
+    if (!ok) { return; }
+
+    if (!configurado) {
+      mostrarFalha('O formulário de eventos ainda está sendo ligado. Tenta de novo em breve — teu evento não foi enviado.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+
+    var contato = document.getElementById('contato');
+    var corpo = new URLSearchParams();
+    corpo.append(CONFIG.entries.casa, casa.value.trim());
+    corpo.append(CONFIG.entries.endereco, endereco.value.trim());
+    corpo.append(CONFIG.entries.titulo, titulo.value.trim());
+    corpo.append(CONFIG.entries.data, data.value);
+    corpo.append(CONFIG.entries.horaInicio, horaInicio.value);
+    if (horaFim.value) { corpo.append(CONFIG.entries.horaFim, horaFim.value); }
+    corpo.append(CONFIG.entries.lineup, lineup.value.trim());
+    if (ingresso.value.trim()) { corpo.append(CONFIG.entries.ingresso, ingresso.value.trim()); }
+    if (contato.value.trim()) { corpo.append(CONFIG.entries.contato, contato.value.trim()); }
+
+    // O envio usa o endpoint de resposta do formulário. A resposta vem opaca
+    // (sem leitura do retorno), então o sucesso aqui significa "enviado sem
+    // erro de rede" — não dá pra confirmar do lado do formulário.
+    fetch('https://docs.google.com/forms/d/e/' + CONFIG.formId + '/formResponse', {
+      method: 'POST', mode: 'no-cors', body: corpo
+    }).then(function () {
+      form.reset();
+      estadoOk.hidden = false;
+      estadoOk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function () {
+      mostrarFalha('Tenta de novo em alguns segundos.');
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = 'Enviar evento';
+    });
+  });
+})();
+</script>
+</body>
+</html>
