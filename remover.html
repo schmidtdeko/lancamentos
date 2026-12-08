@@ -1,3 +1,4 @@
+15777
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -153,10 +154,15 @@
 
   // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
   // O pedido vai primeiro para o Supabase (tabela `removal_requests`,
-  // status pendente) e aparece na lista de aprovação do /admin. Se o
-  // Supabase não responder (ex.: projeto pausado no plano Free), o pedido
-  // cai no formulário do Google abaixo — nunca some silenciosamente. O
-  // formulário continua existindo como alternativa, com o link no rodapé.
+  // status pendente) e aparece na lista de aprovação do /admin. O envio
+  // tenta até 3 vezes e acorda o projeto no meio (ver enviarPublico no
+  // supabase-client.js): só depois de esgotar as tentativas é que cai no
+  // formulário do Google abaixo — nunca some silenciosamente. ATENÇÃO:
+  // o pedido pelo Google NÃO aparece na lista de aprovação do /admin. As
+  // respostas caem no próprio formulário e o André confere lá e resolve
+  // manualmente — a mensagem de sucesso diz isso, sem prometer o que o
+  // formulário não entrega. O formulário continua existindo como
+  // alternativa, com o link no rodapé.
   //   formId: o ID entre /d/e/ e /viewform na URL pública do formulário.
   //   entries: os IDs de cada pergunta (entry.123456789). ATENÇÃO: o ID não
   //     é o primeiro número do item no FB_PUBLIC_LOAD_DATA do viewform, e sim
@@ -272,7 +278,7 @@
     function sucesso(viaGoogle) {
       form.reset();
       estadoOk.innerHTML = viaGoogle
-        ? '<b>Pedido enviado.</b> O Supabase não respondeu agora, então teu pedido foi pelo formulário do Google — ele também chega pra aprovação.'
+        ? '<b>Pedido enviado.</b> O Supabase não respondeu agora, então teu pedido foi pelo formulário do Google — ele <b>não aparece na lista de aprovação do /admin</b>. O André confere as respostas do formulário e resolve manualmente.'
         : estadoOkOriginal;
       estadoOk.hidden = false;
       estadoOk.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -301,3 +307,4 @@
 </script>
 </body>
 </html>
+

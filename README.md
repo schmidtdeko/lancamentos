@@ -1,3 +1,4 @@
+25511
 # Cena Blumenau
 
 Lançamentos dos produtores e DJs de Blumenau e região, atualizada
@@ -205,11 +206,15 @@ de ingressos (opcional) e contato de quem envia (opcional). A página valida
 na hora: campos obrigatórios preenchidos, data de hoje em diante (evento
 passado não entra) e link de ingressos válido, se preenchido. O envio vai
 primeiro para o Supabase (tabela `events`, status pendente) e aparece na
-lista de aprovação do `/admin`; se o Supabase não responder (ex.: projeto
-pausado), o envio cai no formulário "Enviar evento — Cena Blumenau"
+lista de aprovação do `/admin`; o envio tenta até 3 vezes e acorda o projeto
+no meio (ver `enviarPublico` em `supabase-client.js`) — só depois de esgotar
+as tentativas é que cai no formulário "Enviar evento — Cena Blumenau"
 ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform)),
 criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
-por um envio real de teste — o envio nunca some em silêncio.
+por um envio real de teste — o envio nunca some em silêncio. **O envio pelo
+Google NÃO aparece na lista de aprovação do `/admin`**: as respostas caem no
+próprio formulário e o André confere lá — a mensagem de sucesso da página
+diz isso, sem prometer o que o formulário não entrega.
 
 **Nada entra na agenda automaticamente.** O fluxo de aprovação é manual, pelo
 André, agora dentro do `/admin` (login do Supabase):
@@ -264,11 +269,15 @@ de propósito pequeno, sem competir com o CTA de inscrição. O pedido tem 3
 campos: nome artístico, link do perfil no SoundCloud (obrigatório — é o
 identificador do cadastro) e motivo (opcional). O envio vai primeiro para o
 Supabase (tabela `removal_requests`, status pendente) e aparece na lista de
-aprovação do `/admin`; se o Supabase não responder (ex.: projeto pausado),
-o pedido cai no formulário "Sair da Cena — solicitar remoção"
+aprovação do `/admin`; o envio tenta até 3 vezes e acorda o projeto no meio
+(ver `enviarPublico` em `supabase-client.js`) — só depois de esgotar as
+tentativas é que cai no formulário "Sair da Cena — solicitar remoção"
 ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig/viewform)),
 criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
-por um envio real de teste — o pedido nunca some em silêncio.
+por um envio real de teste — o pedido nunca some em silêncio. **O pedido
+pelo Google NÃO aparece na lista de aprovação do `/admin`**: as respostas
+caem no próprio formulário e o André confere lá — a mensagem de sucesso da
+página diz isso, sem prometer o que o formulário não entrega.
 
 **Nada é removido automaticamente.** O fluxo de aprovação é manual, pelo
 André, agora dentro do `/admin` (login do Supabase):
@@ -392,8 +401,11 @@ quem tiver ela faz tudo no banco.
 **Projeto pausado:** o plano Free pausa o projeto após 7 dias sem uso — o
 site passa a falhar nos envios e o `/admin` avisa que o Supabase não
 respondeu. Pra voltar, é só apertar **Resume project** no painel do
-Supabase. Pra evitar a pausa, a coleta diária pode fazer uma consultinha
-no banco todo dia (keep-alive). Isso ainda não está no workflow: o app do
+Supabase. O envio público não desiste na primeira falha: tenta até 3 vezes
+com uma leitura de despertar no meio (o projeto frio acorda em ~1 minuto),
+então o fallback do Google só aparece quando o projeto está pausado de
+verdade ou sem conexão. Pra evitar a pausa, a coleta diária pode fazer uma
+consultinha no banco todo dia (keep-alive). Isso ainda não está no workflow: o app do
 GitHub não tem permissão pra editar `.github/workflows/monitor.yml`, então
 é passo manual — acrescentar este passo ao job `update-json`, depois do
 checkout:
@@ -419,6 +431,84 @@ fallback dos envios e login/aprovação do admin, tudo com fetch e DOM
 falsos). Nenhum dado de teste foi criado no banco de produção: o insert
 real ficou para o André validar com o login dele, sem criar lixo (a chave
 anon não apaga nem recusa nada — de propósito).
+
+## Realtime — /admin ao vivo e presença na rádio
+
+O Realtime do Supabase (WebSocket, protocolo Phoenix) empurra mudanças pro
+site na hora, sem recarregar a página — tudo no plano Free, sem SDK, só com
+o `supabase-client.js` (ver `assinarPendentes()` e `presencaRadio()`).
+
+- **`/admin` ao vivo:** depois do login, o painel assina INSERT/UPDATE em
+  `events` e `removal_requests`. Quando chega um envio novo (ou muda um
+  status), a lista de pendentes recarrega sozinha e aparece o selo
+  "● ao vivo" no título da seção. Se o Realtime cair, nada quebra: a lista
+  já foi carregada por REST, o botão de aprovar continua funcionando e o
+  selo some. O canal tenta reconectar 3 vezes (2 s, 5 s, 10 s) e depois
+  desiste em silêncio. A assinatura entra com o token do usuário logado:
+  o RLS do Realtime é o mesmo do banco — anônimo não receberia os
+  pendentes.
+- **Presença na rádio:** quando o visitante liga a rádio, a aba entra no
+  canal `realtime:cena-radio` com uma chave anônima e a seção mostra
+  "N ouvindo agora" (ou "só você ouvindo agora" quando é só ele). Quando
+  ninguém está ouvindo, o contador some — nunca inventa número. Ninguém é
+  identificado e nada é guardado: é só um contador, e a presença só existe
+  com a rádio ligada (ao parar, a aba sai do canal). Sem Realtime, o
+  contador some e a rádio toca normal.
+
+**Ativar (uma vez, no painel do Supabase):** o Realtime só empurra as
+tabelas que estão publicadas — roda o arquivo
+`supabase/migrations/20261208_realtime_e_webhook.sql` no SQL Editor (ele
+adiciona `events` e `removal_requests` à publicação `supabase_realtime`,
+sem erro se rodar duas vezes). Sem esse passo, o /admin continua por REST
+e a presença fica zerada.
+
+## Webhook — aviso quando chega envio (Edge Function + Resend)
+
+Quando chega um evento ou pedido de remoção, o banco dispara um webhook
+que manda um e-mail ao André — sem ele precisar abrir o `/admin` pra ver
+se chegou algo. O fluxo é: INSERT em `events`/`removal_requests` →
+Database Webhook → Edge Function `notify-new-submission` → e-mail via
+Resend (plano grátis, 100 e-mails/dia).
+
+- **Edge Function:** `supabase/functions/notify-new-submission/index.ts`
+  (Deno, sem dependências). O e-mail tem título/casa/data/hora/lineup e o
+  link do `/admin` (evento) ou nome/SoundCloud/motivo (remoção). UPDATE e
+  DELETE são ignorados — o webhook só dispara em INSERT mesmo.
+- **Segredos (nunca no código):** `RESEND_API_KEY`, `NOTIFY_EMAIL`,
+  `RESEND_FROM` (opcional) e `WEBHOOK_SECRET` (opcional — se configurado,
+  o webhook precisa mandar o header `x-cena-webhook-secret`).
+- **Modo seco:** sem `RESEND_API_KEY` ou sem `NOTIFY_EMAIL`, a função só
+  registra no log o que avisaria e responde 200 — não quebra nada. É o
+  estado inicial até o André ativar.
+- **Se o Resend falhar,** a função responde 502 pra o webhook tentar de
+  novo.
+
+**Ativar (2 minutos):**
+1. Cria a conta grátis no [Resend](https://resend.com) e copia a API key.
+   No plano grátis, o remetente padrão é `Cena Blumenau
+   <onboarding@resend.dev>` e só entrega para o e-mail da própria conta —
+   usa o e-mail da conta no `NOTIFY_EMAIL`.
+2. Sobe a função (precisa do [Supabase CLI](https://supabase.com/docs/guides/cli)
+   logado no projeto):
+   ```bash
+   supabase functions deploy notify-new-submission --project-ref kkzhbyxovkwdtyanoavu
+   supabase secrets set RESEND_API_KEY=re_... NOTIFY_EMAIL=... --project-ref kkzhbyxovkwdtyanoavu
+   ```
+3. No painel do Supabase, em Database > Webhooks, cria **um webhook por
+   tabela** (events e removal_requests): Type HTTP Request, Method POST,
+   Events INSERT, URL
+   `https://kkzhbyxovkwdtyanoavu.supabase.co/functions/v1/notify-new-submission`
+   e, se configurou `WEBHOOK_SECRET`, o header
+   `x-cena-webhook-secret: <o mesmo valor>`. (O arquivo da migration tem
+   esses passos comentados.)
+4. Testa: envia um evento pela página e confere o log da função em Edge
+   Functions > notify-new-submission > Logs — e o e-mail na caixa de
+   entrada.
+
+**Testes:** `node test-realtime-webhook.js` (69 verificações: retry do
+envio, Realtime e presença com WebSocket falso, Edge Function com Deno e
+Resend falsos, e as mensagens honestas do fallback). Tudo sem tocar no
+banco de produção e sem enviar e-mail de verdade.
 
 ## Avisos e logs (issue #1)
 
@@ -459,8 +549,12 @@ gerador segue só com `artistas.txt`.
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
 | `admin.html` | Painel de dados + login e aprovações via Supabase (não entra no sitemap — ver seção) |
-| `supabase-client.js` | Cliente do Supabase (PostgREST + Auth, sem SDK) — chave publishable, pública por design; nunca a service_role |
+| `supabase-client.js` | Cliente do Supabase (PostgREST + Auth + Realtime, sem SDK) — chave publishable, pública por design; nunca a service_role; envio com retry pra acordar o projeto frio |
 | `test-supabase-ligacao.js` | Teste da ligação: `node test-supabase-ligacao.js` |
+| `test-realtime-webhook.js` | Teste do Realtime, presença, retry e Edge Function: `node test-realtime-webhook.js` |
+| `supabase/functions/notify-new-submission/index.ts` | Edge Function que avisa por e-mail quando chega envio (Resend; modo seco sem secrets) |
+| `supabase/migrations/20261208_realtime_e_webhook.sql` | Publica `events` e `removal_requests` no Realtime (rodar uma vez no SQL Editor) |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
 | `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |
+

@@ -1,3 +1,4 @@
+137542
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1038,6 +1039,8 @@
      player solto na página. */
   .radio-controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
   .radio-agora{font-family:var(--font-mono);font-size:13px;color:var(--accent-text)}
+  .radio-ouvindo{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+  .radio-ouvindo[hidden]{display:none}
   .radio-player{margin-top:20px}
   .radio-player iframe{width:100%;height:166px;border:0;border-radius:var(--radius);background:#16161d}
   .radio-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
@@ -1327,6 +1330,7 @@
           <button type="button" class="btn" id="btn-radio-proximo" aria-label="Próxima faixa da rádio">Próxima ⏭</button>
           <button type="button" class="btn" id="btn-radio-shuffle" aria-pressed="false">🔀 Shuffle: off</button>
           <span class="radio-agora" id="radio-agora" role="status">Rádio desligada — aperta o play quando quiser.</span>
+          <span class="radio-ouvindo" id="radio-ouvindo" role="status" hidden></span>
         </div>
         <div class="radio-player" id="radio-player" hidden></div>
         <ol class="radio-lista" id="radio-lista"></ol>
@@ -1631,6 +1635,9 @@
 <!-- Regras de ranking, playlist e curadoria da agenda (Top 10, playlist da
      semana e o filtro que barra casas sem divulgação liberada). -->
 <script src="curadoria.js"></script>
+<!-- Cliente do Supabase (só pra presença da rádio nesta página): o
+     site continua estático; o Realtime só conta ouvintes, sem login. -->
+<script src="supabase-client.js"></script>
 <!-- Fila da rádio 24h: lógica pura (qual faixa vem depois), sem tocar em
      DOM. A página decide quando tocar — sempre depois de um clique. -->
 <script src="radio.js"></script>
@@ -1664,6 +1671,7 @@
   var elRadioLista = document.getElementById('radio-lista');
   var elRadioPlayer = document.getElementById('radio-player');
   var elRadioAgora = document.getElementById('radio-agora');
+  var elRadioOuvindo = document.getElementById('radio-ouvindo');
   var elBtnRadioLigar = document.getElementById('btn-radio-ligar');
   var elBtnRadioPausar = document.getElementById('btn-radio-pausar');
   var elBtnRadioAnterior = document.getElementById('btn-radio-anterior');
@@ -2388,6 +2396,7 @@
    * Radio.salvarUltima/lerUltima); nunca guarda "ligada". */
   function pararRadio() {
     if (!estadoRadio) return;
+    sairPresencaRadio();
     if (estadoRadio.indice >= 0) Radio.salvarUltima(localStorage, estadoRadio.indice);
     Radio.desligar(estadoRadio);
     if (elRadioPlayer) { elRadioPlayer.innerHTML = ''; elRadioPlayer.hidden = true; }
@@ -2470,6 +2479,43 @@
     }
   }
 
+  /* ---------- Presença da rádio (quantos estão ouvindo) ----------
+   * Quando a rádio liga, a aba entra no canal de presença do Realtime
+   * com uma chave anônima: o servidor conta quantas chaves estão no
+   * canal e devolve o número. Ninguém é identificado, nada é guardado
+   * — é só um contador. A presença só existe com a rádio ligada: ao
+   * parar, a aba sai do canal. Se o Realtime não responder, o contador
+   * some e a rádio continua tocando normal. */
+  var presencaRadioHandle = null;
+
+  function atualizarOuvindo(n) {
+    if (!elRadioOuvindo) return;
+    if (!n || n <= 0) {
+      elRadioOuvindo.hidden = true;
+      elRadioOuvindo.textContent = '';
+      return;
+    }
+    elRadioOuvindo.hidden = false;
+    elRadioOuvindo.textContent = n === 1
+      ? 'só você ouvindo agora'
+      : n + ' ouvindo agora';
+  }
+
+  function entrarPresencaRadio() {
+    if (presencaRadioHandle || !window.CenaSupabase || !CenaSupabase.presencaRadio) return;
+    try {
+      presencaRadioHandle = CenaSupabase.presencaRadio(function (n) { atualizarOuvindo(n); });
+    } catch (e) { presencaRadioHandle = null; }
+  }
+
+  function sairPresencaRadio() {
+    if (presencaRadioHandle) {
+      try { presencaRadioHandle.desconectar(); } catch (e) {}
+      presencaRadioHandle = null;
+    }
+    atualizarOuvindo(0);
+  }
+
   /* Toca a faixa i da fila da rádio no player embutido da seção. O
      iframe só nasce aqui — e esta função só é chamada por clique, pela
      função de ligar ou pelo fim de uma faixa que já estava tocando. */
@@ -2501,6 +2547,7 @@
     mostrarBarra('Tocando agora: ' + it.artista + ' — ' + it.titulo + ' · rádio da cena');
     emendarRadio(elRadioPlayer.querySelector('iframe'));
     Radio.salvarUltima(localStorage, estadoRadio.indice);
+    entrarPresencaRadio();
   }
 
   /* O ÚNICO caminho para ligar a rádio — e só existe como clique no
@@ -2952,3 +2999,4 @@
 </script>
 </body>
 </html>
+
