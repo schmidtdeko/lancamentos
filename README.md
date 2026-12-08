@@ -315,6 +315,54 @@ aponta pra ela: só abre quem souber a URL, `cenablumenau.com.br/admin.html`.
 > `gerar_vitrine.py` reescreve o `sitemap.xml` a partir de uma lista fixa de
 > URLs — `admin.html` não está nessa lista e nunca deve entrar.
 
+## Entrevista curta
+
+Uma entrevista por semana, sempre as mesmas 3 perguntas, com quem faz a
+cena. Conteúdo lento de propósito: a cena tem poucos artistas e pouco
+movimento, então cada entrevista dura meses, não um dia.
+
+As 3 perguntas fixas:
+
+1. "Como você começou a produzir/tocar e o que te trouxe pra cena de Blumenau?"
+2. "Qual faixa sua você mostraria pra alguém que nunca te ouviu — e por quê?"
+3. "O que você está ouvindo agora — e quem da cena você indica?"
+
+**Como publicar uma entrevista nova:** é só dado, sem planilha e sem
+formulário. Adiciona uma entrada no `entrevistas.json` — o André entrevista
+o artista direto (ele tem acesso a todos os DJs) e preenche as respostas:
+
+```json
+{
+  "artista": "Wes",
+  "data": "2026-12-08",
+  "perfil": "https://soundcloud.com/wesley-lachouski",
+  "perguntas": [
+    { "pergunta": "Como você começou...?", "resposta": "Comecei...", "faixa_url": null },
+    { "pergunta": "Qual faixa sua...?", "resposta": "Mostraria...", "faixa_url": "https://soundcloud.com/wesley-lachouski/kings-of-leon-use-somebody-wes" },
+    { "pergunta": "O que você está ouvindo...?", "resposta": "Estou ouvindo...", "faixa_url": null }
+  ]
+}
+```
+
+- `data` é a data de publicação (uma por semana). Entrevista com data
+  futura não aparece como "mais recente" na home.
+- `resposta: null` significa "a preencher": a entrevista aparece como
+  marcada, mostrando as perguntas, sem inventar texto no lugar.
+- `faixa_url` (só na pergunta 2) é o link do SoundCloud da faixa citada.
+  Só vira link na página quando bate exatamente com uma faixa do
+  `vitrine.json` — sem chute por título parecido.
+- Depois de editar, roda `node test_entrevistas.js` e commita. A página
+  `entrevistas.html`, o bloco da home e o perfil do artista passam a
+  mostrar a entrevista sozinhos, sem tocar em mais nada.
+- Pra mandar as respostas do Wes (e dos próximos): responde com as 3
+  respostas e, na pergunta 2, qual faixa citar — eu preencho o JSON.
+
+Onde ela aparece: bloco pequeno "Na cena, em 3 perguntas" na home (só a
+mais recente, some se não houver nenhuma), página `entrevistas.html` com
+todas, e um bloco no perfil do artista (`artista.html`) quando ele tem
+entrevista. Cada entrevista linka para o perfil do artista e, quando a
+resposta existe, para a faixa citada.
+
 ## Avisos e logs (issue #1)
 
 - Perfil que não pode ser lido vira `::error` destacado no topo da página da
@@ -354,6 +402,10 @@ gerador segue só com `artistas.txt`.
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
 | `admin.html` | Painel de dados (não entra no sitemap, sem login — ver seção) |
+| `entrevistas.json` | Entrevistas publicadas (1 por semana, 3 perguntas fixas) |
+| `entrevistas.js` | Lógica das entrevistas (navegador + Node, sem inventar resposta) |
+| `entrevistas.html` | Página com todas as entrevistas |
+| `test_entrevistas.js` | Teste das entrevistas: `node test_entrevistas.js` |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
 | `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |

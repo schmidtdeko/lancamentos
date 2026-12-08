@@ -606,6 +606,7 @@ def gravar_arquivos_de_busca(vitrine=None):
         (SITE_URL, hoje, "daily"),
         (SITE_URL + "artista.html", hoje, "weekly"),
         (SITE_URL + "entrar.html", hoje, "monthly"),
+        (SITE_URL + "entrevistas.html", hoje, "weekly"),
     ]
     if vitrine:
         ultimas = {}

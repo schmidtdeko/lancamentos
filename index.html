@@ -1146,6 +1146,7 @@
       <a class="nav-link" href="#lancamentos">Lançamentos</a>
       <a class="nav-link" href="#roster-sec">Quem toca aqui</a>
       <a class="nav-link" href="#agenda">Agenda</a>
+      <a class="nav-link" href="entrevistas.html">Entrevistas</a>
       <a class="nav-link" href="#entrar">Entrar</a>
     </div>
     <span class="nav-count" id="nav-count"></span>
@@ -1234,6 +1235,23 @@
         <div class="rule"></div>
       </div>
       <div class="feature" id="feature"></div>
+    </div>
+  </section>
+
+  <!-- ENTREVISTA DA SEMANA — bloco pequeno, uma por semana. Some se não
+       houver entrevista com data até hoje. Não compete com os lançamentos. -->
+  <section class="section" id="entrevista-sec" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Entrevista da semana</p>
+          <h2>Na cena, em 3 perguntas</h2>
+          <p>Uma por semana, com quem faz a cena.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <div class="feature" id="entrevista-feature"></div>
+      <p class="agenda-enviar"><a href="entrevistas.html">Ver todas as entrevistas →</a></p>
     </div>
   </section>
 
@@ -1571,6 +1589,7 @@
 <!-- Regras de ranking, playlist e curadoria da agenda (Top 10, playlist da
      semana e o filtro que barra casas sem divulgação liberada). -->
 <script src="curadoria.js"></script>
+  <script src="entrevistas.js"></script>
 <script>
 
 (function () {
@@ -2223,6 +2242,24 @@
       .catch(function () { renderNovos([]); });
   }
 
+  /* Entrevista da semana: bloco pequeno na home. Some se não houver
+     entrevista com data até hoje, ou se o entrevistas.json falhar —
+     nada some por causa disso. */
+  function carregarEntrevista() {
+    var sec = document.getElementById('entrevista-sec');
+    var box = document.getElementById('entrevista-feature');
+    if (!sec || !box || typeof Entrevistas === 'undefined') return;
+    fetch(semCache('entrevistas.json'))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var ent = Entrevistas.maisRecente(data);
+        if (!ent) return;
+        box.innerHTML = Entrevistas.htmlTeaser(ent);
+        sec.hidden = false;
+      })
+      .catch(function (err) { console.error('Falha ao carregar entrevistas.json:', err); });
+  }
+
   function ligarNotificacoes() {
     if (elSino) elSino.addEventListener('click', function () {
       marcarNovosVistos();
@@ -2643,6 +2680,7 @@
       renderTop10EPlaylist();
       renderSeguidos();
       carregarNovos();
+      carregarEntrevista();
     })
     .catch(function (err) {
       console.error('Falha ao carregar vitrine.json:', err);

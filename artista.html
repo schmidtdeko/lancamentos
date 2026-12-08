@@ -568,6 +568,21 @@
     </div>
   </section>
 
+  <!-- ENTREVISTA — aparece só quando o artista tem entrevista (marcada ou
+       respondida) no entrevistas.json. -->
+  <section class="section" id="entrevista-sec" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Entrevista</p>
+          <h2>Em 3 perguntas</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <div class="feature" id="entrevista-conteudo"></div>
+    </div>
+  </section>
+
   <section class="section" id="outros-sec" hidden>
     <div class="wrap">
       <div class="section-head">
@@ -635,6 +650,7 @@
   </div>
 </div>
 <script src="https://w.soundcloud.com/player/api.js"></script>
+  <script src="entrevistas.js"></script>
 <script>
 (function () {
   'use strict';
@@ -803,6 +819,24 @@
     document.title = 'Artista não encontrado — Cena Blumenau';
   }
 
+  /* Entrevista do artista: bloco pequeno no perfil. Some quando ele não
+     tem entrevista, ou se o entrevistas.json falhar — nada some por
+     causa disso. O botão "Ver perfil" é omitido aqui (já estamos nele). */
+  function mostrarEntrevista(nome, faixas) {
+    var sec = document.getElementById('entrevista-sec');
+    var box = document.getElementById('entrevista-conteudo');
+    if (!sec || !box || typeof Entrevistas === 'undefined') return;
+    fetch(semCache('entrevistas.json'))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var ent = Entrevistas.porArtista(data, nome);
+        if (!ent) return;
+        box.innerHTML = Entrevistas.htmlTeaser(ent, faixas, { perfil: false });
+        sec.hidden = false;
+      })
+      .catch(function (err) { console.error('Falha ao carregar entrevistas.json:', err); });
+  }
+
   function render(nome, faixas, todos) {
     var maisRecente = faixas[0];
     var avatar = maisRecente.avatar || '';
@@ -880,6 +914,8 @@
       var btnShare = card.querySelector('.btn-share');
       if (btnShare && it) btnShare.addEventListener('click', function () { compartilhar(it, btnShare); });
     });
+
+    mostrarEntrevista(nome, faixas);
 
     var outros = todos.filter(function (n) { return n !== nome; });
     document.getElementById('outros-lista').innerHTML = outros.map(function (n) {
