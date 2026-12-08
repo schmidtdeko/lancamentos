@@ -19,6 +19,15 @@ client = SoundCloud()
 PLANILHA_ID = "1c0pOzRl8m3BIWH22vPHsy47qkC3DVxMiyNteQi7ECmA"
 URL_DA_PLANILHA = f"https://docs.google.com/spreadsheets/d/{PLANILHA_ID}/export?format=csv"
 
+# Planilha de RESPOSTAS do formulario de remocao ("Sair da Cena"), lida como
+# CSV. Mesmo esquema da planilha de inscricao: compartilhar como
+# "Qualquer pessoa com o link: Leitor". Enquanto estiver vazia, a contagem
+# de remocoes pendentes fica desligada (o status.json nao ganha o campo).
+# Passo manual: no formulario de remocao, ligar as respostas a uma planilha
+# nova (Respostas > Vincular ao Planilhas) e colar o ID dela aqui.
+PLANILHA_REMOCAO_ID = ""
+URL_DA_PLANILHA_REMOCAO = f"https://docs.google.com/spreadsheets/d/{PLANILHA_REMOCAO_ID}/export?format=csv"
+
 
 # Perfis removidos a pedido do proprio artista: nunca voltam a vitrine,
 # nem se alguem inscrever o perfil de novo no formulario/planilha.
@@ -170,6 +179,37 @@ def perfis_do_arquivo():
         return [linha.strip() for linha in f if parece_soundcloud(linha)]
 
 
+def remocoes_pendentes():
+    """Quantos pedidos de remocao aguardam aprovacao do Andre.
+
+    So a CONTAGEM: o status.json e publico, entao nome e link do pedido nao
+    vao parar la. Um pedido conta quando a linha tem um perfil do SoundCloud
+    (o identificador do pedido). Pedidos de teste — nome comecando com TESTE
+    — nao contam. Sem PLANILHA_REMOCAO_ID configurado, devolve None
+    (contagem desligada) em vez de falhar a varredura.
+    """
+    if not PLANILHA_REMOCAO_ID:
+        return None
+    try:
+        resposta = urllib.request.urlopen(URL_DA_PLANILHA_REMOCAO, timeout=30)
+        linhas = resposta.read().decode("utf-8").splitlines()
+    except Exception as e:
+        aviso("Planilha de remocoes indisponivel", str(e))
+        return None
+
+    total = 0
+    for i, linha in enumerate(csv.reader(linhas)):
+        if i == 0:
+            continue  # cabecalho da planilha de respostas
+        # Colunas do formulario de remocao, na ordem das perguntas:
+        # Carimbo, Nome artistico, Link do SoundCloud, Motivo.
+        if len(linha) > 1 and linha[1].strip().lower().startswith("teste"):
+            continue  # pedido de teste, nao e remocao real pendente
+        if extrair_url(linha):
+            total += 1
+    return total
+
+
 def carregar_perfis():
     """Junta a lista do repo com as inscricoes do formulario, sem repetir perfil."""
     perfis, vistos = [], set()
@@ -226,7 +266,7 @@ def link_da_execucao():
     return f"{servidor}/{repo}/actions/runs/{run}" if repo and run else ""
 
 
-def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas):
+def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None):
     """Carimbo da coleta: alimenta o selo da vitrine e a pagina de saude."""
     dados = {
         # UTC com Z: a pagina converte para o fuso de quem abre.
@@ -248,6 +288,11 @@ def gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_arti
         ],
         "execucao": link_da_execucao(),
     }
+    # Contagem de pedidos de remocao pendentes, sem nomes nem links (o
+    # status.json e publico). So entra quando a planilha de remocoes esta
+    # ligada; sem ela, o campo nem existe.
+    if remocoes is not None:
+        dados["remocoes_pendentes"] = remocoes
     with open(STATUS, "w", encoding="utf-8") as f:
         json.dump(dados, f, indent=2, ensure_ascii=False)
 
@@ -292,7 +337,7 @@ def gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
         json.dump(historico[:TETO_HISTORICO], f, indent=2, ensure_ascii=False)
 
 
-def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas):
+def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes=None):
     """Tabela na pagina da execucao do GitHub Actions.
 
     O log cru tem tudo isso, mas informacao que da trabalho de achar e
@@ -324,6 +369,16 @@ def resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas)
         if len(novas_faixas) > 20:
             linhas += [f"- ...e outros {len(novas_faixas) - 20}"]
         linhas += [""]
+
+    if remocoes:
+        linhas += [
+            "### Remocoes aguardando aprovacao",
+            "",
+            f"- **{remocoes} pedido(s)** na planilha de remocoes. Nada e removido "
+            "sozinho: confira se o SoundCloud do pedido bate com o artista "
+            "cadastrado antes de remover (ver README, secao \"Sair da cena\").",
+            "",
+        ]
 
     linhas += [
         "### Faixas por artista",
@@ -604,11 +659,19 @@ def coletar_lancamentos():
     if novas_faixas and not novos_artistas:
         print(f"::notice title=Lancamentos novos::{len(novas_faixas)} faixas entraram nesta varredura")
 
-    gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas)
+    # Pedidos de remocao aguardando aprovacao: so a contagem aparece no
+    # status.json e no resumo. Nada e removido sozinho — a aprovacao e
+    # manual, pelo Andre, na planilha de remocoes (ver README).
+    remocoes = remocoes_pendentes()
+    if remocoes:
+        aviso("Remocoes pendentes",
+              f"{remocoes} pedido(s) de remocao aguardando aprovacao na planilha de remocoes.")
+
+    gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes)
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
     gravar_arquivos_de_busca(vitrine)
-    resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas)
+    resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes)
 
     if falhas:
         # ::error aparece destacado no topo da pagina da execucao, nao
