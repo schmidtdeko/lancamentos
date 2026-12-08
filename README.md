@@ -163,6 +163,51 @@ O teste inclui um evento **fictício** de uma casa bloqueada (só no arquivo de
 teste, nunca em `eventos.json`) e prova que ele some do resultado, junto
 com eventos de casas desconhecidas, sem perder nenhum evento real de casa liberada.
 
+### Enviar evento — agenda colaborativa
+
+Qualquer casa pode mandar um evento pela página própria `enviar-evento.html`,
+ligada por um link discreto no fim da seção da agenda ("Tem um evento na
+cena? Enviar evento") — de propósito pequeno, sem competir com os CTAs
+principais. O envio tem 9 campos: nome da casa/local, endereço, título do
+evento, data, hora de início, hora de fim (opcional), lineup/artistas, link
+de ingressos (opcional) e contato de quem envia (opcional). A página valida
+na hora: campos obrigatórios preenchidos, data de hoje em diante (evento
+passado não entra) e link de ingressos válido, se preenchido. O envio vai
+direto para o formulário "Enviar evento — Cena Blumenau" ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform)),
+criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
+por um envio real de teste.
+
+**Nada entra na agenda automaticamente.** O fluxo de aprovação é manual, pelo
+André:
+1. O envio cai na lista de eventos pendentes (respostas do formulário).
+2. O André confere se a casa e o evento são legítimos — casa real, endereço
+   certo, lineup e link de ingresso conferidos na fonte (Sympla ou Instagram
+   da casa). Se não bater, o envio é ignorado.
+3. Se bater, ele confere se a casa tem status `divulgar` em `casas.json` —
+   **a regra de curadoria continua valendo: casa sem `divulgar` não aparece,
+   mesmo com o evento aprovado no formulário.** Casa nova liberada precisa
+   primeiro entrar em `casas.json` (ver "Adicionar uma casa nova" acima).
+4. Aprovado e liberado, ele adiciona o evento a `eventos.json` seguindo o
+   passo a passo de "Adicionar um evento" acima e roda `node test_curadoria.js`.
+
+**Onde ver que tem envio pendente sem abrir a planilha:** o gerador diário
+conta os envios na planilha de eventos e expõe só a contagem em
+`status.json` (`eventos_pendentes`, sem casa, título nem contato — o arquivo
+é público), além de um aviso `::warning` e uma seção no resumo da execução
+no GitHub Actions quando há envio aguardando.
+
+> **Passos manuais que faltam para ligar a contagem:**
+> 1. Apagar a resposta de teste ("TESTE — Evento") nas respostas do
+>    formulário de eventos — a API do Google Forms não tem exclusão de
+>    resposta, então é na interface do formulário (Respostas > excluir).
+>    O gerador ignora linhas de teste mesmo se ela chegar na planilha.
+> 2. No formulário de eventos, ligar as respostas a uma planilha nova
+>    (Respostas > Vincular ao Planilhas).
+> 3. Compartilhar a planilha como "Qualquer pessoa com o link: Leitor" e
+>    preencher o `PLANILHA_EVENTOS_ID` em `gerar_vitrine.py`. Até lá, a
+>    contagem fica desligada e o `status.json` nem ganha o campo — o
+>    formulário de eventos já funciona e os envios já chegam.
+
 ## Entrar na cena
 
 > **Remoção a pedido do artista:** um perfil pode ser removido da cena
