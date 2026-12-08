@@ -173,6 +173,46 @@ com eventos de casas desconhecidas, sem perder nenhum evento real de casa libera
 > novo. Em 04/12/2026 o DK (https://soundcloud.com/dksoundresearch) foi
 > removido a pedido dele: 44 faixas / 12 artistas passaram a 39 / 11.
 
+### Sair da cena — solicitar remoção
+
+Quem quiser sair pede na página própria `remover.html`, ligada por um link
+discreto no rodapé de `entrar.html` ("Sair da Cena — solicitar remoção") —
+de propósito pequeno, sem competir com o CTA de inscrição. O pedido tem 3
+campos: nome artístico, link do perfil no SoundCloud (obrigatório — é o
+identificador do cadastro) e motivo (opcional). O envio vai direto para o
+formulário "Sair da Cena — solicitar remoção" ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig/viewform)),
+criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
+por um envio real de teste.
+
+**Nada é removido automaticamente.** O fluxo de aprovação é manual, pelo
+André:
+1. O pedido cai na lista de remoções pendentes (respostas do formulário).
+2. O André confere se o SoundCloud informado bate com o artista cadastrado
+   — é o que impede alguém de pedir a remoção de outro artista. Se não
+   bater, o pedido é ignorado.
+3. Se bater, ele tira o perfil de `artistas.txt` (e da planilha de
+   inscrições, se o cadastro veio de lá) e adiciona o perfil a
+   `PERFIS_EXCLUIDOS` em `gerar_vitrine.py`, pra não voltar numa inscrição
+   futura. As faixas somem da cena na próxima varredura diária.
+
+**Onde ver que tem pedido pendente sem abrir a planilha:** o gerador diário
+conta os pedidos na planilha de remoções e expõe só a contagem em
+`status.json` (`remocoes_pendentes`, sem nomes nem links — o arquivo é
+público), além de um aviso `::warning` e uma seção no resumo da execução
+no GitHub Actions quando há pedido aguardando.
+
+> **Passos manuais que faltam para ligar a contagem:**
+> 1. Apagar a resposta de teste ("TESTE — Remoção") nas respostas do
+>    formulário de remoção — a API do Google Forms não tem exclusão de
+>    resposta, então é na interface do formulário (Respostas > excluir).
+>    O gerador ignora linhas de teste mesmo se ela chegar na planilha.
+> 2. No formulário de remoção, ligar as respostas a uma planilha nova
+>    (Respostas > Vincular ao Planilhas).
+> 3. Compartilhar a planilha como "Qualquer pessoa com o link: Leitor" e
+>    preencher o `PLANILHA_REMOCAO_ID` em `gerar_vitrine.py`. Até lá, a
+>    contagem fica desligada e o `status.json` nem ganha o campo — o
+>    formulário de remoção já funciona e os pedidos já chegam.
+
 A inscrição é feita na página própria `entrar.html`, com o visual da cena:
 nome do projeto, link do perfil no SoundCloud, gênero principal e contato
 (Instagram ou WhatsApp, opcionais). O link do SoundCloud é validado na hora
