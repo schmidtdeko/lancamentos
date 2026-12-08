@@ -1100,6 +1100,31 @@
     .waveform i{animation:none;transform:scaleY(.6)}
     .card:hover{transform:none}
   }
+
+  /* ---------- popup MINILAB / HOLZ² (11/12) — some sozinho em 12/12 ----------
+     Cringe de propósito: exagerado, mas nas cores e fontes do site. */
+  .popup-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)}
+  .popup-overlay[hidden]{display:none}
+  .popup{position:relative;width:100%;max-width:540px;max-height:calc(100vh - 40px);overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-top:5px solid var(--accent);border-radius:var(--radius);padding:30px 26px 24px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.8),0 0 0 1px rgba(255,106,19,.25),0 0 60px rgba(255,106,19,.18);animation:popup-entra .45s var(--ease)}
+  @keyframes popup-entra{from{transform:scale(.85) rotate(-1.5deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .popup-fechar{position:absolute;top:8px;right:10px;width:38px;height:38px;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--bg-2);color:var(--text);font-size:19px;line-height:1;cursor:pointer}
+  .popup-fechar:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+  .popup-kicker{margin:0 0 10px;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .popup h2{margin:0 0 10px;font-size:clamp(30px,7vw,44px);line-height:1.02;letter-spacing:-.02em;text-transform:uppercase}
+  .popup h2 .laranja{color:var(--accent)}
+  .popup-sub{margin:0 auto 16px;max-width:44ch;color:var(--muted);font-size:15px}
+  .popup-sub b{color:var(--text)}
+  .popup-contagem{display:flex;justify-content:center;gap:8px;margin:0 0 6px;font-family:var(--font-mono)}
+  .popup-contagem div{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 6px;min-width:64px}
+  .popup-contagem b{display:block;font-size:24px;line-height:1;color:var(--accent)}
+  .popup-contagem span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+  .popup-contagem-legenda{margin:0 0 18px;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .popup-cta{display:block;margin:0 auto 10px;padding:14px 20px;background:var(--accent);border:1px solid var(--accent);border-radius:var(--radius);color:#000;font-weight:700;font-size:17px;letter-spacing:.02em;animation:popup-pulsa 1.6s ease-in-out infinite}
+  .popup-cta:hover{background:#ff7d33}
+  @keyframes popup-pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .popup-dispensar{padding:6px 10px;border:0;background:none;color:var(--muted-2);font-size:13px;cursor:pointer;text-decoration:underline}
+  .popup-dispensar:hover{color:var(--text)}
+  .popup-rodape{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted-2);font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -1511,6 +1536,28 @@
     <span class="sinal">Tocando</span>
     <span class="nowbar-texto" id="nowbar-texto" role="status"></span>
     <button type="button" class="btn" id="nowbar-parar">Parar</button>
+  </div>
+</div>
+
+
+<!-- Popup MINILAB apresenta HOLZ² — sexta 11/12/2026. Só aparece uma vez por
+     sessão (sessionStorage) e some sozinho a partir de 12/12/2026. -->
+<div class="popup-overlay" id="popup-minilab" hidden role="dialog" aria-modal="true" aria-labelledby="popup-minilab-titulo">
+  <div class="popup">
+    <button type="button" class="popup-fechar" id="popup-minilab-fechar" aria-label="Fechar">✕</button>
+    <p class="popup-kicker">🚨 Sexta-feira • 11/12 • Blumenau 🚨</p>
+    <h2 id="popup-minilab-titulo">Sexta você vai estar <span class="laranja">onde?</span></h2>
+    <p class="popup-sub"><b>HOLZ²</b> no DOCK, com <b>TAVARES</b> e os DJs da <b>MINILAB</b>. Listening Bar a partir das <b>18h</b>, pista a partir das <b>22h</b> até as <b>04h</b>. Ingresso limitado — depois não vem chorar no DM.</p>
+    <div class="popup-contagem" id="popup-minilab-contagem" aria-hidden="true">
+      <div><b id="popup-cd-dias">--</b><span>dias</span></div>
+      <div><b id="popup-cd-horas">--</b><span>horas</span></div>
+      <div><b id="popup-cd-min">--</b><span>min</span></div>
+      <div><b id="popup-cd-seg">--</b><span>seg</span></div>
+    </div>
+    <p class="popup-contagem-legenda" id="popup-minilab-contagem-legenda">pra pista abrir 🔥</p>
+    <a class="popup-cta" id="popup-minilab-cta" href="https://www.sympla.com.br/evento/minilab-presents-holz2/3652869" target="_blank" rel="noopener">🎟️ GARANTIR MEU INGRESSO</a>
+    <button type="button" class="popup-dispensar" id="popup-minilab-dispensar">vou ficar em casa 🥲</button>
+    <p class="popup-rodape">MINILAB apresenta HOLZ² • DOCK — Rua Itajaí 35, Centro, Blumenau/SC • Listening Bar 18h • pista 22h–04h • “Underground Culture. Real Connections.”</p>
   </div>
 </div>
 
@@ -2600,6 +2647,56 @@
         'A cena não respondeu agora. Espera um pouco e recarrega a página.</div>';
       elCount.textContent = 'Erro ao carregar.';
     });
+})();
+</script>
+
+<!-- Popup MINILAB / HOLZ²: 1x por sessão, some em 12/12/2026. -->
+<script>
+(function () {
+  var CHAVE = 'popup-minilab-2026-12-11';
+  var FIM = new Date('2026-12-12T00:00:00-03:00'); /* a partir daqui, nunca exibe */
+  var ABERTURA_PISTA = new Date('2026-12-11T22:00:00-03:00'); /* alvo do contador */
+  var overlay = document.getElementById('popup-minilab');
+  if (!overlay) return;
+
+  function jaViu() {
+    try { return sessionStorage.getItem(CHAVE) === '1'; } catch (e) { return false; }
+  }
+  function marcarVisto() {
+    try { sessionStorage.setItem(CHAVE, '1'); } catch (e) { /* modo privado: mostra de novo, sem quebrar nada */ }
+  }
+  function fechar() { marcarVisto(); overlay.hidden = true; }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function atualizarContagem() {
+    var diff = ABERTURA_PISTA.getTime() - Date.now();
+    var legenda = document.getElementById('popup-minilab-contagem-legenda');
+    if (diff <= 0) {
+      if (legenda) legenda.textContent = 'a pista já abriu 🔥';
+      return;
+    }
+    var seg = Math.floor(diff / 1000);
+    var dias = Math.floor(seg / 86400); seg -= dias * 86400;
+    var horas = Math.floor(seg / 3600); seg -= horas * 3600;
+    var min = Math.floor(seg / 60); seg -= min * 60;
+    var el = function (id) { return document.getElementById(id); };
+    if (el('popup-cd-dias')) el('popup-cd-dias').textContent = dois(dias);
+    if (el('popup-cd-horas')) el('popup-cd-horas').textContent = dois(horas);
+    if (el('popup-cd-min')) el('popup-cd-min').textContent = dois(min);
+    if (el('popup-cd-seg')) el('popup-cd-seg').textContent = dois(seg);
+  }
+
+  if (Date.now() >= FIM.getTime()) return; /* evento passou: some sozinho */
+  if (jaViu()) return; /* já apareceu nesta sessão: não enche o saco */
+
+  document.getElementById('popup-minilab-fechar').addEventListener('click', fechar);
+  document.getElementById('popup-minilab-dispensar').addEventListener('click', fechar);
+  document.getElementById('popup-minilab-cta').addEventListener('click', marcarVisto);
+  overlay.addEventListener('click', function (ev) { if (ev.target === overlay) fechar(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !overlay.hidden) fechar(); });
+
+  atualizarContagem();
+  setInterval(atualizarContagem, 1000);
+  setTimeout(function () { overlay.hidden = false; }, 600);
 })();
 </script>
 </body>
