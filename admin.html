@@ -136,6 +136,43 @@
   footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
   footer p{margin:0 0 6px}
 
+  .login{border:1px solid var(--line);background:var(--surface);padding:16px 18px}
+  .login label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+  .login label:first-child{margin-top:0}
+  .campo{width:100%;background:#000;border:1px solid var(--line-2);border-radius:2px;color:var(--text);font:inherit;font-size:15px;padding:11px 13px;min-height:46px}
+  .campo:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .btn{display:inline-block;border:1px solid var(--accent);border-radius:2px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:15px;padding:11px 22px;cursor:pointer;margin-top:14px;min-height:46px}
+  .btn:hover{background:#ff7d33;border-color:#ff7d33}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-fantasma{background:transparent;color:var(--text);border-color:var(--line-2)}
+  .btn-fantasma:hover{border-color:var(--accent);background:transparent}
+  .btn-mini{padding:8px 14px;min-height:38px;font-size:13.5px;margin-top:0}
+  .btn-recusar{background:transparent;color:var(--ruim);border-color:rgba(255,77,94,.5)}
+  .btn-recusar:hover{border-color:var(--ruim);background:transparent}
+  .login-erro{color:#ff8a8a;font-size:13.5px;margin:10px 0 0}
+  .login-ok{margin:0 0 4px}
+  .login-dica{color:var(--muted-2);font-size:12.5px;margin:10px 0 0}
+  .login[hidden]{display:none}
+
+  .aprovacao{border:1px solid var(--line);background:var(--surface)}
+  .aprovacao > *{padding:14px 16px;border-bottom:1px solid var(--line)}
+  .aprovacao > *:last-child{border-bottom:none}
+  .aprovacao .cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .aprovacao .cab b{font-size:15px}
+  .aprovacao .cab span{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+  .aprovacao p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+  .aprovacao p b{color:var(--text);font-weight:500}
+  .aprovacao .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .aprovacao .privado{font-family:var(--font-mono);font-size:11px;color:var(--alerta);letter-spacing:.06em;text-transform:uppercase}
+
+  .editor{border:1px solid var(--line);background:var(--surface);padding:16px 18px;margin-top:12px}
+  .editor label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+  .editor label:first-child{margin-top:0}
+  .editor textarea.campo{resize:vertical;min-height:80px}
+  .editor .linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .editor .erro{color:#ff8a8a;font-size:13.5px;margin:8px 0 0}
+  .editor .ok-msg{color:var(--ok);font-size:13.5px;margin:8px 0 0}
+
   @media (max-width:640px){
     h1{font-size:23px}
     .barra .nome{flex-basis:110px}
@@ -152,20 +189,46 @@
   </header>
 
   <div class="aviso">
-    <b>Isto não é uma área restrita — e não finge ser uma.</b>
+    <b>Agora existe login de verdade — e ele não é teatro.</b>
     <p>
-      Não existe login aqui porque não existe backend: o site é estático, no
-      GitHub Pages. Qualquer senha escrita em JavaScript seria teatro — dá pra
-      ler no código-fonte. Tudo que este painel mostra já é público
+      Este painel continua mostrando os números públicos do site
       (<code>vitrine.json</code>, <code>status.json</code> e
-      <code>historico.json</code>); ele só junta os números num lugar só.
+      <code>historico.json</code>), que qualquer um pode ler. Mas as
+      pendências com nomes e contatos, e os botões de aprovar/recusar, só
+      aparecem depois do login — que é validado no Supabase, com email e
+      senha, e não com uma senha escrita em JavaScript. A senha nunca passa
+      por este código: ela vai direto pro Supabase por HTTPS e só o token da
+      sessão fica no navegador.
     </p>
     <p>
-      Por isso a página não está no <code>sitemap.xml</code> e nenhum link do
-      site aponta pra ela: só abre quem souber a URL. Métricas de busca
-      (impressões, cliques, termos) não estão aqui — elas só existem dentro do
-      Search Console, com o seu login (ver “Fora daqui”, lá embaixo).
+      A chave que o site usa pra falar com o banco é a pública do Supabase
+      (feita pra ir no código) — sozinha, ela não aprova nada: quem decide
+      é a regra de acesso do banco. Por isso a página continua fora do
+      <code>sitemap.xml</code> e sem link no site: só abre quem souber a
+      URL. Métricas de busca (impressões, cliques, termos) não estão aqui —
+      elas só existem dentro do Search Console, com o seu login (ver
+      “Fora daqui”, lá embaixo).
     </p>
+  </div>
+
+  <h2>Login do admin</h2>
+  <div class="login" id="login-box">
+    <form id="form-login" novalidate>
+      <label for="login-email">E-mail</label>
+      <input class="campo" id="login-email" name="email" type="email" required autocomplete="username"
+        placeholder="teu e-mail do Supabase">
+      <label for="login-senha">Senha</label>
+      <input class="campo" id="login-senha" name="senha" type="password" required autocomplete="current-password"
+        placeholder="sua senha">
+      <button class="btn" type="submit" id="btn-login">Entrar</button>
+      <p class="login-erro" id="login-erro" role="alert" hidden></p>
+      <p class="login-dica">Só o admin aprova eventos, remoções e entrevistas. Sem login, o painel mostra só os números públicos.</p>
+    </form>
+    <div id="login-logado" hidden>
+      <p class="login-ok">Logado como <b id="login-usuario"></b> (admin).</p>
+      <p class="login-erro" id="login-sem-permissao" hidden>Este usuário não tem permissão de admin — só leitura pública.</p>
+      <button class="btn btn-fantasma" type="button" id="btn-sair">Sair</button>
+    </div>
   </div>
 
   <h2>A cena agora</h2>
@@ -176,6 +239,58 @@
   <h2>Pendências <span class="conta" id="pendencias-conta"></span></h2>
   <div class="pendencias" id="pendencias">
     <div class="vazio">Carregando…</div>
+  </div>
+
+  <div id="sec-aprovacao" hidden>
+    <h2>Aprovação — eventos pendentes <span class="conta" id="aprovacao-eventos-conta"></span></h2>
+    <div class="aprovacao" id="aprovacao-eventos">
+      <div class="vazio">Carregando…</div>
+    </div>
+
+    <h2>Aprovação — remoções pendentes <span class="conta" id="aprovacao-remocoes-conta"></span></h2>
+    <div class="aprovacao" id="aprovacao-remocoes">
+      <div class="vazio">Carregando…</div>
+    </div>
+  </div>
+
+  <div id="sec-entrevistas" hidden>
+    <h2>Entrevistas</h2>
+    <div class="aprovacao" id="lista-entrevistas">
+      <div class="vazio">Carregando…</div>
+    </div>
+    <div class="editor" id="editor-entrevista" hidden>
+      <h3 id="editor-titulo" style="margin:0 0 4px;font-size:16px">Editar entrevista</h3>
+      <p style="margin:0;color:var(--muted);font-size:13px">As respostas vão para a tabela de entrevistas do Supabase. Nada é inventado: só entra o que você digitar.</p>
+      <form id="form-entrevista" novalidate>
+        <input type="hidden" id="ent-id">
+        <label for="ent-artista">Artista</label>
+        <input class="campo" id="ent-artista" type="text" required autocomplete="off">
+        <div class="linha">
+          <div>
+            <label for="ent-soundcloud">Perfil no SoundCloud</label>
+            <input class="campo" id="ent-soundcloud" type="text" required autocomplete="off" inputmode="url">
+          </div>
+          <div>
+            <label for="ent-data">Data de publicação</label>
+            <input class="campo" id="ent-data" type="date" required>
+          </div>
+        </div>
+        <label for="ent-resposta-1">1. Como começou e o que te trouxe pra cena de Blumenau?</label>
+        <textarea class="campo" id="ent-resposta-1"></textarea>
+        <label for="ent-resposta-2">2. Qual faixa sua você mostraria pra alguém que nunca te ouviu — e por quê?</label>
+        <textarea class="campo" id="ent-resposta-2"></textarea>
+        <label for="ent-resposta-3">3. O que você está ouvindo agora — e quem da cena você indica?</label>
+        <textarea class="campo" id="ent-resposta-3"></textarea>
+        <label for="ent-faixa">Faixa citada na pergunta 2 (link do SoundCloud, opcional)</label>
+        <input class="campo" id="ent-faixa" type="text" autocomplete="off" inputmode="url">
+        <div>
+          <button class="btn" type="submit" id="btn-salvar-entrevista">Salvar entrevista</button>
+          <button class="btn btn-fantasma" type="button" id="btn-nova-entrevista">Nova entrevista</button>
+        </div>
+        <p class="erro" id="entrevista-erro" role="alert" hidden></p>
+        <p class="ok-msg" id="entrevista-ok" role="status" hidden></p>
+      </form>
+    </div>
   </div>
 
   <h2>Top artistas por faixas</h2>
@@ -223,12 +338,13 @@
   </div>
 
   <footer>
-    <p>Os números vêm de <code>vitrine.json</code>, <code>status.json</code> e <code>historico.json</code>, lidos na hora — se algum arquivo falhar, a seção mostra “sem dados” em vez de quebrar.</p>
+    <p>Os números vêm de <code>vitrine.json</code>, <code>status.json</code> e <code>historico.json</code>, lidos na hora — se algum arquivo falhar, a seção mostra “sem dados” em vez de quebrar. As pendências com nomes e contatos vêm do Supabase e só aparecem depois do login de admin.</p>
     <p>Esta página não entra no <code>sitemap.xml</code> de propósito. Se um dia o gerador passar a listar páginas automaticamente, <code>admin.html</code> tem que continuar fora da lista (ver README).</p>
   </footer>
 
 </div>
 
+<script src="supabase-client.js"></script>
 <script>
 (function () {
   'use strict';
@@ -417,6 +533,270 @@
       '<th class="n">Artistas</th><th class="n">Novas</th><th class="n">Falhas</th><th>Log</th></tr></thead>' +
       '<tbody>' + linhas + '</tbody></table>';
   }
+
+  /* ---------- login + aprovações (Supabase) ---------- */
+  // Tudo aqui só acontece depois do login de admin. Sem login, o painel
+  // continua sendo só os números públicos de cima — nada de nomes, contatos
+  // ou botões de aprovar. Se o supabase-client.js não carregou, o login
+  // avisa em vez de fingir que funciona.
+  var SB = window.CenaSupabase || null;
+  var formLogin = document.getElementById('form-login');
+  var loginErro = document.getElementById('login-erro');
+  var loginLogado = document.getElementById('login-logado');
+  var secAprovacao = document.getElementById('sec-aprovacao');
+  var secEntrevistas = document.getElementById('sec-entrevistas');
+
+  function mostrarLoginErro(msg) {
+    loginErro.textContent = msg;
+    loginErro.hidden = false;
+  }
+
+  function renderAprovacao(tipo, el, contaEl, linhas, vazioMsg) {
+    var total = linhas.length;
+    contaEl.textContent = total > 0 ? '(' + total + ' aguardando)' : '(nada aguardando)';
+    if (!total) {
+      el.innerHTML = '<div class="vazio">' + vazioMsg + '</div>';
+      return;
+    }
+    el.innerHTML = linhas.map(function (item) {
+      var quando = item.created_at ? dataHoraBR(item.created_at) : '—';
+      var corpo = '';
+      if (tipo === 'events') {
+        corpo =
+          '<p><b>' + esc(item.title) + '</b> — ' + esc(item.venue) +
+          (item.address ? ' · ' + esc(item.address) : '') + '</p>' +
+          '<p>' + dataBR(item.event_date) + ' às ' + esc((item.start_time || '').slice(0, 5)) +
+          (item.end_time ? '–' + esc(item.end_time.slice(0, 5)) : '') +
+          (item.lineup ? ' · ' + esc(item.lineup) : '') + '</p>' +
+          (item.ticket_url ? '<p>Ingressos: <a href="' + esc(item.ticket_url) + '" target="_blank" rel="noopener">' + esc(item.ticket_url) + '</a></p>' : '');
+      } else {
+        corpo =
+          '<p><b>' + esc(item.artist_name) + '</b> — ' +
+          '<a href="' + esc(item.soundcloud_url) + '" target="_blank" rel="noopener">' + esc(item.soundcloud_url) + '</a></p>' +
+          (item.reason ? '<p>Motivo: ' + esc(item.reason) + '</p>' : '<p>Sem motivo informado.</p>');
+      }
+      if (item.contact) {
+        corpo += '<p><span class="privado">só você vê</span> Contato: ' + esc(item.contact) + '</p>';
+      }
+      return '<div data-id="' + item.id + '">' +
+        '<div class="cab"><b>' + (tipo === 'events' ? 'Evento' : 'Remoção') + ' #' + item.id + '</b>' +
+        '<span>' + quando + '</span></div>' + corpo +
+        '<div class="acoes">' +
+        '<button type="button" class="btn btn-mini" data-acao="aprovar">Aprovar</button>' +
+        '<button type="button" class="btn btn-mini btn-recusar" data-acao="recusar">Recusar</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function carregarAprovacoes() {
+    var elEv = document.getElementById('aprovacao-eventos');
+    var elRem = document.getElementById('aprovacao-remocoes');
+    var contaEv = document.getElementById('aprovacao-eventos-conta');
+    var contaRem = document.getElementById('aprovacao-remocoes-conta');
+    SB.listarPendentes('events').then(function (linhas) {
+      renderAprovacao('events', elEv, contaEv, linhas || [], 'Nenhum evento aguardando aprovação.');
+    }).catch(function (e) {
+      elEv.innerHTML = '<div class="vazio">Não deu pra carregar os eventos: ' + esc(e.message) + '</div>';
+    });
+    SB.listarPendentes('removal_requests').then(function (linhas) {
+      renderAprovacao('removal_requests', elRem, contaRem, linhas || [], 'Nenhum pedido de remoção aguardando.');
+    }).catch(function (e) {
+      elRem.innerHTML = '<div class="vazio">Não deu pra carregar as remoções: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function lidarAprovacao(ev) {
+    var botao = ev.target.closest('button[data-acao]');
+    if (!botao) { return; }
+    var card = botao.closest('[data-id]');
+    if (!card) { return; }
+    var tabela = card.parentElement.id === 'aprovacao-eventos' ? 'events' : 'removal_requests';
+    var status = botao.getAttribute('data-acao') === 'aprovar' ? 'aprovado' : 'recusado';
+    botao.disabled = true;
+    botao.textContent = status === 'aprovado' ? 'Aprovando…' : 'Recusando…';
+    SB.mudarStatus(tabela, card.getAttribute('data-id'), status).then(function () {
+      carregarAprovacoes();
+    }).catch(function (e) {
+      botao.disabled = false;
+      botao.textContent = status === 'aprovado' ? 'Aprovar' : 'Recusar';
+      alert('Não deu pra ' + (status === 'aprovado' ? 'aprovar' : 'recusar') + ': ' + e.message);
+    });
+  }
+  document.getElementById('aprovacao-eventos').addEventListener('click', lidarAprovacao);
+  document.getElementById('aprovacao-remocoes').addEventListener('click', lidarAprovacao);
+
+  /* ---------- entrevistas (só admin) ---------- */
+  var editorEntrevista = document.getElementById('editor-entrevista');
+  var formEntrevista = document.getElementById('form-entrevista');
+  var entrevistaErro = document.getElementById('entrevista-erro');
+  var entrevistaOk = document.getElementById('entrevista-ok');
+  var entrevistasCache = [];
+
+  function carregarEntrevistas() {
+    var el = document.getElementById('lista-entrevistas');
+    SB.listarEntrevistas().then(function (linhas) {
+      entrevistasCache = linhas || [];
+      if (!entrevistasCache.length) {
+        el.innerHTML = '<div class="vazio">Nenhuma entrevista ainda — cria a primeira no editor abaixo.</div>';
+      } else {
+        el.innerHTML = entrevistasCache.map(function (it) {
+          var respondidas = [it.answer_1, it.answer_2, it.answer_3].filter(function (a) {
+            return a && String(a).trim();
+          }).length;
+          return '<div data-id="' + it.id + '">' +
+            '<div class="cab"><b>' + esc(it.artist_name) + '</b>' +
+            '<span>' + dataBR(it.published_at) + ' · ' + respondidas + '/3 respostas</span></div>' +
+            '<div class="acoes"><button type="button" class="btn btn-mini" data-editar="' + it.id + '">Editar</button></div>' +
+            '</div>';
+        }).join('');
+      }
+      editorEntrevista.hidden = false;
+      abrirEditorEntrevista(null);
+    }).catch(function (e) {
+      el.innerHTML = '<div class="vazio">Não deu pra carregar as entrevistas: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function abrirEditorEntrevista(id) {
+    var it = null;
+    if (id != null) {
+      entrevistasCache.forEach(function (x) { if (String(x.id) === String(id)) { it = x; } });
+    }
+    document.getElementById('editor-titulo').textContent = it ? 'Editar entrevista — ' + it.artist_name : 'Nova entrevista';
+    document.getElementById('ent-id').value = it ? it.id : '';
+    document.getElementById('ent-artista').value = it ? it.artist_name : '';
+    document.getElementById('ent-soundcloud').value = it ? it.soundcloud_url : '';
+    document.getElementById('ent-data').value = it ? (it.published_at || '') : new Date().toISOString().slice(0, 10);
+    document.getElementById('ent-resposta-1').value = it ? (it.answer_1 || '') : '';
+    document.getElementById('ent-resposta-2').value = it ? (it.answer_2 || '') : '';
+    document.getElementById('ent-resposta-3').value = it ? (it.answer_3 || '') : '';
+    document.getElementById('ent-faixa').value = it ? (it.featured_track_url || '') : '';
+    document.getElementById('btn-salvar-entrevista').textContent = it ? 'Salvar entrevista' : 'Criar entrevista';
+    entrevistaErro.hidden = true;
+    entrevistaOk.hidden = true;
+  }
+
+  document.getElementById('lista-entrevistas').addEventListener('click', function (ev) {
+    var botao = ev.target.closest('button[data-editar]');
+    if (botao) { abrirEditorEntrevista(botao.getAttribute('data-editar')); }
+  });
+  document.getElementById('btn-nova-entrevista').addEventListener('click', function () {
+    abrirEditorEntrevista(null);
+  });
+
+  formEntrevista.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    entrevistaErro.hidden = true;
+    entrevistaOk.hidden = true;
+    var artista = document.getElementById('ent-artista').value.trim();
+    var sc = document.getElementById('ent-soundcloud').value.trim();
+    var data = document.getElementById('ent-data').value;
+    if (!artista || !sc || !data) {
+      entrevistaErro.textContent = 'Preenche artista, perfil no SoundCloud e data de publicação.';
+      entrevistaErro.hidden = false;
+      return;
+    }
+    function vazioOuNulo(id) {
+      var v = document.getElementById(id).value.trim();
+      return v ? v : null;
+    }
+    var campos = {
+      artist_name: artista,
+      soundcloud_url: sc,
+      published_at: data,
+      answer_1: vazioOuNulo('ent-resposta-1'),
+      answer_2: vazioOuNulo('ent-resposta-2'),
+      answer_3: vazioOuNulo('ent-resposta-3'),
+      featured_track_url: vazioOuNulo('ent-faixa')
+    };
+    var btnSalvar = document.getElementById('btn-salvar-entrevista');
+    var id = document.getElementById('ent-id').value;
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = 'Salvando…';
+    var acao = id
+      ? SB.salvarEntrevista(id, campos)
+      : SB.criarEntrevista(campos);
+    acao.then(function () {
+      entrevistaOk.textContent = 'Entrevista salva.';
+      entrevistaOk.hidden = false;
+      carregarEntrevistas();
+    }).catch(function (e) {
+      entrevistaErro.textContent = 'Não deu pra salvar: ' + e.message;
+      entrevistaErro.hidden = false;
+    }).finally(function () {
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = id ? 'Salvar entrevista' : 'Criar entrevista';
+    });
+  });
+
+  /* ---------- sessão ---------- */
+  function atualizarLogin() {
+    if (!SB) {
+      mostrarLoginErro('O cliente do Supabase não carregou — recarrega a página. Sem ele, não há login.');
+      return;
+    }
+    SB.obterSessao().then(function (sessao) {
+      if (!sessao || !sessao.user) {
+        formLogin.hidden = false;
+        loginLogado.hidden = true;
+        secAprovacao.hidden = true;
+        secEntrevistas.hidden = true;
+        return;
+      }
+      return SB.souAdmin().then(function (admin) {
+        if (!admin) {
+          formLogin.hidden = true;
+          loginLogado.hidden = false;
+          document.getElementById('login-sem-permissao').hidden = false;
+          document.getElementById('login-usuario').textContent = sessao.user.email || '';
+          secAprovacao.hidden = true;
+          secEntrevistas.hidden = true;
+          return;
+        }
+        formLogin.hidden = true;
+        loginLogado.hidden = false;
+        document.getElementById('login-sem-permissao').hidden = true;
+        document.getElementById('login-usuario').textContent = sessao.user.email || '';
+        secAprovacao.hidden = false;
+        secEntrevistas.hidden = false;
+        carregarAprovacoes();
+        carregarEntrevistas();
+      });
+    }).catch(function () {
+      formLogin.hidden = false;
+      loginLogado.hidden = true;
+      secAprovacao.hidden = true;
+      secEntrevistas.hidden = true;
+    });
+  }
+
+  formLogin.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    loginErro.hidden = true;
+    if (!SB) { mostrarLoginErro('O cliente do Supabase não carregou — recarrega a página.'); return; }
+    var email = document.getElementById('login-email').value.trim();
+    var senha = document.getElementById('login-senha').value;
+    if (!email || !senha) { mostrarLoginErro('Preenche e-mail e senha.'); return; }
+    var btnLogin = document.getElementById('btn-login');
+    btnLogin.disabled = true;
+    btnLogin.textContent = 'Entrando…';
+    SB.entrar(email, senha).then(function () {
+      document.getElementById('login-senha').value = '';
+      atualizarLogin();
+    }).catch(function (e) {
+      mostrarLoginErro(e.message || 'Não deu pra entrar.');
+    }).finally(function () {
+      btnLogin.disabled = false;
+      btnLogin.textContent = 'Entrar';
+    });
+  });
+
+  document.getElementById('btn-sair').addEventListener('click', function () {
+    if (SB) { SB.sair().finally(atualizarLogin); }
+    else { atualizarLogin(); }
+  });
+
+  atualizarLogin();
 
   Promise.all([
     carregar('vitrine.json'),

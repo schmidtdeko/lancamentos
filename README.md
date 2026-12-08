@@ -173,22 +173,29 @@ evento, data, hora de início, hora de fim (opcional), lineup/artistas, link
 de ingressos (opcional) e contato de quem envia (opcional). A página valida
 na hora: campos obrigatórios preenchidos, data de hoje em diante (evento
 passado não entra) e link de ingressos válido, se preenchido. O envio vai
-direto para o formulário "Enviar evento — Cena Blumenau" ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform)),
+primeiro para o Supabase (tabela `events`, status pendente) e aparece na
+lista de aprovação do `/admin`; se o Supabase não responder (ex.: projeto
+pausado), o envio cai no formulário "Enviar evento — Cena Blumenau"
+([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform)),
 criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
-por um envio real de teste.
+por um envio real de teste — o envio nunca some em silêncio.
 
 **Nada entra na agenda automaticamente.** O fluxo de aprovação é manual, pelo
-André:
-1. O envio cai na lista de eventos pendentes (respostas do formulário).
-2. O André confere se a casa e o evento são legítimos — casa real, endereço
-   certo, lineup e link de ingresso conferidos na fonte (Sympla ou Instagram
-   da casa). Se não bater, o envio é ignorado.
+André, agora dentro do `/admin` (login do Supabase):
+1. O envio cai na lista de eventos pendentes do Supabase (ou nas respostas
+   do formulário, se foi por lá).
+2. No `/admin`, o André confere se a casa e o evento são legítimos — casa
+   real, endereço certo, lineup e link de ingresso conferidos na fonte
+   (Sympla ou Instagram da casa) — e clica em Aprovar ou Recusar. O contato
+   de quem enviou só aparece pra ele, logado.
 3. Se bater, ele confere se a casa tem status `divulgar` em `casas.json` —
    **a regra de curadoria continua valendo: casa sem `divulgar` não aparece,
    mesmo com o evento aprovado no formulário.** Casa nova liberada precisa
    primeiro entrar em `casas.json` (ver "Adicionar uma casa nova" acima).
 4. Aprovado e liberado, ele adiciona o evento a `eventos.json` seguindo o
    passo a passo de "Adicionar um evento" acima e roda `node test_curadoria.js`.
+   (Aprovar no `/admin` ainda não escreve em `eventos.json` sozinho — a
+   agenda pública continua vindo do arquivo.)
 
 **Onde ver que tem envio pendente sem abrir a planilha:** o gerador diário
 conta os envios na planilha de eventos e expõe só a contagem em
@@ -224,21 +231,27 @@ Quem quiser sair pede na página própria `remover.html`, ligada por um link
 discreto no rodapé de `entrar.html` ("Sair da Cena — solicitar remoção") —
 de propósito pequeno, sem competir com o CTA de inscrição. O pedido tem 3
 campos: nome artístico, link do perfil no SoundCloud (obrigatório — é o
-identificador do cadastro) e motivo (opcional). O envio vai direto para o
-formulário "Sair da Cena — solicitar remoção" ([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig/viewform)),
+identificador do cadastro) e motivo (opcional). O envio vai primeiro para o
+Supabase (tabela `removal_requests`, status pendente) e aparece na lista de
+aprovação do `/admin`; se o Supabase não responder (ex.: projeto pausado),
+o pedido cai no formulário "Sair da Cena — solicitar remoção"
+([respostas aqui](https://docs.google.com/forms/d/e/1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig/viewform)),
 criado pela API do Google Forms em 08/12/2026, com os `entry.*` validados
-por um envio real de teste.
+por um envio real de teste — o pedido nunca some em silêncio.
 
 **Nada é removido automaticamente.** O fluxo de aprovação é manual, pelo
-André:
-1. O pedido cai na lista de remoções pendentes (respostas do formulário).
-2. O André confere se o SoundCloud informado bate com o artista cadastrado
-   — é o que impede alguém de pedir a remoção de outro artista. Se não
-   bater, o pedido é ignorado.
+André, agora dentro do `/admin` (login do Supabase):
+1. O pedido cai na lista de remoções pendentes do Supabase (ou nas respostas
+   do formulário, se foi por lá).
+2. No `/admin`, o André confere se o SoundCloud informado bate com o artista
+   cadastrado — é o que impede alguém de pedir a remoção de outro artista —
+   e clica em Aprovar ou Recusar.
 3. Se bater, ele tira o perfil de `artistas.txt` (e da planilha de
    inscrições, se o cadastro veio de lá) e adiciona o perfil a
    `PERFIS_EXCLUIDOS` em `gerar_vitrine.py`, pra não voltar numa inscrição
-   futura. As faixas somem da cena na próxima varredura diária.
+   futura. As faixas somem da cena na próxima varredura diária. (Aprovar no
+   `/admin` ainda não remove o perfil sozinho — a remoção do arquivo
+   continua manual.)
 
 **Onde ver que tem pedido pendente sem abrir a planilha:** o gerador diário
 conta os pedidos na planilha de remoções e expõe só a contagem em
@@ -293,7 +306,7 @@ ao visitante (nada de `casas.json`, `curadoria.js`, `test_curadoria.js`,
 `vitrine.json` etc. na tela, nem nas mensagens de erro). Detalhes técnicos
 ficam só neste README e em comentários de código.
 
-## /admin — painel de dados
+## /admin — painel de dados e aprovações
 
 `admin.html` junta os números do site num lugar só: faixas e artistas no ar,
 novas na última varredura e nos últimos 7 dias, top artistas, faixas por
@@ -304,16 +317,77 @@ para onde ver o que não cabe numa página estática: Search Console
 (impressões, cliques e termos, só com o login do André) e as execuções no
 GitHub Actions.
 
-**Isto não é uma área restrita — e não finge ser uma.** Não existe login
-porque não existe backend: o site é estático. Qualquer senha em JavaScript
-seria teatro, legível no código-fonte. O painel só mostra dados que já são
-públicos (`vitrine.json`, `status.json`, `historico.json`). Por isso a página
-não entra no `sitemap.xml` (tem `noindex,nofollow`) e nenhum link do site
-aponta pra ela: só abre quem souber a URL, `cenablumenau.com.br/admin.html`.
+**O login é de verdade, pelo Supabase.** O painel tem login com email e
+senha (Supabase Auth, usuário admin do André). Sem login, ele mostra só os
+números públicos. Logado como admin, ele mostra as pendências com nomes e
+contatos (só o admin vê o contato de quem enviou) e os botões
+Aprovar/Recusar, que atualizam o status no banco — e uma seção de
+Entrevistas, pra editar as respostas e a data de publicação (nada é
+inventado: só entra o que o André digitar). A senha nunca passa pelo código
+do site: ela vai direto pro Supabase por HTTPS e só o token da sessão fica
+no navegador. A página continua fora do `sitemap.xml` (tem
+`noindex,nofollow`) e nenhum link do site aponta pra ela: só abre quem
+souber a URL, `cenablumenau.com.br/admin.html`.
 
 > **Atenção ao mexer no gerador:** `gravar_arquivos_de_busca()` em
 > `gerar_vitrine.py` reescreve o `sitemap.xml` a partir de uma lista fixa de
 > URLs — `admin.html` não está nessa lista e nunca deve entrar.
+
+## Supabase — banco de dados, login e aprovações
+
+O site continua estático no GitHub Pages. O Supabase entra só como backend,
+via `supabase-client.js` (fetch direto na API, sem SDK): projeto
+**cena-blumenau**, plano Free, região São Paulo (sa-east-1),
+`https://kkzhbyxovkwdtyanoavu.supabase.co`. O schema (tabelas + RLS) está
+em `~/workspace/cena-blumenau-supabase-schema.sql` e já foi executado em
+08/12/2026.
+
+| Tabela | O quê |
+| --- | --- |
+| `profiles` | Usuário + papel (`user` / `admin`). O André já é admin. |
+| `events` | Eventos enviados (`pendente` / `aprovado` / `recusado`). |
+| `removal_requests` | Pedidos de remoção (`pendente` / `aprovado` / `recusado`). |
+| `interviews` | Entrevistas, com as 3 respostas e `published_at`. |
+| `votes` | Votos da faixa da semana — criada, mas **sem uso no site ainda**. |
+
+**Regras de acesso (RLS) — o cadeado de verdade:** o público só lê
+eventos aprovados e entrevistas publicadas; qualquer visitante pode inserir
+evento, remoção e voto (sempre como pendente, no caso de evento/remoção);
+só o admin logado aprova, edita e apaga. A chave que vai no código é a
+**publishable (anon)**, pública por design — sozinha, ela não abre nada
+além do que o RLS permite. A chave **service_role nunca entra no repo**:
+quem tiver ela faz tudo no banco.
+
+**Projeto pausado:** o plano Free pausa o projeto após 7 dias sem uso — o
+site passa a falhar nos envios e o `/admin` avisa que o Supabase não
+respondeu. Pra voltar, é só apertar **Resume project** no painel do
+Supabase. Pra evitar a pausa, a coleta diária pode fazer uma consultinha
+no banco todo dia (keep-alive). Isso ainda não está no workflow: o app do
+GitHub não tem permissão pra editar `.github/workflows/monitor.yml`, então
+é passo manual — acrescentar este passo ao job `update-json`, depois do
+checkout:
+
+```yaml
+      - name: Manter o Supabase acordado
+        run: |
+          curl -s -o /dev/null -w "supabase: %{http_code}\n" \
+            "https://kkzhbyxovkwdtyanoavu.supabase.co/rest/v1/events?select=id&limit=1" \
+            -H "apikey: sb_publishable_YJ4sdHgNUkHL2vxzpjpzdw_VBOysTnN" \
+            -H "Authorization: Bearer sb_publishable_YJ4sdHgNUkHL2vxzpjpzdw_VBOysTnN"
+```
+
+**Entrevistas — duas fontes, por enquanto:** a página pública de
+entrevistas (PR #18, ainda aberto) lê `entrevistas.json`, enquanto o
+`/admin` edita a tabela `interviews` do Supabase. Até alguém migrar a
+leitura pública pro Supabase, as duas fontes coexistem — o `/admin` é onde
+o André escreve as respostas, e a publicação no site segue pelo JSON.
+Não edita um achando que mexeu no outro.
+
+**Testes:** `node test-supabase-ligacao.js` (42 verificações: cliente,
+fallback dos envios e login/aprovação do admin, tudo com fetch e DOM
+falsos). Nenhum dado de teste foi criado no banco de produção: o insert
+real ficou para o André validar com o login dele, sem criar lixo (a chave
+anon não apaga nem recusa nada — de propósito).
 
 ## Avisos e logs (issue #1)
 
@@ -353,7 +427,9 @@ gerador segue só com `artistas.txt`.
 | `status.json` | Carimbo da última coleta |
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
-| `admin.html` | Painel de dados (não entra no sitemap, sem login — ver seção) |
+| `admin.html` | Painel de dados + login e aprovações via Supabase (não entra no sitemap — ver seção) |
+| `supabase-client.js` | Cliente do Supabase (PostgREST + Auth, sem SDK) — chave publishable, pública por design; nunca a service_role |
+| `test-supabase-ligacao.js` | Teste da ligação: `node test-supabase-ligacao.js` |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
 | `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |
