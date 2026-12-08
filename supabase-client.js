@@ -20,6 +20,8 @@
 // Se o projeto pausar (plano Free pausa após 7 dias sem uso), as chamadas
 // falham — as páginas tratam isso como "Supabase fora do ar" e oferecem o
 // formulário do Google como alternativa. Ver README, seção "Supabase".
+// O envio público ainda tenta acordar o projeto antes de desistir: até 3
+// tentativas, com uma leitura de despertar entre elas (ver enviarPublico).
 (function (global, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
@@ -31,8 +33,14 @@
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YJ4sdHgNUkHL2vxzpjpzdw_VBOysTnN';
 
   // O projeto Free (Nano) "acorda" devagar depois de parado: o primeiro
-  // acesso pode demorar. 30 s é folga pra isso sem travar a página.
+  // acesso pode demorar. 30 s é folga pra isso sem travar a página — e o
+  // envio público tenta de novo com uma leitura de despertar no meio
+  // (ver enviarPublico), antes de desistir para o formulário do Google.
   var TIMEOUT_MS = 30000;
+  var ENVIAR_TIMEOUTS_MS = [30000, 60000, 60000];
+  var ENVIAR_ESPERA_MS = 5000;
+  var REALTIME_BATIMENTO_MS = 30000;
+  var REALTIME_RECONEXAO_MS = [2000, 5000, 10000];
   var SESSAO_CHAVE = 'cena-supabase-auth';
 
   function temLocalStorage() {
@@ -214,12 +222,247 @@
 
   // Envio público (sem login): vale para events, removal_requests e votes.
   // O RLS só aceita o insert se vier como pendente — por isso o status vai
-  // no corpo. Se o projeto estiver pausado, isto falha e a página usa o
-  // formulário do Google como alternativa (nunca some com o envio).
-  function enviarPublico(tabela, linha) {
-    return requisicao('/rest/v1/' + tabela, {
-      method: 'POST', body: linha, prefer: 'return=representation'
+  // no corpo. O projeto Free acorda devagar depois de parado (o primeiro
+  // acesso ao vivo levou ~100 s): por isso o envio tenta até 3 vezes —
+  // entre uma tentativa e outra faz uma leitura leve, que força o projeto
+  // a acordar, e espera um pouco. Só depois de esgotar as tentativas é que
+  // a página usa o formulário do Google como alternativa (nunca some com
+  // o envio). Erro 4xx (ex.: RLS recusando) não é tentado de novo: não é
+  // o projeto dormindo, é o envio que não passa.
+  // `opcoes` (só pros testes): { timeouts: [ms...], esperaMs }.
+  function dormir(ms) {
+    return new Promise(function (res) { setTimeout(res, ms); });
+  }
+
+  function deveTentarDeNovo(erro) {
+    if (!erro) { return true; }
+    var s = erro.status;
+    if (s) { return s === 429 || s >= 500; }
+    return true; // sem status: rede ou timeout — o projeto pode estar acordando
+  }
+
+  // Leitura leve que acorda o projeto: um GET barato que, no projeto
+  // dormindo, é o que tira ele da pausa. Nunca rejeita: quem chama só
+  // quer saber se acordou, não precisa do dado.
+  function acordarProjeto(timeoutMs) {
+    return requisicao('/rest/v1/events?select=id&limit=1', {
+      method: 'GET', timeoutMs: timeoutMs || 60000
+    }).catch(function () { return null; });
+  }
+
+  // A mesma leitura leve, pra keep-alive (a Action diária usa o curl;
+  // ver README). Devolve true se o projeto respondeu.
+  function ping() {
+    return acordarProjeto(30000).then(function (r) { return r !== null; });
+  }
+
+  function enviarPublico(tabela, linha, opcoes) {
+    opcoes = opcoes || {};
+    var timeouts = opcoes.timeouts || ENVIAR_TIMEOUTS_MS;
+    var espera = (typeof opcoes.esperaMs === 'number') ? opcoes.esperaMs : ENVIAR_ESPERA_MS;
+    var tentativa = 0;
+    function tentar() {
+      var timeoutMs = timeouts[Math.min(tentativa, timeouts.length - 1)];
+      return requisicao('/rest/v1/' + tabela, {
+        method: 'POST', body: linha, prefer: 'return=representation', timeoutMs: timeoutMs
+      }).catch(function (erro) {
+        tentativa += 1;
+        if (tentativa >= timeouts.length || !deveTentarDeNovo(erro)) { throw erro; }
+        return acordarProjeto(60000).then(function () { return dormir(espera); }).then(tentar);
+      });
+    }
+    return tentar();
+  }
+
+  /* ------------------------------ realtime ------------------------------ */
+  // Supabase Realtime sem SDK: WebSocket puro no protocolo Phoenix.
+  // O cliente entra num canal "realtime:<nome>" com a config (mudanças
+  // no banco ou presença) e o servidor empurra os eventos. Nada de
+  // biblioteca externa — só WebSocket, que todo navegador moderno tem.
+  //
+  // Dois usos neste arquivo:
+  //   * assinarPendentes(): o /admin logado recebe INSERT/UPDATE em
+  //     events e removal_requests na hora, sem recarregar a página.
+  //     Entra com o token do usuário logado (admin): o RLS do Realtime
+  //     é o mesmo do banco — anônimo não receberia os pendentes.
+  //   * presencaRadio(): conta quantos visitantes estão com a rádio
+  //     ligada agora. Entra com a chave anon (presença não lê tabela)
+  //     e só conta chaves anônimas — ninguém é identificado.
+  //
+  // Se o Realtime cair, o painel e a rádio continuam funcionando com a
+  // leitura normal: o canal tenta reconectar 3 vezes (2 s, 5 s, 10 s)
+  // e depois desiste em silêncio, sem erro na tela.
+  var REALTIME_URL = SUPABASE_URL.replace(/^http/, 'ws') +
+    '/realtime/v1/websocket?apikey=' + SUPABASE_PUBLISHABLE_KEY + '&vsn=1.0.0';
+
+  function criarCanalRealtime(opcoes) {
+    var WS = opcoes.WebSocket || (typeof WebSocket !== 'undefined' ? WebSocket : null);
+    if (!WS) {
+      if (opcoes.aoEstado) { try { opcoes.aoEstado('indisponivel'); } catch (e) {} }
+      return null;
+    }
+    var ref = 0;
+    var tentativa = 0;
+    var fechado = false;
+    var entrou = false;
+    var ws = null;
+    var timerBatimento = null;
+    var timerReconexao = null;
+    var refEntrada = null;
+    var esperas = opcoes.esperasReconexaoMs || REALTIME_RECONEXAO_MS;
+
+    function avisarEstado(estado) {
+      if (opcoes.aoEstado) { try { opcoes.aoEstado(estado); } catch (e) {} }
+    }
+    function limparTimers() {
+      if (timerBatimento) { clearInterval(timerBatimento); timerBatimento = null; }
+      if (timerReconexao) { clearTimeout(timerReconexao); timerReconexao = null; }
+    }
+    function enviar(obj) {
+      try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); } } catch (e) {}
+    }
+    function batimento() {
+      ref += 1;
+      enviar({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref) });
+    }
+    function entrar() {
+      ref += 1;
+      refEntrada = String(ref);
+      enviar({
+        topic: opcoes.topico, event: 'phx_join',
+        payload: { access_token: opcoes.token, config: opcoes.config || {} },
+        ref: refEntrada
+      });
+    }
+    function agendarReconexao() {
+      if (fechado) { return; }
+      var espera = esperas[tentativa];
+      if (espera == null) { avisarEstado('desligado'); return; }
+      tentativa += 1;
+      avisarEstado('reconectando');
+      timerReconexao = setTimeout(conectar, espera);
+    }
+    function conectar() {
+      if (fechado) { return; }
+      limparTimers();
+      var socket;
+      try { socket = new WS(REALTIME_URL); } catch (e) { agendarReconexao(); return; }
+      ws = socket;
+      socket.onopen = function () {
+        tentativa = 0;
+        entrar();
+        timerBatimento = setInterval(batimento, opcoes.batimentoMs || REALTIME_BATIMENTO_MS);
+      };
+      socket.onmessage = function (ev) {
+        var msg;
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (!msg || msg.topic !== opcoes.topico) { return; }
+        if (msg.event === 'phx_reply') {
+          if (msg.ref === refEntrada) {
+            var status = msg.payload && msg.payload.status;
+            if (status === 'ok') {
+              entrou = true;
+              avisarEstado('ligado');
+              if (opcoes.aoEntrar) { try { opcoes.aoEntrar(); } catch (e) {} }
+            } else { avisarEstado('erro'); }
+          }
+          return;
+        }
+        if (opcoes.aoMensagem) { try { opcoes.aoMensagem(msg.event, msg.payload); } catch (e) {} }
+      };
+      socket.onclose = function () {
+        limparTimers();
+        entrou = false;
+        if (!fechado) { agendarReconexao(); }
+      };
+      socket.onerror = function () {
+        try { socket.close(); } catch (e) {}
+      };
+    }
+    conectar();
+    return {
+      desconectar: function () {
+        fechado = true;
+        limparTimers();
+        try { if (ws) { ws.close(); } } catch (e) {}
+        ws = null;
+      },
+      conectado: function () { return entrou; }
+    };
+  }
+
+  // Assina INSERT/UPDATE em events e removal_requests para o admin
+  // logado. `aoMudar` recebe { tabela, tipo, registro, antigo } a cada
+  // mudança; `aoEstado` recebe 'ligado' | 'reconectando' | 'desligado' |
+  // 'erro' | 'indisponivel'. Resolve null sem sessão ou sem WebSocket —
+  // o /admin segue carregando a lista por REST nesses casos.
+  // `opcoes` (só pros testes): { WebSocket, batimentoMs, esperasReconexaoMs }.
+  function assinarPendentes(aoMudar, aoEstado, opcoes) {
+    opcoes = opcoes || {};
+    return obterSessao().then(function (sessao) {
+      if (!sessao || !sessao.user) { return null; }
+      return criarCanalRealtime({
+        topico: 'realtime:cena-admin-pendentes',
+        token: sessao.access_token,
+        config: { postgres_changes: [
+          { event: '*', schema: 'public', table: 'events' },
+          { event: '*', schema: 'public', table: 'removal_requests' }
+        ] },
+        WebSocket: opcoes.WebSocket,
+        batimentoMs: opcoes.batimentoMs,
+        esperasReconexaoMs: opcoes.esperasReconexaoMs,
+        aoEstado: aoEstado,
+        aoMensagem: function (evento, carga) {
+          if (evento !== 'postgres_changes' || !aoMudar) { return; }
+          var dado = (carga && carga.data) || carga || {};
+          aoMudar({
+            tabela: dado.table || null,
+            tipo: dado.type || null,
+            registro: dado.record || null,
+            antigo: dado.old_record || null
+          });
+        }
+      });
     });
+  }
+
+  // Presença da rádio: quantas pessoas estão com a rádio ligada agora.
+  // Cada aba que liga a rádio vira uma chave anônima no canal; o
+  // servidor manda o estado cheio (presence_state) e as diferenças
+  // (presence_diff). `aoContar` recebe o número de ouvintes. A presença
+  // só é registrada depois que o visitante liga a rádio — nunca antes,
+  // nunca sozinha. Resolve null sem WebSocket. `opcoes` (só pros testes):
+  // { WebSocket, batimentoMs, esperasReconexaoMs, aoEstado }.
+  function presencaRadio(aoContar, opcoes) {
+    opcoes = opcoes || {};
+    var chave = 'radio-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    var estadoPresenca = {};
+    function contar() {
+      if (!aoContar) { return; }
+      try { aoContar(Object.keys(estadoPresenca).length); } catch (e) {}
+    }
+    var canal = criarCanalRealtime({
+      topico: 'realtime:cena-radio',
+      token: SUPABASE_PUBLISHABLE_KEY,
+      config: { presence: { key: chave } },
+      WebSocket: opcoes.WebSocket,
+      batimentoMs: opcoes.batimentoMs,
+      esperasReconexaoMs: opcoes.esperasReconexaoMs,
+      aoEstado: opcoes.aoEstado,
+      aoMensagem: function (evento, carga) {
+        if (evento === 'presence_state') {
+          estadoPresenca = carga || {};
+          contar();
+        } else if (evento === 'presence_diff') {
+          var c = carga || {};
+          Object.keys(c.joins || {}).forEach(function (k) { estadoPresenca[k] = c.joins[k]; });
+          Object.keys(c.leaves || {}).forEach(function (k) { delete estadoPresenca[k]; });
+          contar();
+        }
+      }
+    });
+    if (!canal) { return null; }
+    return { desconectar: canal.desconectar, conectado: canal.conectado, chave: chave };
   }
 
   function listarEntrevistas() {
@@ -262,6 +505,9 @@
     listarPendentes: listarPendentes,
     mudarStatus: mudarStatus,
     enviarPublico: enviarPublico,
+    ping: ping,
+    assinarPendentes: assinarPendentes,
+    presencaRadio: presencaRadio,
     listarEntrevistas: listarEntrevistas,
     salvarEntrevista: salvarEntrevista,
     criarEntrevista: criarEntrevista

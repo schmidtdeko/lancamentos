@@ -1,3 +1,4 @@
+16985
 // test-supabase-ligacao.js — testes da ligação com o Supabase.
 // Roda com: node test-supabase-ligacao.js
 // Não toca no banco de produção: tudo aqui usa fetch/localStorage falsos.
@@ -88,11 +89,13 @@ async function parteA() {
   try { await SB.enviarPublico('events', { venue: 'X' }); } catch (e) { erro401 = e; }
   ok(erro401 && erro401.status === 401, 'erro 401 vira Error com status');
 
-  // 4. falha de rede vira erro legível, sem vazar detalhe interno
+  // 4. falha de rede vira erro legível, sem vazar detalhe interno.
+  // O envio tenta 3 vezes com despertar no meio — aqui com timeouts
+  // curtos, pra não esperar o projeto acordar de verdade.
   resetStubs();
   respostasFetch.push({ match: function () { return true; }, erro: 'fetch failed' });
   var erroRede = null;
-  try { await SB.enviarPublico('events', { venue: 'X' }); } catch (e) { erroRede = e; }
+  try { await SB.enviarPublico('events', { venue: 'X' }, { timeouts: [10, 10, 10], esperaMs: 0 }); } catch (e) { erroRede = e; }
   ok(erroRede && /Supabase/.test(erroRede.message), 'falha de rede vira erro legível');
 
   // 5. sessão expirada usa o refresh_token e guarda a nova
@@ -351,3 +354,4 @@ async function parteC() {
   console.log('\n' + passed + ' ok, ' + failed + ' falharam');
   process.exit(failed ? 1 : 0);
 })();
+

@@ -1,3 +1,4 @@
+38927
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -60,6 +61,8 @@
     margin:36px 0 12px;
   }
   h2 .conta{color:var(--accent-text);letter-spacing:0}
+  h2 .ao-vivo{color:var(--ok);letter-spacing:.1em;font-size:11px}
+  h2 .ao-vivo[hidden]{display:none}
 
   /* Aviso de honestidade: isto NAO e uma area restrita. */
   .aviso{
@@ -242,7 +245,7 @@
   </div>
 
   <div id="sec-aprovacao" hidden>
-    <h2>Aprovação — eventos pendentes <span class="conta" id="aprovacao-eventos-conta"></span></h2>
+    <h2>Aprovação — eventos pendentes <span class="conta" id="aprovacao-eventos-conta"></span> <span class="ao-vivo" id="aprovacao-ao-vivo" hidden>● ao vivo</span></h2>
     <div class="aprovacao" id="aprovacao-eventos">
       <div class="vazio">Carregando…</div>
     </div>
@@ -625,6 +628,37 @@
   document.getElementById('aprovacao-eventos').addEventListener('click', lidarAprovacao);
   document.getElementById('aprovacao-remocoes').addEventListener('click', lidarAprovacao);
 
+  /* ---------- aprovações ao vivo (Realtime) ----------
+   * Depois do login, o painel assina as mudanças em events e
+   * removal_requests: quando chega um envio novo (ou muda um status),
+   * a lista recarrega sozinha, sem recarregar a página. Se o Realtime
+   * cair, nada quebra: a lista já foi carregada por REST e o botão de
+   * aprovar continua funcionando — o selo "ao vivo" some e pronto. */
+  var assinaturaPendentes = null;
+  var seloAoVivo = document.getElementById('aprovacao-ao-vivo');
+
+  function assinarPendentesAoVivo() {
+    if (!SB || !SB.assinarPendentes) { return; }
+    desligarPendentesAoVivo();
+    SB.assinarPendentes(function () {
+      carregarAprovacoes();
+    }, function (estado) {
+      if (seloAoVivo) { seloAoVivo.hidden = estado !== 'ligado'; }
+    }).then(function (assinatura) {
+      assinaturaPendentes = assinatura;
+    }).catch(function () {
+      /* sem Realtime: a lista por REST já está na tela */
+    });
+  }
+
+  function desligarPendentesAoVivo() {
+    if (assinaturaPendentes) {
+      try { assinaturaPendentes.desconectar(); } catch (e) {}
+      assinaturaPendentes = null;
+    }
+    if (seloAoVivo) { seloAoVivo.hidden = true; }
+  }
+
   /* ---------- entrevistas (só admin) ---------- */
   var editorEntrevista = document.getElementById('editor-entrevista');
   var formEntrevista = document.getElementById('form-entrevista');
@@ -741,6 +775,7 @@
         loginLogado.hidden = true;
         secAprovacao.hidden = true;
         secEntrevistas.hidden = true;
+        desligarPendentesAoVivo();
         return;
       }
       return SB.souAdmin().then(function (admin) {
@@ -751,6 +786,7 @@
           document.getElementById('login-usuario').textContent = sessao.user.email || '';
           secAprovacao.hidden = true;
           secEntrevistas.hidden = true;
+          desligarPendentesAoVivo();
           return;
         }
         formLogin.hidden = true;
@@ -761,12 +797,14 @@
         secEntrevistas.hidden = false;
         carregarAprovacoes();
         carregarEntrevistas();
+        assinarPendentesAoVivo();
       });
     }).catch(function () {
       formLogin.hidden = false;
       loginLogado.hidden = true;
       secAprovacao.hidden = true;
       secEntrevistas.hidden = true;
+      desligarPendentesAoVivo();
     });
   }
 
@@ -815,3 +853,4 @@
 </script>
 </body>
 </html>
+
