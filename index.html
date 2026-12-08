@@ -1032,6 +1032,26 @@
   .playlist-lista .pl-titulo{font-weight:700;font-size:14px}
   .playlist-lista .pl-artista{font-family:var(--font-mono);color:var(--muted);font-size:13px}
 
+  /* ---------- rádio 24h ---------- */
+  /* Reusa o visual da playlist: mesmos botões de fila, mesmo player.
+     Só o contêiner muda — a rádio é uma seção própria, não um segundo
+     player solto na página. */
+  .radio-controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+  .radio-agora{font-family:var(--font-mono);font-size:13px;color:var(--accent-text)}
+  .radio-player{margin-top:20px}
+  .radio-player iframe{width:100%;height:166px;border:0;border-radius:var(--radius);background:#16161d}
+  .radio-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
+  .radio-lista button{
+    width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;
+    background:none;border:1px solid transparent;border-radius:2px;padding:10px 12px;cursor:pointer;color:var(--text);min-height:44px;
+  }
+  .radio-lista button:hover{background:var(--surface-2);border-color:var(--line)}
+  .radio-lista button[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .radio-lista .num{font-family:var(--font-mono);font-weight:700;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .radio-lista .pl-titulo{font-weight:700;font-size:14px}
+  .radio-lista .pl-artista{font-family:var(--font-mono);color:var(--muted);font-size:13px}
+  .nowbar .btn-nav{min-height:40px;padding:8px 10px}
+
   /* ---------- agenda ---------- */
   .filtro-casa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
   #agenda-count{font-family:var(--font-mono);color:var(--muted);font-size:13px}
@@ -1143,6 +1163,7 @@
     <div class="nav-links">
       <a class="nav-link" href="#top10">Top 10</a>
       <a class="nav-link" href="#playlist">Playlist</a>
+      <a class="nav-link" href="#radio">Rádio</a>
       <a class="nav-link" href="#lancamentos">Lançamentos</a>
       <a class="nav-link" href="#roster-sec">Quem toca aqui</a>
       <a class="nav-link" href="#agenda">Agenda</a>
@@ -1272,6 +1293,43 @@
         </div>
         <div class="playlist-player" id="playlist-player" hidden></div>
         <ol class="playlist-lista" id="playlist-lista"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- RÁDIO 24H DA CENA -->
+  <!-- A rádio é uma fila contínua dos lançamentos da cena, tocando faixa
+       por faixa no player do SoundCloud — sem sair daqui e sem criar
+       nenhuma playlist no SoundCloud. Padrão DESLIGADO (pedido do André):
+       abrir o site nunca toca nada sozinho; a rádio só começa quando o
+       visitante aperta "Ligar a rádio". -->
+  <section class="section" id="radio">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Rádio 24h</p>
+          <h2>Rádio da cena</h2>
+          <p>Os lançamentos da cena tocando em sequência, sem parar. Quando uma faixa termina, a próxima começa; no fim da fila, volta ao início.</p>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <div class="playlist">
+        <p>
+          A fila é o catálogo inteiro, no rodízio de sempre — um artista de
+          cada vez por rodada, pra ninguém dominar a rádio. O shuffle
+          embaralha sem repetir nem perder faixa. A rádio começa desligada
+          e só toca depois do play: abrir a página nunca solta som sozinho.
+        </p>
+        <div class="radio-controles">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-radio-ligar">▶ Ligar a rádio</button>
+          <button type="button" class="btn" id="btn-radio-pausar" hidden>⏸ Pausar</button>
+          <button type="button" class="btn" id="btn-radio-anterior" aria-label="Faixa anterior da rádio">⏮ Anterior</button>
+          <button type="button" class="btn" id="btn-radio-proximo" aria-label="Próxima faixa da rádio">Próxima ⏭</button>
+          <button type="button" class="btn" id="btn-radio-shuffle" aria-pressed="false">🔀 Shuffle: off</button>
+          <span class="radio-agora" id="radio-agora" role="status">Rádio desligada — aperta o play quando quiser.</span>
+        </div>
+        <div class="radio-player" id="radio-player" hidden></div>
+        <ol class="radio-lista" id="radio-lista"></ol>
       </div>
     </div>
   </section>
@@ -1539,6 +1597,8 @@
   <div class="nowbar-in">
     <span class="sinal">Tocando</span>
     <span class="nowbar-texto" id="nowbar-texto" role="status"></span>
+    <button type="button" class="btn btn-nav" id="nowbar-anterior" hidden aria-label="Faixa anterior da rádio">⏮</button>
+    <button type="button" class="btn btn-nav" id="nowbar-proximo" hidden aria-label="Próxima faixa da rádio">⏭</button>
     <button type="button" class="btn" id="nowbar-parar">Parar</button>
   </div>
 </div>
@@ -1571,6 +1631,9 @@
 <!-- Regras de ranking, playlist e curadoria da agenda (Top 10, playlist da
      semana e o filtro que barra casas sem divulgação liberada). -->
 <script src="curadoria.js"></script>
+<!-- Fila da rádio 24h: lógica pura (qual faixa vem depois), sem tocar em
+     DOM. A página decide quando tocar — sempre depois de um clique. -->
+<script src="radio.js"></script>
 <script>
 
 (function () {
@@ -1596,6 +1659,16 @@
   var elNowbar = document.getElementById('nowbar');
   var elNowbarTexto = document.getElementById('nowbar-texto');
   var elNowbarParar = document.getElementById('nowbar-parar');
+  var elNowbarAnterior = document.getElementById('nowbar-anterior');
+  var elNowbarProximo = document.getElementById('nowbar-proximo');
+  var elRadioLista = document.getElementById('radio-lista');
+  var elRadioPlayer = document.getElementById('radio-player');
+  var elRadioAgora = document.getElementById('radio-agora');
+  var elBtnRadioLigar = document.getElementById('btn-radio-ligar');
+  var elBtnRadioPausar = document.getElementById('btn-radio-pausar');
+  var elBtnRadioAnterior = document.getElementById('btn-radio-anterior');
+  var elBtnRadioProximo = document.getElementById('btn-radio-proximo');
+  var elBtnRadioShuffle = document.getElementById('btn-radio-shuffle');
   var elNovosLista = document.getElementById('novos-lista');
   var elNovosVazio = document.getElementById('novos-vazio');
   var elNovosSub = document.getElementById('novos-sub');
@@ -1608,6 +1681,7 @@
   var elNotificacoesEstado = document.getElementById('notificacoes-estado');
   var playlistFaixas = [];
   var playlistIdx = -1;
+  var estadoRadio = null; // fila da rádio 24h (radio.js); null até o vitrine.json carregar
   var casasAgenda = [];
   var eventosAgenda = [];
 
@@ -1788,6 +1862,7 @@
   function tocar(card, url) {
     var art = card.querySelector('.art');
     if (!art || art.querySelector('iframe')) return;
+    pararRadio(); // a grade e a rádio nunca tocam juntas
     pararTudo();
     var frame = document.createElement('iframe');
     frame.title = 'Player do SoundCloud';
@@ -2281,6 +2356,7 @@
      aponta sempre para a faixa original. */
   function tocarPlaylist(i) {
     if (!playlistFaixas.length || !elPlaylistPlayer) return;
+    pararRadio(); // a playlist e a rádio nunca tocam juntas
     playlistIdx = Math.max(0, Math.min(i, playlistFaixas.length - 1));
     var it = playlistFaixas[playlistIdx];
     elPlaylistPlayer.hidden = false;
@@ -2295,6 +2371,174 @@
     mostrarBarra('Tocando agora: ' + it.artista + ' — ' + it.titulo + ' · playlist da semana');
     emendarPlaylist(elPlaylistPlayer.querySelector('iframe'));
     elPlaylistPlayer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ---------- Rádio 24h da cena ----------
+   * A fila é o catálogo inteiro, no rodízio de sempre (um artista por
+   * rodada), tocando faixa por faixa no player do SoundCloud. Quando uma
+   * termina, a próxima começa sozinha; no fim, volta ao início.
+   *
+   * REGRA DO ANDRÉ — padrão DESLIGADO: nada aqui toca sem clique. A
+   * rádio nasce desligada e a função de ligar só é chamada a partir do
+   * botão "Ligar a rádio". A função de tocar só sai de clique, da função
+   * de ligar ou do fim de uma faixa que já estava tocando (a emenda).
+   * O boot só chama a inicialização, que renderiza a fila e o rótulo de
+   * "continuar de onde parou" — nunca toca.
+   * O armazenamento local guarda SÓ o índice da última faixa (via
+   * Radio.salvarUltima/lerUltima); nunca guarda "ligada". */
+  function pararRadio() {
+    if (!estadoRadio) return;
+    if (estadoRadio.indice >= 0) Radio.salvarUltima(localStorage, estadoRadio.indice);
+    Radio.desligar(estadoRadio);
+    if (elRadioPlayer) { elRadioPlayer.innerHTML = ''; elRadioPlayer.hidden = true; }
+    if (elBtnRadioLigar) elBtnRadioLigar.hidden = false;
+    if (elBtnRadioPausar) elBtnRadioPausar.hidden = true;
+    if (elNowbarAnterior) elNowbarAnterior.hidden = true;
+    if (elNowbarProximo) elNowbarProximo.hidden = true;
+    atualizarRotuloRadio();
+    marcarRadio();
+    if (!playing && (!elPlaylistPlayer || elPlaylistPlayer.hidden || !elPlaylistPlayer.querySelector('iframe'))) {
+      esconderBarra();
+    }
+  }
+
+  /* O rótulo do botão de ligar e o texto de status: se existe ponto
+     salvo, oferece continuar de onde parou — sem tocar nada. */
+  function atualizarRotuloRadio() {
+    if (!elBtnRadioLigar || !elRadioAgora || !estadoRadio) return;
+    if (estadoRadio.ligada) return; // tocando: o rótulo não importa
+    var salvo = Radio.lerUltima(localStorage, estadoRadio.fila.length);
+    if (salvo >= 0 && estadoRadio.fila[salvo]) {
+      var it = estadoRadio.fila[salvo];
+      elBtnRadioLigar.textContent = '▶ Continuar a rádio';
+      elRadioAgora.textContent = 'Rádio desligada — parou em ' + it.artista + ' — ' + it.titulo + '.';
+    } else {
+      elBtnRadioLigar.textContent = '▶ Ligar a rádio';
+      elRadioAgora.textContent = 'Rádio desligada — aperta o play quando quiser.';
+    }
+  }
+
+  function marcarRadio() {
+    if (!elRadioLista) return;
+    Array.prototype.forEach.call(elRadioLista.querySelectorAll('button'), function (btn, i) {
+      btn.setAttribute('aria-current', String(!!estadoRadio && estadoRadio.ligada && i === estadoRadio.indice));
+    });
+  }
+
+  function renderRadioLista() {
+    if (!elRadioLista || !estadoRadio) return;
+    elRadioLista.innerHTML = estadoRadio.fila.map(function (it, i) {
+      return '<li><button type="button" data-radio="' + i + '" aria-current="false">' +
+        '<span class="num">' + (i + 1) + '.</span>' +
+        '<span><span class="pl-titulo">' + esc(it.titulo) + '</span><br>' +
+        '<span class="pl-artista">' + esc(it.artista) + ' · ' + esc(dataCurta(it._d) || it.data) +
+        (duracao(it.duracao) ? ' · ' + esc(duracao(it.duracao)) : '') + '</span></span>' +
+      '</button></li>';
+    }).join('');
+    Array.prototype.forEach.call(elRadioLista.querySelectorAll('[data-radio]'), function (btn) {
+      btn.addEventListener('click', function () { tocarRadio(+btn.dataset.radio); });
+    });
+    marcarRadio();
+  }
+
+  /* Monta a fila quando o vitrine.json chega. Só renderiza — não toca.
+     Se o radio.js não carregou, a seção fica com o texto padrão e o
+     botão não faz nada: a página continua funcionando sem a rádio. */
+  function inicializarRadio() {
+    if (!window.Radio || !elRadioLista) return;
+    estadoRadio = Radio.criarEstado(rodizio(items, 0));
+    renderRadioLista();
+    atualizarRotuloRadio();
+  }
+
+  /* Quando a faixa da rádio termina, emenda na próxima da fila — o
+     mesmo mecanismo do playback contínuo da grade e da playlist, mas
+     seguindo a fila da rádio (com loop no fim). Só existe depois do
+     primeiro play: sem play, não há iframe nem bind. */
+  function emendarRadio(frame) {
+    if (!window.SC || !SC.Widget) return;
+    try {
+      var widget = SC.Widget(frame);
+      widget.bind(SC.Widget.Events.FINISH, function () {
+        if (!estadoRadio || !estadoRadio.ligada) return;
+        var proximo = Radio.proximo(estadoRadio);
+        Radio.salvarUltima(localStorage, proximo);
+        tocarRadio(proximo);
+      });
+    } catch (e) {
+      console.warn('Widget API indisponível, sem avanço automático da rádio:', e);
+    }
+  }
+
+  /* Toca a faixa i da fila da rádio no player embutido da seção. O
+     iframe só nasce aqui — e esta função só é chamada por clique, pela
+     função de ligar ou pelo fim de uma faixa que já estava tocando. */
+  function tocarRadio(i) {
+    if (!estadoRadio || !estadoRadio.fila.length || !elRadioPlayer) return;
+    if (typeof i === 'number') Radio.irPara(estadoRadio, i);
+    if (!estadoRadio.ligada) Radio.ligar(estadoRadio, estadoRadio.indice);
+    var it = Radio.atual(estadoRadio);
+    if (!it) return;
+    pararTudo(); // a grade para quando a rádio começa
+    if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }
+    playlistIdx = -1;
+    if (elPlaylistAgora) elPlaylistAgora.textContent = '';
+    marcarPlaylist();
+    elRadioPlayer.hidden = false;
+    elRadioPlayer.innerHTML =
+      '<iframe title="Player do SoundCloud — rádio da cena" allow="autoplay" ' +
+      'scrolling="no" src="' + player(it.url, true) + '"></iframe>';
+    if (elRadioAgora) {
+      elRadioAgora.textContent = 'Tocando ' + (estadoRadio.indice + 1) + ' de ' +
+        estadoRadio.fila.length + ': ' + it.artista + ' — ' + it.titulo +
+        (estadoRadio.shuffle ? ' · shuffle' : '');
+    }
+    if (elBtnRadioLigar) elBtnRadioLigar.hidden = true;
+    if (elBtnRadioPausar) elBtnRadioPausar.hidden = false;
+    if (elNowbarAnterior) elNowbarAnterior.hidden = false;
+    if (elNowbarProximo) elNowbarProximo.hidden = false;
+    marcarRadio();
+    mostrarBarra('Tocando agora: ' + it.artista + ' — ' + it.titulo + ' · rádio da cena');
+    emendarRadio(elRadioPlayer.querySelector('iframe'));
+    Radio.salvarUltima(localStorage, estadoRadio.indice);
+  }
+
+  /* O ÚNICO caminho para ligar a rádio — e só existe como clique no
+     botão. Para todo o resto (grade e playlist), retoma do ponto salvo
+     quando houver, e começa a tocar a partir dali. */
+  function ligarRadio() {
+    if (!estadoRadio || !estadoRadio.fila.length) return;
+    pararTudo();
+    if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }
+    playlistIdx = -1;
+    if (elPlaylistAgora) elPlaylistAgora.textContent = '';
+    marcarPlaylist();
+    var inicio = estadoRadio.indice >= 0
+      ? estadoRadio.indice
+      : Radio.lerUltima(localStorage, estadoRadio.fila.length);
+    Radio.ligar(estadoRadio, inicio);
+    tocarRadio(estadoRadio.indice);
+  }
+
+  function ligarControlesRadio() {
+    if (elBtnRadioLigar) elBtnRadioLigar.addEventListener('click', function () { ligarRadio(); });
+    if (elBtnRadioPausar) elBtnRadioPausar.addEventListener('click', function () { pararRadio(); });
+    if (elBtnRadioAnterior) elBtnRadioAnterior.addEventListener('click', function () { if (estadoRadio && estadoRadio.ligada) tocarRadio(Radio.anterior(estadoRadio)); });
+    if (elBtnRadioProximo) elBtnRadioProximo.addEventListener('click', function () { if (estadoRadio && estadoRadio.ligada) tocarRadio(Radio.proximo(estadoRadio)); });
+    if (elNowbarAnterior) elNowbarAnterior.addEventListener('click', function () { if (estadoRadio && estadoRadio.ligada) tocarRadio(Radio.anterior(estadoRadio)); });
+    if (elNowbarProximo) elNowbarProximo.addEventListener('click', function () { if (estadoRadio && estadoRadio.ligada) tocarRadio(Radio.proximo(estadoRadio)); });
+    if (elBtnRadioShuffle) elBtnRadioShuffle.addEventListener('click', function () {
+      if (!estadoRadio || !estadoRadio.fila.length) return;
+      Radio.alternarShuffle(estadoRadio);
+      elBtnRadioShuffle.textContent = estadoRadio.shuffle ? '🔀 Shuffle: on' : '🔀 Shuffle: off';
+      elBtnRadioShuffle.setAttribute('aria-pressed', String(estadoRadio.shuffle));
+      renderRadioLista();
+      if (estadoRadio.ligada && elRadioAgora) {
+        var it = Radio.atual(estadoRadio);
+        if (it) elRadioAgora.textContent = 'Tocando ' + (estadoRadio.indice + 1) + ' de ' +
+          estadoRadio.fila.length + ': ' + it.artista + ' — ' + it.titulo + ' · shuffle';
+      }
+    });
   }
 
   /* ---------- Agenda com curadoria por casa ---------- */
@@ -2508,6 +2752,7 @@
   });
   if (elNowbarParar) elNowbarParar.addEventListener('click', function () {
     pararTudo();
+    pararRadio();
     if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }
     playlistIdx = -1;
     if (elPlaylistAgora) elPlaylistAgora.textContent = '';
@@ -2617,6 +2862,7 @@
   mostrarFrescor();
   carregarAgenda();
   ligarNotificacoes();
+  ligarControlesRadio();
 
   skeleton();
 
@@ -2641,6 +2887,7 @@
       destaque();
       render();
       renderTop10EPlaylist();
+      inicializarRadio();
       renderSeguidos();
       carregarNovos();
     })
