@@ -145,25 +145,31 @@
   <p class="saida"><a href="entrar.html">Quero entrar na cena</a></p></footer>
 </main>
 
+<script src="supabase-client.js"></script>
 <script>
 
 (function () {
   'use strict';
 
   // ======================= CONFIGURAÇÃO DO FORMULÁRIO =======================
-  // Formulário de remoção: "Sair da Cena — solicitar remoção", publicado e
-  // aceitando respostas. Criado pela API do Google Forms em 08/12/2026.
+  // O pedido vai primeiro para o Supabase (tabela `removal_requests`,
+  // status pendente) e aparece na lista de aprovação do /admin. Se o
+  // Supabase não responder (ex.: projeto pausado no plano Free), o pedido
+  // cai no formulário do Google abaixo — nunca some silenciosamente. O
+  // formulário continua existindo como alternativa, com o link no rodapé.
   //   formId: o ID entre /d/e/ e /viewform na URL pública do formulário.
   //   entries: os IDs de cada pergunta (entry.123456789). ATENÇÃO: o ID não
   //     é o primeiro número do item no FB_PUBLIC_LOAD_DATA do viewform, e sim
   //     o número dentro do array aninhado da pergunta — validado com um envio
   //     real de teste em 08/12/2026 (resposta TESTE nas respostas do form).
   //   viewformUrl: a URL pública do formulário, para o link de fallback.
-  // As respostas caem no próprio formulário até ligar a planilha de remoções
-  // (ver README, seção "Sair da cena"): sem PLANILHA_REMOCAO_ID em
-  // gerar_vitrine.py, a contagem de pedidos pendentes fica desligada.
-  // Enquanto formId estiver vazio, o envio mostra o aviso acima e não inventa
-  // sucesso — nada é enviado para lugar nenhum.
+  // As respostas do Google caem no próprio formulário até ligar a planilha
+  // de remoções (ver README, seção "Sair da cena"): sem PLANILHA_REMOCAO_ID
+  // em gerar_vitrine.py, a contagem de pedidos pendentes no status.json
+  // fica desligada — mas a lista de aprovação do /admin já lê o Supabase.
+  // Enquanto formId estiver vazio, o envio pelo Google mostra o aviso acima
+  // e não inventa sucesso — nada é enviado para lugar nenhum por essa via
+  // (o Supabase continua tentando primeiro).
   var CONFIG = {
     formId: '1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig',
     entries: { nome: 'entry.112281010', soundcloud: 'entry.156866640', motivo: 'entry.1074969380' },
@@ -180,7 +186,9 @@
   var linkFormulario = document.getElementById('link-formulario');
 
   var configurado = Boolean(CONFIG.formId && CONFIG.entries.nome && CONFIG.entries.soundcloud);
-  if (!configurado) { aviso.hidden = false; }
+  // O aviso só aparece se as DUAS vias estiverem fora: o envio principal é
+  // o Supabase, e o formulário do Google é a alternativa.
+  if (!configurado && !window.CenaSupabase) { aviso.hidden = false; }
   if (CONFIG.viewformUrl) {
     fallback.hidden = false;
     linkFormulario.href = CONFIG.viewformUrl;
@@ -234,30 +242,56 @@
 
     if (!ok) { return; }
 
-    if (!configurado) {
-      mostrarFalha('O formulário de remoção ainda está sendo ligado. Tenta de novo em breve — teu pedido não foi enviado.');
-      return;
-    }
-
     btn.disabled = true;
     btn.textContent = 'Enviando…';
 
-    var corpo = new URLSearchParams();
-    corpo.append(CONFIG.entries.nome, nome.value.trim());
-    corpo.append(CONFIG.entries.soundcloud, sc.value.trim());
-    if (motivo.value.trim() && CONFIG.entries.motivo) { corpo.append(CONFIG.entries.motivo, motivo.value.trim()); }
+    var dadosRemocao = {
+      artist_name: nome.value.trim(),
+      soundcloud_url: sc.value.trim(),
+      reason: motivo.value.trim() || null,
+      status: 'pendente'
+    };
+    var estadoOkOriginal = estadoOk.innerHTML;
 
-    // O envio usa o endpoint de resposta do formulário. A resposta vem opaca
-    // (sem leitura do retorno), então o sucesso aqui significa "enviado sem
-    // erro de rede" — não dá pra confirmar do lado do formulário.
-    fetch('https://docs.google.com/forms/d/e/' + CONFIG.formId + '/formResponse', {
-      method: 'POST', mode: 'no-cors', body: corpo
-    }).then(function () {
+    // Via alternativa: o formulário do Google. A resposta vem opaca (sem
+    // leitura do retorno), então o sucesso aqui significa "enviado sem erro
+    // de rede" — não dá pra confirmar do lado do formulário.
+    function enviarPeloGoogle() {
+      if (!configurado) {
+        return Promise.reject(new Error('O formulário do Google também não está ligado.'));
+      }
+      var corpo = new URLSearchParams();
+      corpo.append(CONFIG.entries.nome, dadosRemocao.artist_name);
+      corpo.append(CONFIG.entries.soundcloud, dadosRemocao.soundcloud_url);
+      if (dadosRemocao.reason && CONFIG.entries.motivo) { corpo.append(CONFIG.entries.motivo, dadosRemocao.reason); }
+      return fetch('https://docs.google.com/forms/d/e/' + CONFIG.formId + '/formResponse', {
+        method: 'POST', mode: 'no-cors', body: corpo
+      });
+    }
+
+    function sucesso(viaGoogle) {
       form.reset();
+      estadoOk.innerHTML = viaGoogle
+        ? '<b>Pedido enviado.</b> O Supabase não respondeu agora, então teu pedido foi pelo formulário do Google — ele também chega pra aprovação.'
+        : estadoOkOriginal;
       estadoOk.hidden = false;
       estadoOk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Via principal: o Supabase. Se falhar (projeto pausado, sem conexão),
+    // tenta o Google antes de desistir — o pedido nunca some em silêncio.
+    var SB = window.CenaSupabase || null;
+    var tentativaSupabase = SB
+      ? SB.enviarPublico('removal_requests', dadosRemocao)
+      : Promise.reject(new Error('Supabase indisponível nesta página.'));
+    tentativaSupabase.then(function () {
+      sucesso(false);
     }).catch(function () {
-      mostrarFalha('Tenta de novo em alguns segundos.');
+      enviarPeloGoogle().then(function () {
+        sucesso(true);
+      }).catch(function () {
+        mostrarFalha('Não deu pra enviar nem pelo Supabase nem pelo formulário. Tenta de novo em alguns segundos — ou usa o link do formulário ali embaixo.');
+      });
     }).finally(function () {
       btn.disabled = false;
       btn.textContent = 'Solicitar remoção';
