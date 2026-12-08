@@ -55,6 +55,37 @@ player do SoundCloud já embutido na página (botão “Ouvir playlist da
 semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
 da cena, e cada faixa continua sendo a original, no perfil do artista.
 
+## Rádio 24h da cena
+
+A rádio é uma fila contínua dos lançamentos da cena, tocando faixa por
+faixa no player do SoundCloud já embutido no site — sem sair daqui, sem
+transmissão ao vivo e sem criar nenhuma playlist no SoundCloud. A fila é
+o catálogo inteiro, no rodízio de sempre (um artista por rodada, pra
+ninguém dominar a rádio); quando uma faixa termina, a próxima começa
+sozinha e, no fim da fila, volta ao início. O shuffle embaralha sem
+repetir nem perder faixa e, se estiver tocando, mantém a faixa atual.
+A fila é clicável: tocar num item pula direto pra ele.
+
+**Padrão DESLIGADO (regra do André):** abrir o site nunca toca nada
+sozinho. A rádio só começa quando o visitante aperta “Ligar a rádio”.
+A lógica da fila vive em `radio.js` (mesmo padrão UMD de `curadoria.js`,
+sem tocar em DOM); a página só toca depois de um clique, e o
+localStorage guarda só o índice da última faixa, para continuar de onde
+parou — nunca guarda “ligada”. A barra fixa inferior (`.nowbar`) foi
+estendida com anterior/próximo da rádio em vez de criar outra barra, e
+só aparece depois do primeiro play. Grade, playlist e rádio nunca tocam
+juntas: tocar num card ou na playlist para a rádio, e ligar a rádio
+para o resto.
+
+**Testes:** `node test-radio.js` (56 verificações: fila, loop, shuffle,
+ligar/desligar e persistência, mais verificações estáticas de que nada
+toca sem clique). **Sem validação visual no navegador** — vale abrir a
+home no desktop e no celular depois do merge e conferir a seção, os
+controles e a barra. Ressalva: se o shuffle for ligado com a rádio
+desligada, o ponto salvo (“continuar de onde parou”) passa a valer na
+ordem embaralhada — retoma uma faixa válida, mas não necessariamente a
+mesma de antes.
+
 ## Notificação de lançamento novo (grátis)
 
 Tudo de graça, sem servidor, sem cadastro e sem custo: a notificação é
