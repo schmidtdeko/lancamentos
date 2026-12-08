@@ -1,11 +1,11 @@
 {
-  "atualizado_em": "2026-12-08T01:07:27Z",
+  "atualizado_em": "2026-12-08T22:57:30Z",
   "faixas": 37,
   "artistas": 10,
-  "perfis_consultados": 11,
-  "perfis_com_falha": 1,
+  "perfis_consultados": 10,
+  "perfis_com_falha": 0,
   "faixas_por_artista": 5,
   "novos_artistas": [],
   "novas_faixas": [],
-  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/47959793815"
+  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/48181775276"
 }
