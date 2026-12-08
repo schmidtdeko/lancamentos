@@ -293,6 +293,28 @@ ao visitante (nada de `casas.json`, `curadoria.js`, `test_curadoria.js`,
 `vitrine.json` etc. na tela, nem nas mensagens de erro). Detalhes técnicos
 ficam só neste README e em comentários de código.
 
+## /admin — painel de dados
+
+`admin.html` junta os números do site num lugar só: faixas e artistas no ar,
+novas na última varredura e nos últimos 7 dias, top artistas, faixas por
+gênero, últimos lançamentos, histórico das varreduras e as pendências
+(remoções e eventos aguardando aprovação — só as contagens, sem nomes nem
+links, porque o `status.json` público não tem esses dados). Também aponta
+para onde ver o que não cabe numa página estática: Search Console
+(impressões, cliques e termos, só com o login do André) e as execuções no
+GitHub Actions.
+
+**Isto não é uma área restrita — e não finge ser uma.** Não existe login
+porque não existe backend: o site é estático. Qualquer senha em JavaScript
+seria teatro, legível no código-fonte. O painel só mostra dados que já são
+públicos (`vitrine.json`, `status.json`, `historico.json`). Por isso a página
+não entra no `sitemap.xml` (tem `noindex,nofollow`) e nenhum link do site
+aponta pra ela: só abre quem souber a URL, `cenablumenau.com.br/admin.html`.
+
+> **Atenção ao mexer no gerador:** `gravar_arquivos_de_busca()` em
+> `gerar_vitrine.py` reescreve o `sitemap.xml` a partir de uma lista fixa de
+> URLs — `admin.html` não está nessa lista e nunca deve entrar.
+
 ## Avisos e logs (issue #1)
 
 - Perfil que não pode ser lido vira `::error` destacado no topo da página da
@@ -331,6 +353,7 @@ gerador segue só com `artistas.txt`.
 | `status.json` | Carimbo da última coleta |
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
+| `admin.html` | Painel de dados (não entra no sitemap, sem login — ver seção) |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
 | `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |

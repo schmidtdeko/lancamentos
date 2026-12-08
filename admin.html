@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Cena Blumenau</title>
+<meta name="description" content="Painel de dados da Cena Blumenau: faixas, artistas, gêneros, últimos lançamentos e pendências.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Mesmo sistema visual da home: preto puro, uma superfície, UM acento
+     (laranja). Display em Space Grotesk, dados e rótulos em Space Mono. */
+  :root{
+    --bg:#000000;
+    --bg-2:#0a0a0a;
+    --surface:#111111;
+    --surface-2:#181818;
+    --line:rgba(255,255,255,.14);
+    --line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0;
+    --muted:#a3a3ad;
+    --muted-2:#8a8a96;
+    --accent:#ff6a13;
+    --accent-soft:rgba(255,106,19,.13);
+    --accent-text:#ffb083;
+    --ok:#3ddc84;
+    --alerta:#ffb020;
+    --ruim:#ff4d5e;
+    --radius:3px;
+    --maxw:960px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --ease:cubic-bezier(.2,.7,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--font-display);font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  ::selection{background:var(--accent);color:#000}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
+  header{padding:36px 0 8px}
+  header p{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+  header a{text-decoration:underline;text-underline-offset:2px}
+  h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+  h1 .tag-admin{
+    display:inline-block;vertical-align:middle;
+    background:var(--accent);color:#000;font-family:var(--font-mono);
+    font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    padding:3px 8px;border-radius:2px;margin-left:10px;
+  }
+  h2{
+    font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin:36px 0 12px;
+  }
+  h2 .conta{color:var(--accent-text);letter-spacing:0}
+
+  /* Aviso de honestidade: isto NAO e uma area restrita. */
+  .aviso{
+    margin-top:20px;padding:16px 18px;
+    border:1px solid rgba(255,106,19,.45);border-left:3px solid var(--accent);
+    background:var(--accent-soft);font-size:14px;
+  }
+  .aviso b{display:block;margin-bottom:4px}
+  .aviso p{margin:0;color:var(--text)}
+  .aviso p + p{margin-top:6px;color:var(--muted);font-size:13px}
+
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .numeros div{background:var(--surface);padding:16px 18px}
+  .numeros b{display:block;font-family:var(--font-mono);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  .numeros i{font-style:normal;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .numeros small{display:block;color:var(--muted-2);font-size:12px;margin-top:4px}
+  .numeros .bom b{color:var(--ok)}
+  .numeros .atencao b{color:var(--alerta)}
+  .numeros .ruim b{color:var(--ruim)}
+
+  .pendencias{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .pendencia{
+    border:1px solid var(--line);background:var(--surface);
+    padding:16px 18px;display:flex;gap:14px;align-items:flex-start;
+  }
+  .pendencia .n{
+    font-family:var(--font-mono);font-size:26px;font-weight:700;line-height:1;
+    font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:44px;text-align:center;
+    padding-top:2px;
+  }
+  .pendencia.tem .n{color:var(--alerta)}
+  .pendencia.zero .n{color:var(--ok)}
+  .pendencia b{display:block;font-size:14px}
+  .pendencia span{color:var(--muted);font-size:12.5px}
+  .pendencia a{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px}
+
+  .barras{border:1px solid var(--line);background:var(--surface)}
+  .barra{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .barra:last-child{border-bottom:none}
+  .barra .nome{flex:0 0 170px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .barra .nome a:hover{color:var(--accent-text)}
+  .barra .trilho{flex:1;height:8px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+  .barra .trilho i{display:block;height:100%;background:var(--accent)}
+  .barra .valor{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);flex:0 0 34px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .lista{border:1px solid var(--line);background:var(--surface)}
+  .lista > *{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+  .lista > *:last-child{border-bottom:none}
+  .lista .quando{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+  .lista .oque{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lista .oque a:hover{color:var(--accent-text)}
+  .lista .oque em{font-style:normal;color:var(--muted)}
+  .vazio{color:var(--muted-2);font-size:13.5px;padding:16px;border:1px dashed var(--line)}
+
+  .rolagem{overflow-x:auto;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:34rem;background:var(--surface)}
+  th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  td.n{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
+  tbody tr:last-child td{border-bottom:none}
+  td a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  td a:hover{color:var(--accent-text)}
+  .cresceu{color:var(--ok)}
+  .caiu{color:var(--ruim)}
+
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .link-card{display:block;border:1px solid var(--line);background:var(--surface);padding:16px 18px}
+  .link-card:hover{border-color:var(--accent)}
+  .link-card b{display:block;font-size:14px}
+  .link-card span{color:var(--muted);font-size:12.5px}
+  .link-card .url{font-family:var(--font-mono);font-size:11px;color:var(--accent-text);display:block;margin-top:6px;word-break:break-all}
+
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted-2);font-size:12.5px}
+  footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  footer p{margin:0 0 6px}
+
+  @media (max-width:640px){
+    h1{font-size:23px}
+    .barra .nome{flex-basis:110px}
+    .numeros b{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Cena Blumenau <span class="tag-admin">admin</span></h1>
+    <p>Painel de dados do site · <a href="./">voltar pra cena</a> · <a href="saude.html">estado da coleta</a></p>
+  </header>
+
+  <div class="aviso">
+    <b>Isto não é uma área restrita — e não finge ser uma.</b>
+    <p>
+      Não existe login aqui porque não existe backend: o site é estático, no
+      GitHub Pages. Qualquer senha escrita em JavaScript seria teatro — dá pra
+      ler no código-fonte. Tudo que este painel mostra já é público
+      (<code>vitrine.json</code>, <code>status.json</code> e
+      <code>historico.json</code>); ele só junta os números num lugar só.
+    </p>
+    <p>
+      Por isso a página não está no <code>sitemap.xml</code> e nenhum link do
+      site aponta pra ela: só abre quem souber a URL. Métricas de busca
+      (impressões, cliques, termos) não estão aqui — elas só existem dentro do
+      Search Console, com o seu login (ver “Fora daqui”, lá embaixo).
+    </p>
+  </div>
+
+  <h2>A cena agora</h2>
+  <div class="numeros" id="numeros">
+    <div><b>—</b><i>carregando…</i></div>
+  </div>
+
+  <h2>Pendências <span class="conta" id="pendencias-conta"></span></h2>
+  <div class="pendencias" id="pendencias">
+    <div class="vazio">Carregando…</div>
+  </div>
+
+  <h2>Top artistas por faixas</h2>
+  <div class="barras" id="top-artistas">
+    <div class="vazio">Carregando…</div>
+  </div>
+
+  <h2>Faixas por gênero</h2>
+  <div class="barras" id="por-genero">
+    <div class="vazio">Carregando…</div>
+  </div>
+
+  <h2>Últimos lançamentos</h2>
+  <div class="lista" id="ultimos">
+    <div class="vazio">Carregando…</div>
+  </div>
+
+  <h2>Histórico das varreduras</h2>
+  <div class="rolagem" id="historico">
+    <div class="vazio">Carregando…</div>
+  </div>
+
+  <h2>Fora daqui — o que este painel não mostra</h2>
+  <div class="links">
+    <a class="link-card" href="https://search.google.com/search-console" target="_blank" rel="noopener">
+      <b>Google Search Console</b>
+      <span>Impressões, cliques e termos de busca da propriedade cenablumenau.com.br. Só abre com o seu login do Google — não dá pra embutir numa página estática.</span>
+      <span class="url">search.google.com/search-console</span>
+    </a>
+    <a class="link-card" href="https://github.com/schmidtdeko/lancamentos/actions" target="_blank" rel="noopener">
+      <b>GitHub Actions — execuções</b>
+      <span>Logs da varredura diária, avisos de perfil com falha e o resumo de cada coleta.</span>
+      <span class="url">github.com/schmidtdeko/lancamentos/actions</span>
+    </a>
+    <a class="link-card" href="https://github.com/schmidtdeko/lancamentos" target="_blank" rel="noopener">
+      <b>Repositório no GitHub</b>
+      <span>Código, artistas, casas, eventos e os arquivos de dados que alimentam este painel.</span>
+      <span class="url">github.com/schmidtdeko/lancamentos</span>
+    </a>
+    <a class="link-card" href="https://www.instagram.com/cenablumenau" target="_blank" rel="noopener">
+      <b>Instagram @cenablumenau</b>
+      <span>Alcance e seguidores só existem no app do Instagram — outra métrica que não cabe numa página estática.</span>
+      <span class="url">instagram.com/cenablumenau</span>
+    </a>
+  </div>
+
+  <footer>
+    <p>Os números vêm de <code>vitrine.json</code>, <code>status.json</code> e <code>historico.json</code>, lidos na hora — se algum arquivo falhar, a seção mostra “sem dados” em vez de quebrar.</p>
+    <p>Esta página não entra no <code>sitemap.xml</code> de propósito. Se um dia o gerador passar a listar páginas automaticamente, <code>admin.html</code> tem que continuar fora da lista (ver README).</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SEM_DADOS = '<div class="vazio">Sem dados — o arquivo não respondeu. Se o site acabou de subir, espere o deploy; se não, a coleta parou antes de gravar.</div>';
+
+  function semCache(url) {
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+  }
+
+  function carregar(url) {
+    return fetch(semCache(url)).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).catch(function () { return null; });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  var fmtData = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  var fmtDataHora = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'
+  });
+
+  function dataBR(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso.length === 10 ? iso + 'T12:00:00-03:00' : iso);
+    return isNaN(d) ? esc(iso) : fmtData.format(d);
+  }
+
+  function dataHoraBR(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    return isNaN(d) ? esc(iso) : fmtDataHora.format(d);
+  }
+
+  function urlArtista(nome) {
+    return 'artista.html?artista=' + encodeURIComponent(nome);
+  }
+
+  /* ---------- números gerais ---------- */
+  function renderNumeros(status, vitrine) {
+    var el = document.getElementById('numeros');
+    if (!status && !vitrine) { el.innerHTML = SEM_DADOS; return; }
+
+    var faixas = vitrine ? vitrine.length : (status ? status.faixas : null);
+    var artistas = status && status.artistas != null
+      ? status.artistas
+      : (vitrine ? new Set(vitrine.map(function (t) { return t.artista; })).size : null);
+
+    var novasUltima = status && Array.isArray(status.novas_faixas) ? status.novas_faixas.length : null;
+
+    var ultimos7 = null;
+    if (vitrine) {
+      var corte = new Date();
+      corte.setDate(corte.getDate() - 7);
+      var corteISO = corte.toISOString().slice(0, 10);
+      ultimos7 = vitrine.filter(function (t) { return t.data && t.data >= corteISO; }).length;
+    }
+
+    var falhas = status && status.perfis_com_falha != null ? status.perfis_com_falha : null;
+    var ultima = status && status.atualizado_em ? dataHoraBR(status.atualizado_em) : '—';
+    var classeFalhas = falhas == null ? '' : (falhas === 0 ? 'bom' : 'atencao');
+    var execucao = status && status.execucao
+      ? '<small><a href="' + esc(status.execucao) + '" target="_blank" rel="noopener">ver execução no GitHub ↗</a></small>'
+      : '';
+
+    el.innerHTML =
+      '<div><b>' + (faixas == null ? '—' : faixas) + '</b><i>faixas no ar</i></div>' +
+      '<div><b>' + (artistas == null ? '—' : artistas) + '</b><i>artistas</i></div>' +
+      '<div><b>' + (novasUltima == null ? '—' : novasUltima) + '</b><i>novas na última varredura</i></div>' +
+      '<div><b>' + (ultimos7 == null ? '—' : ultimos7) + '</b><i>faixas nos últimos 7 dias</i></div>' +
+      '<div class="' + classeFalhas + '"><b>' + (falhas == null ? '—' : falhas) + '</b><i>perfis com falha</i><small>última varredura</small></div>' +
+      '<div><b style="font-size:17px;line-height:1.35">' + ultima + '</b><i>última varredura</i>' + execucao + '</div>';
+  }
+
+  /* ---------- pendências (só contagens — o status.json não tem nomes) ---------- */
+  function renderPendencias(status) {
+    var el = document.getElementById('pendencias');
+    var conta = document.getElementById('pendencias-conta');
+    if (!status) { el.innerHTML = SEM_DADOS; conta.textContent = ''; return; }
+
+    var rem = status.remocoes_pendentes;
+    var eve = status.eventos_pendentes;
+    var total = (typeof rem === 'number' ? rem : 0) + (typeof eve === 'number' ? eve : 0);
+    conta.textContent = total > 0 ? '(' + total + ' aguardando você)' : '(nada aguardando)';
+
+    function card(n, titulo, detalhe, href) {
+      var cls = (typeof n === 'number' && n > 0) ? 'tem' : 'zero';
+      var num = typeof n === 'number' ? n : '—';
+      var extra = typeof n === 'number'
+        ? detalhe
+        : 'contagem desligada — ligar a planilha pra ver o número aqui.';
+      return '<div class="pendencia ' + cls + '"><div class="n">' + num + '</div>' +
+        '<div><b>' + titulo + '</b><span>' + extra +
+        (href ? ' <a href="' + href + '" target="_blank" rel="noopener">abrir formulário ↗</a>' : '') +
+        '</span></div></div>';
+    }
+
+    el.innerHTML =
+      card(rem, 'Remoções pendentes',
+        'pedidos de artista pra sair da cena. Só você aprova — ver README.',
+        'https://docs.google.com/forms/d/e/1FAIpQLSdjJMi71CCsGynerqNJkeosHGyttyysnBobizkk1HrbstHaig/viewform') +
+      card(eve, 'Eventos pendentes',
+        'eventos enviados pela cena aguardando sua aprovação.',
+        'https://docs.google.com/forms/d/e/1FAIpQLSct6r6lT3SaV0lVhgMLMfWBxT_biSnP20Vw-RjcHFWSodYzPw/viewform');
+  }
+
+  /* ---------- top artistas ---------- */
+  function renderTopArtistas(vitrine) {
+    var el = document.getElementById('top-artistas');
+    if (!vitrine || !vitrine.length) { el.innerHTML = SEM_DADOS; return; }
+    var contagem = {};
+    vitrine.forEach(function (t) {
+      contagem[t.artista] = (contagem[t.artista] || 0) + 1;
+    });
+    var ranking = Object.keys(contagem).map(function (nome) {
+      return { nome: nome, n: contagem[nome] };
+    }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'); });
+    var max = ranking[0].n;
+    el.innerHTML = ranking.map(function (r) {
+      var pct = Math.round(r.n / max * 100);
+      return '<div class="barra"><span class="nome"><a href="' + esc(urlArtista(r.nome)) + '">' +
+        esc(r.nome) + '</a></span><span class="trilho"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="valor">' + r.n + '</span></div>';
+    }).join('');
+  }
+
+  /* ---------- faixas por gênero ---------- */
+  function renderGeneros(vitrine) {
+    var el = document.getElementById('por-genero');
+    if (!vitrine || !vitrine.length) { el.innerHTML = SEM_DADOS; return; }
+    var contagem = {};
+    vitrine.forEach(function (t) {
+      var g = (t.genero || '').trim() || 'sem gênero';
+      contagem[g] = (contagem[g] || 0) + 1;
+    });
+    var ranking = Object.keys(contagem).map(function (g) {
+      return { genero: g, n: contagem[g] };
+    }).sort(function (a, b) { return b.n - a.n || a.genero.localeCompare(b.genero, 'pt-BR'); });
+    var max = ranking[0].n;
+    el.innerHTML = ranking.map(function (r) {
+      var pct = Math.round(r.n / max * 100);
+      return '<div class="barra"><span class="nome">' + esc(r.genero) + '</span>' +
+        '<span class="trilho"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="valor">' + r.n + '</span></div>';
+    }).join('');
+  }
+
+  /* ---------- últimos lançamentos ---------- */
+  function renderUltimos(vitrine) {
+    var el = document.getElementById('ultimos');
+    if (!vitrine || !vitrine.length) { el.innerHTML = SEM_DADOS; return; }
+    var ordenadas = vitrine.slice().sort(function (a, b) {
+      return String(b.data || '').localeCompare(String(a.data || ''));
+    }).slice(0, 8);
+    el.innerHTML = ordenadas.map(function (t) {
+      return '<div><span class="quando">' + dataBR(t.data) + '</span>' +
+        '<span class="oque"><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' +
+        esc(t.titulo || '(sem título)') + '</a> <em>— ' + esc(t.artista) + '</em></span></div>';
+    }).join('');
+  }
+
+  /* ---------- histórico das varreduras ---------- */
+  function renderHistorico(historico) {
+    var el = document.getElementById('historico');
+    if (!historico || !historico.length) { el.innerHTML = SEM_DADOS; return; }
+    var linhas = historico.slice(0, 15).map(function (h) {
+      var exec = h.execucao
+        ? '<a href="' + esc(h.execucao) + '" target="_blank" rel="noopener">execução ↗</a>' : '—';
+      var novas = h.novas_faixas == null ? '—' : h.novas_faixas;
+      var clsNovas = (typeof h.novas_faixas === 'number' && h.novas_faixas > 0) ? ' class="n cresceu"' : ' class="n"';
+      var clsFalhas = (typeof h.falhas === 'number' && h.falhas > 0) ? ' class="n caiu"' : ' class="n"';
+      return '<tr><td>' + dataHoraBR(h.em) + '</td>' +
+        '<td class="n">' + (h.faixas == null ? '—' : h.faixas) + '</td>' +
+        '<td class="n">' + (h.artistas == null ? '—' : h.artistas) + '</td>' +
+        '<td' + clsNovas + '>' + novas + '</td>' +
+        '<td' + clsFalhas + '>' + (h.falhas == null ? '—' : h.falhas) + '</td>' +
+        '<td>' + exec + '</td></tr>';
+    }).join('');
+    el.innerHTML = '<table><thead><tr><th>Varredura</th><th class="n">Faixas</th>' +
+      '<th class="n">Artistas</th><th class="n">Novas</th><th class="n">Falhas</th><th>Log</th></tr></thead>' +
+      '<tbody>' + linhas + '</tbody></table>';
+  }
+
+  Promise.all([
+    carregar('vitrine.json'),
+    carregar('status.json'),
+    carregar('historico.json')
+  ]).then(function (res) {
+    var vitrine = res[0], status = res[1], historico = res[2];
+    renderNumeros(status, vitrine);
+    renderPendencias(status);
+    renderTopArtistas(vitrine);
+    renderGeneros(vitrine);
+    renderUltimos(vitrine);
+    renderHistorico(historico);
+  });
+})();
+</script>
+</body>
+</html>
