@@ -31,6 +31,20 @@ check('Outro Lado 111 pode divulgar (por id)', Curadoria.casaPodeDivulgar(casas,
 check('Rua do Som pode divulgar (por apelido)', Curadoria.casaPodeDivulgar(casas, 'Rua do Som'));
 check('Alpone pode divulgar (por id)', Curadoria.casaPodeDivulgar(casas, 'alpone'));
 check('Alpone pode divulgar (por nome)', Curadoria.casaPodeDivulgar(casas, 'Alpone'));
+check('Inferno pode divulgar sempre', Curadoria.casaPodeDivulgar(casas, 'inferno'));
+check('Don so divulga eletronico',
+  !Curadoria.casaPodeDivulgar(casas, 'don-under-club', { casa_id: 'don-under-club' }) &&
+  Curadoria.casaPodeDivulgar(casas, 'don-under-club', { casa_id: 'don-under-club', eletronico: true }));
+check('Balburdia, Biergarten e Cafundo sao so eletronico',
+  ['balburdia-prainha', 'biergarten-museu-cerveja', 'cafundo'].every(function (id) {
+    return !Curadoria.casaPodeDivulgar(casas, id, { casa_id: id }) &&
+      Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, eletronico: true });
+  }));
+check('Ahoy, Factory, Vitrine 528, Triad, Downtown e Sitio so com selecao do admin',
+  ['ahoy', 'factory', 'vitrine-528', 'triad', 'downtown', 'sitio-vila-itoupava'].every(function (id) {
+    return !Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, eletronico: true }) &&
+      Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, selecionado_admin: true });
+  }));
 check('INSIDE CLUB NAO pode divulgar (por id)', !Curadoria.casaPodeDivulgar(casas, 'inside'));
 check('INSIDE CLUB NAO pode divulgar (por nome)', !Curadoria.casaPodeDivulgar(casas, 'Inside Club'));
 check('Casa desconhecida NAO pode divulgar (negar por padrao)',
@@ -66,8 +80,8 @@ check('Nenhum evento real de casa liberada e perdido no filtro',
   filtrado.permitidos.length === eventos.length);
 
 /* --- 2. eventos.json: so o que foi verificado --- */
-check('eventos.json so tem eventos de casas com status divulgar',
-  eventos.every(function (e) { return Curadoria.casaPodeDivulgar(casas, e.casa_id); }));
+check('eventos.json so tem eventos permitidos pela curadoria',
+  eventos.every(function (e) { return Curadoria.eventoPodeDivulgar(casas, e); }));
 check('eventos.json nao tem evento passado (ref. 2026-12-14)',
   Curadoria.eventosFuturos(eventos, '2026-12-14').length === eventos.length);
 check('Todo evento tem data, lineup, ingresso e fonte verificavel',

@@ -148,12 +148,16 @@ A agenda vive em dois arquivos:
 
 | Arquivo | O quê |
 | --- | --- |
-| `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar` ou `nao_divulgar` — com `motivo`. |
+| `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar`, `divulgar_eletronico`, `selecionar_admin` ou `nao_divulgar` — com `motivo`. |
 | `eventos.json` | Só eventos reais e verificados: `titulo`, `data`, `hora_inicio`, `casa_id`, `lineup`, `ingresso_url`, `fonte` e `verificado_em`. Eventos passados não entram. |
 
 Regras que valem sempre:
 
-- **Só casas com status `divulgar` aparecem.** Quais casas estão liberadas — e por quê — está em `casas.json`, com o motivo de cada decisão. Todos os eventos de uma casa liberada podem ser divulgados.
+- **Quatro níveis de curadoria por casa:** `divulgar` entra sempre;
+  `divulgar_eletronico` só entra com `eletronico: true` no evento;
+  `selecionar_admin` só entra com `selecionado_admin: true`, marcado pelo
+  André no painel admin; `nao_divulgar` nunca entra. Quais casas estão em
+  cada nível — e por quê — está em `casas.json`.
 - **Casas com status `nao_divulgar` não aparecem**, por decisão de curadoria do André, mesmo sendo casas noturnas. Nenhum evento delas aparece.
 - **Negar por padrão:** casa que não está no `casas.json` também não
   aparece. O filtro (`curadoria.js`, `filtrarEventos`) resolve a casa por
@@ -168,8 +172,10 @@ Regras que valem sempre:
 
 Edite `casas.json` e acrescente uma entrada com `id` (curto, sem espaço,
 ex. `"casa-exemplo"`), `nome`, `endereco`, `instagram`, `fonte_agenda`, `status`
-e `motivo`. Para **liberar** uma casa, use `"status": "divulgar"`; para
-**bloquear**, `"status": "nao_divulgar"` com o motivo da decisão. Depois
+e `motivo`. Use `"status": "divulgar"` para liberar sempre,
+`"divulgar_eletronico"` para só rolê eletrônico, `"selecionar_admin"` para
+só entrar com seleção do André e `"nao_divulgar"` para bloquear, sempre com
+o motivo da decisão. Depois
 rode `node test_curadoria.js` para confirmar que o filtro continua
 barrando o que deve barrar.
 
@@ -180,7 +186,9 @@ barrando o que deve barrar.
 2. Acrescente uma entrada em `eventos.json` com `casa_id` igual ao `id` da
    casa no `casas.json`, `data` em `AAAA-MM-DD`, `lineup` com os nomes
    como estão na fonte, `ingresso_url` e `fonte` (o link conferido) e
-   `verificado_em` com a data da conferência.
+   `verificado_em` com a data da conferência. Casa `divulgar_eletronico`
+   exige também `eletronico: true`; casa `selecionar_admin` exige
+   `selecionado_admin: true`.
 3. Rode `node test_curadoria.js` — ele falha se o evento for de casa
    bloqueada/desconhecida, se estiver no passado ou se faltar
    data/lineup/link de ingresso.
@@ -224,7 +232,7 @@ André, agora dentro do `/admin` (login do Supabase):
    real, endereço certo, lineup e link de ingresso conferidos na fonte
    (Sympla ou Instagram da casa) — e clica em Aprovar ou Recusar. O contato
    de quem enviou só aparece pra ele, logado.
-3. Se bater, ele confere se a casa tem status `divulgar` em `casas.json` —
+3. Se bater, ele confere o status da casa em `casas.json` e as marcas `eletronico`/`selecionado_admin` do evento —
    **a regra de curadoria continua valendo: casa sem `divulgar` não aparece,
    mesmo com o evento aprovado no formulário.** Casa nova liberada precisa
    primeiro entrar em `casas.json` (ver "Adicionar uma casa nova" acima).
@@ -541,7 +549,7 @@ gerador segue só com `artistas.txt`.
 | `gerar_vitrine.py` | Coleta do SoundCloud + injeção no HTML |
 | `artistas.txt` | Lista fixa de perfis do SoundCloud |
 | `vitrine.json` | Faixas atuais da cena |
-| `casas.json` | Casas da agenda, com status divulgar / nao_divulgar |
+| `casas.json` | Casas da agenda, com os quatro status de curadoria |
 | `eventos.json` | Eventos reais e verificados da agenda (só casas liberadas) |
 | `curadoria.js` | Top 10, playlist da semana e filtro da agenda (navegador + Node) |
 | `test_curadoria.js` | Teste da curadoria: `node test_curadoria.js` |

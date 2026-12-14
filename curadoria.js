@@ -9,10 +9,12 @@
  *  1. O vitrine.json NAO tem plays, ouvintes nem posicao: o Top 10 ordena
  *     so pelo que existe nos dados (data de lancamento + quantas faixas o
  *     artista tem na vitrine). Nenhum numero de play e inventado aqui.
- *  2. A agenda e NEGAR POR PADRAO: so aparece evento de casa que esta em
- *     casas.json com status "divulgar". Casa bloqueada ("nao_divulgar") ou
- *     casa desconhecida (fora do casas.json) e filtrada fora, mesmo que
- *     venha de uma fonte generica como a Sympla.
+ *  2. A agenda e NEGAR POR PADRAO, com quatro status em casas.json:
+ *     "divulgar" (sempre), "divulgar_eletronico" (so evento marcado
+ *     eletronico=true), "selecionar_admin" (so evento marcado
+ *     selecionado_admin=true pelo Andre) e "nao_divulgar" (nunca).
+ *     Casa desconhecida tambem e filtrada fora, mesmo que venha de uma
+ *     fonte generica como a Sympla.
  */
 (function (root, factory) {
   'use strict';
@@ -51,14 +53,28 @@
     return null;
   }
 
-  /* true so quando a casa existe em casas.json E tem status "divulgar".
-     Qualquer outra coisa — "nao_divulgar", status ausente, casa que nao
-     esta no arquivo — e false. E este o ponto que protege a INSIDE CLUB:
-     ela esta no arquivo como "nao_divulgar", entao nenhum evento dela
-     passa, venha de onde vier. */
-  function casaPodeDivulgar(casas, referencia) {
+  /* true so quando a casa existe em casas.json E o evento satisfaz o
+     status dela. Sem evento, so "divulgar" passa: casa condicional nao
+     pode ser liberada no abstrato. E este o ponto que protege a INSIDE
+     CLUB: ela esta no arquivo como "nao_divulgar", entao nenhum evento
+     dela passa, venha de onde vier. */
+  function casaPodeDivulgar(casas, referencia, evento) {
     var casa = resolverCasa(casas, referencia);
-    return !!casa && casa.status === 'divulgar';
+    if (!casa) return false;
+    if (casa.status === 'divulgar') return true;
+    if (!evento) return false;
+    if (casa.status === 'divulgar_eletronico') {
+      return evento.eletronico === true ||
+        (Array.isArray(evento.tags) && evento.tags.indexOf('eletronico') !== -1);
+    }
+    if (casa.status === 'selecionar_admin') {
+      return evento.selecionado_admin === true || evento.aprovado_admin === true;
+    }
+    return false;
+  }
+
+  function eventoPodeDivulgar(casas, evento) {
+    return !!evento && casaPodeDivulgar(casas, evento.casa_id || evento.casa, evento);
   }
 
   /* Separa eventos permitidos de bloqueados, sem apagar o motivo do
@@ -69,13 +85,19 @@
     var bloqueados = [];
     (eventos || []).forEach(function (ev) {
       var casa = resolverCasa(casas, ev.casa_id || ev.casa);
-      if (casa && casa.status === 'divulgar') {
+      if (casa && casaPodeDivulgar(casas, casa.id, ev)) {
         permitidos.push(ev);
       } else if (casa) {
+        var detalhe = '';
+        if (casa.status === 'divulgar_eletronico') {
+          detalhe = ' Evento sem eletronico=true nao entra.';
+        } else if (casa.status === 'selecionar_admin') {
+          detalhe = ' Evento sem selecionado_admin=true nao entra.';
+        }
         bloqueados.push({
           evento: ev,
           motivo: 'Casa "' + casa.nome + '" com status "' +
-            casa.status + '": ' + (casa.motivo || 'sem motivo registrado.')
+            casa.status + '": ' + (casa.motivo || 'sem motivo registrado.') + detalhe
         });
       } else {
         bloqueados.push({
@@ -233,6 +255,7 @@
     normalizarTexto: normalizarTexto,
     resolverCasa: resolverCasa,
     casaPodeDivulgar: casaPodeDivulgar,
+    eventoPodeDivulgar: eventoPodeDivulgar,
     filtrarEventos: filtrarEventos,
     eventosFuturos: eventosFuturos,
     contarPorArtista: contarPorArtista,

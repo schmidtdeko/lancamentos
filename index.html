@@ -2673,10 +2673,15 @@
     ]).then(function (res) {
       casasAgenda = (res[0] && res[0].casas) || [];
       eventosAgenda = Array.isArray(res[1]) ? res[1] : [];
-      /* O filtro de casas so lista casas com status "divulgar": casa
-         bloqueada nem aparece como opcao. */
+      /* O filtro lista casas que podem aparecer na agenda: sempre,
+         so eletronico ou so selecionado pelo admin. Casa bloqueada
+         nem aparece como opcao. */
       casasAgenda
-        .filter(function (c) { return c.status === 'divulgar'; })
+        .filter(function (c) {
+          return c.status === 'divulgar' ||
+            c.status === 'divulgar_eletronico' ||
+            c.status === 'selecionar_admin';
+        })
         .forEach(function (c) {
           var o = document.createElement('option');
           o.value = c.id;
