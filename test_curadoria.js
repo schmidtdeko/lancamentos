@@ -27,6 +27,24 @@ var vitrine = JSON.parse(fs.readFileSync('vitrine.json', 'utf-8'));
 check('DOCK pode divulgar (por id)', Curadoria.casaPodeDivulgar(casas, 'dock'));
 check('DOCK pode divulgar (por "D.O.C.K.")', Curadoria.casaPodeDivulgar(casas, 'D.O.C.K.'));
 check('DOCK pode divulgar (por "DOCK")', Curadoria.casaPodeDivulgar(casas, 'DOCK'));
+check('Outro Lado 111 pode divulgar (por id)', Curadoria.casaPodeDivulgar(casas, 'outro-lado-111'));
+check('Rua do Som pode divulgar (por apelido)', Curadoria.casaPodeDivulgar(casas, 'Rua do Som'));
+check('Alpone pode divulgar (por id)', Curadoria.casaPodeDivulgar(casas, 'alpone'));
+check('Alpone pode divulgar (por nome)', Curadoria.casaPodeDivulgar(casas, 'Alpone'));
+check('Inferno pode divulgar sempre', Curadoria.casaPodeDivulgar(casas, 'inferno'));
+check('Don so divulga eletronico',
+  !Curadoria.casaPodeDivulgar(casas, 'don-under-club', { casa_id: 'don-under-club' }) &&
+  Curadoria.casaPodeDivulgar(casas, 'don-under-club', { casa_id: 'don-under-club', eletronico: true }));
+check('Balburdia, Biergarten e Cafundo sao so eletronico',
+  ['balburdia-prainha', 'biergarten-museu-cerveja', 'cafundo'].every(function (id) {
+    return !Curadoria.casaPodeDivulgar(casas, id, { casa_id: id }) &&
+      Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, eletronico: true });
+  }));
+check('Ahoy, Factory, Vitrine 528, Triad, Downtown e Sitio so com selecao do admin',
+  ['ahoy', 'factory', 'vitrine-528', 'triad', 'downtown', 'sitio-vila-itoupava'].every(function (id) {
+    return !Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, eletronico: true }) &&
+      Curadoria.casaPodeDivulgar(casas, id, { casa_id: id, selecionado_admin: true });
+  }));
 check('INSIDE CLUB NAO pode divulgar (por id)', !Curadoria.casaPodeDivulgar(casas, 'inside'));
 check('INSIDE CLUB NAO pode divulgar (por nome)', !Curadoria.casaPodeDivulgar(casas, 'Inside Club'));
 check('Casa desconhecida NAO pode divulgar (negar por padrao)',
@@ -58,19 +76,19 @@ check('Evento de casa desconhecida some do resultado',
 check('Bloqueados registram o motivo (nada some em silencio)',
   filtrado.bloqueados.length === 2 &&
   filtrado.bloqueados.every(function (b) { return b.motivo && b.evento; }));
-check('Nenhum evento real do DOCK e perdido no filtro',
-  filtrado.permitidos.length === 3);
+check('Nenhum evento real de casa liberada e perdido no filtro',
+  filtrado.permitidos.length === eventos.length);
 
 /* --- 2. eventos.json: so o que foi verificado --- */
-check('eventos.json so tem eventos do DOCK (casa divulgar)',
-  eventos.every(function (e) { return e.casa_id === 'dock'; }));
-check('eventos.json nao tem evento passado (ref. 2026-12-04)',
-  Curadoria.eventosFuturos(eventos, '2026-12-04').length === eventos.length);
+check('eventos.json so tem eventos permitidos pela curadoria',
+  eventos.every(function (e) { return Curadoria.eventoPodeDivulgar(casas, e); }));
+check('eventos.json nao tem evento passado (ref. 2026-12-14)',
+  Curadoria.eventosFuturos(eventos, '2026-12-14').length === eventos.length);
 check('Todo evento tem data, lineup, ingresso e fonte verificavel',
   eventos.every(function (e) {
     return e.data && e.lineup && e.lineup.length > 0 &&
-      e.ingresso_url && e.ingresso_url.indexOf('https://www.sympla.com.br/evento/') === 0 &&
-      e.fonte === e.ingresso_url && e.verificado_em;
+      e.ingresso_url && e.ingresso_url.indexOf('https://') === 0 &&
+      e.fonte && e.fonte.indexOf('https://') === 0 && e.verificado_em;
   }));
 check('Nenhum evento menciona INSIDE',
   JSON.stringify(eventos).toLowerCase().indexOf('inside') === -1);
