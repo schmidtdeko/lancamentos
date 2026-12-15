@@ -1,11 +1,32 @@
 {
-  "atualizado_em": "2026-12-15T09:27:53Z",
-  "faixas": 37,
-  "artistas": 10,
-  "perfis_consultados": 10,
+  "atualizado_em": "2026-12-15T12:47:00Z",
+  "faixas": 40,
+  "artistas": 11,
+  "perfis_consultados": 11,
   "perfis_com_falha": 0,
   "faixas_por_artista": 5,
-  "novos_artistas": [],
-  "novas_faixas": [],
-  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/49506658022"
+  "novos_artistas": [
+    "BornB"
+  ],
+  "novas_faixas": [
+    {
+      "artista": "BornB",
+      "titulo": "Critical Damage",
+      "url": "https://soundcloud.com/bornb1/bornb-critical-damage",
+      "data": "2026-10-10"
+    },
+    {
+      "artista": "BornB",
+      "titulo": "Hyper",
+      "url": "https://soundcloud.com/bornb1/bornb-hyper",
+      "data": "2026-07-23"
+    },
+    {
+      "artista": "BornB",
+      "titulo": "Bornb - Sunshine (FREE DL)",
+      "url": "https://soundcloud.com/bornb1/bornb-sunshine",
+      "data": "2026-05-22"
+    }
+  ],
+  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/49543297804"
 }
