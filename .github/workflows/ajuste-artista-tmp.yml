@@ -1,0 +1,32 @@
+name: Ajuste temporario artista.html
+on:
+  workflow_dispatch:
+jobs:
+  ajuste:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Trocar GuilloF por BornB nas listas estaticas
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("artista.html")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("\n<li><a href=\"artista.html?artista=GuilloF\">GuilloF</a></li>", "")
+          s = s.replace('<ul class="outros">\n<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>',
+                        '<ul class="outros">\n<li><a href="artista.html?artista=BornB">BornB</a></li>\n<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>')
+          p.write_text(s, encoding="utf-8")
+          assert "GuilloF" not in s
+          assert s.count("artista=BornB") == 2
+          PY
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add artista.html
+          if git diff --cached --quiet; then
+            echo "nada a mudar"
+          else
+            git commit -m "Troca GuilloF por BornB nas listas estaticas do artista.html"
+            git push
+          fi
