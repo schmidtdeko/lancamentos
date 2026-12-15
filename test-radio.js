@@ -143,55 +143,13 @@ console.log('== estático: radio.js é lógica pura ==');
   });
 })();
 
-console.log('== estático: index.html nunca toca sem clique ==');
+/* A seção da rádio saiu da página (pedido do cliente em 15/12/2026):
+   o index.html não carrega mais radio.js. A lógica pura de radio.js
+   continua testada acima; a integração com a página não existe mais. */
 (function () {
   var html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-
-  // A seção da rádio nasce sem player: o iframe só é criado dentro de
-  // tocarRadio(), que só roda depois de um clique (ver abaixo).
-  var secao = html.slice(html.indexOf('id="radio"'), html.indexOf('id="radio-player"') + 200);
-  ok(secao.indexOf('<iframe') === -1, 'seção da rádio: nenhum iframe na carga');
-  ok(html.indexOf('id="radio-player" hidden') !== -1, 'player da rádio nasce escondido');
-
-  // `ligarRadio` (o único caminho para ligada=true) só aparece em
-  // definições e em linhas de clique — nunca numa chamada solta.
-  var linhasLigar = html.split('\n').filter(function (l) { return l.indexOf('ligarRadio(') !== -1; });
-  ok(linhasLigar.length > 0, 'ligarRadio existe na página');
-  ok(linhasLigar.every(function (l) {
-    return /function ligarRadio/.test(l) || /addEventListener\('click'/.test(l);
-  }), 'ligarRadio só é chamado a partir de clique (nunca na carga)');
-
-  // O boot (carregar o vitrine.json) só inicializa a fila e o rótulo de
-  // "continuar de onde parou" — não toca nada.
-  var boot = html.slice(html.indexOf("fetch(semCache('vitrine.json'))"));
-  ok(boot.indexOf('ligarRadio(') === -1, 'boot: nenhum ligarRadio');
-  ok(boot.indexOf('tocarRadio(') === -1, 'boot: nenhum tocarRadio');
-  ok(boot.indexOf('inicializarRadio(') !== -1, 'boot: inicializa a rádio (só renderiza a fila)');
-
-  // A persistência passa só pelos helpers do Radio: a página nunca grava
-  // a chave direto (não há outro lugar que possa gravar "ligada").
-  ok(html.indexOf('cena-radio-ultima') === -1, 'index.html não grava a chave da rádio direto');
-  ok(html.indexOf('Radio.salvarUltima') !== -1 && html.indexOf('Radio.lerUltima') !== -1,
-    'index.html persiste só via Radio.salvarUltima / Radio.lerUltima');
-
-  // O player da rádio usa a mesma função player() dos demais (auto_play
-  // no iframe), mas o iframe só nasce dentro de tocarRadio — que é
-  // chamada por clique, por ligarRadio (que é clique) ou pelo fim de
-  // faixa DEPOIS do play. Nada disso existe antes do primeiro play.
-  // O rastreio é por função: a linha só vale se estiver dentro de
-  // ligarRadio/emendarRadio ou numa linha de clique.
-  var funcAtual = null;
-  var linhas = html.split('\n');
-  var linhasTocar = linhas.filter(function (l) { return l.indexOf('tocarRadio(') !== -1; });
-  ok(linhasTocar.length > 0, 'tocarRadio existe na página');
-  ok(linhas.every(function (l) {
-    var m = /function (\w+)\s*\(/.exec(l);
-    if (m) funcAtual = m[1];
-    if (l.indexOf('tocarRadio(') === -1) return true;
-    if (/function tocarRadio/.test(l)) return true;
-    if (/addEventListener\('click'/.test(l)) return true;
-    return funcAtual === 'ligarRadio' || funcAtual === 'emendarRadio';
-  }), 'tocarRadio só sai de clique, de ligarRadio ou do fim de faixa');
+  ok(html.indexOf('radio.js') === -1, 'index.html não carrega mais radio.js');
+  ok(html.indexOf('id="radio"') === -1, 'index.html não tem mais a seção da rádio');
 })();
 
 console.log('\n' + passou + ' passando, ' + falhou + ' falhando.');
