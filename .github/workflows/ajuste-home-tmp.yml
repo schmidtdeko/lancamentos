@@ -1,0 +1,239 @@
+name: Ajuste temporario da home
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ajuste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar ajuste na home
+        run: |
+          cat > /tmp/patch_remote.py <<'PYEOF'
+          import sys
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          orig = s
+
+          def rep(old, new, count=1):
+              global s
+              if old not in s:
+                  print('MISSING:', old[:90].replace('\n', '\\n'))
+                  sys.exit(1)
+              s = s.replace(old, new, count)
+
+          # A) remove radio CSS block + nowbar btn-nav
+          start = s.index('  /* ---------- rádio 24h ----------')
+          end = s.index('  .nowbar .btn-nav{min-height:40px;padding:8px 10px}\n') + len('  .nowbar .btn-nav{min-height:40px;padding:8px 10px}\n')
+          s = s[:start] + s[end:]
+
+          # B) add CSS for collapsible playlist and compact novos
+          anchor = '  .playlist-lista .pl-artista{font-family:var(--font-mono);color:var(--muted);font-size:13px}\n'
+          css_novo = '''
+            /* playlist da semana nasce colapsada (details/summary) */
+            .playlist summary{
+              display:flex;align-items:center;flex-wrap:wrap;gap:10px;cursor:pointer;list-style:none;
+            }
+            .playlist summary::-webkit-details-marker{display:none}
+            .playlist summary .kicker{margin:0}
+            .playlist summary .pl-titulo{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
+            .playlist summary .abrir{
+              margin-left:auto;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;
+              text-transform:uppercase;color:var(--muted);white-space:nowrap;
+            }
+            .playlist summary .abrir::after{content:' ▾'}
+            .playlist[open] summary .abrir::after{content:' ▴'}
+            .playlist summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+
+            /* Novos dessa semana: bloco compacto, 2 colunas no desktop */
+            #novos{padding:28px 0}
+            #novos .section-head{margin-bottom:12px;align-items:center}
+            #novos .section-head h2{font-size:clamp(1.15rem,2.4vw,1.45rem)}
+            #novos .section-head .kicker{margin-bottom:4px}
+            #novos .section-head p{margin-top:3px;font-size:12.5px}
+            #novos .section-head .rule{display:none}
+            .novos-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+            .novos-lista .top10-item{padding:8px 10px;gap:10px;grid-template-columns:auto minmax(0,1fr) auto}
+            .novos-lista .rank{font-size:1rem;line-height:1}
+            .novos-lista .top10-titulo{font-size:13px;line-height:1.3}
+            .novos-lista .top10-meta{font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .novos-lista .top10-meta a{color:inherit}
+            .novos-lista .btn{min-height:32px;padding:4px 10px;font-size:12px}
+            .novos-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+            .novos-rodape .btn{min-height:34px;padding:5px 12px;font-size:12.5px}
+            .novos-info{font-size:12.5px;color:var(--muted)}
+            .novos-info summary{cursor:pointer}
+            .novos-info .nota-criterio{margin:8px 0 0;font-size:12px;line-height:1.55}
+            @media (max-width:680px){
+              .novos-lista{grid-template-columns:1fr}
+              #novos{padding:22px 0}
+            }
+          '''
+          rep(anchor, anchor + css_novo)
+
+          # C) nav radio link
+          rep('      <a class="nav-link" href="#radio">Rádio</a>\n', '')
+
+          # D) novos section HTML
+          old_novos = '''      <ol class="top10-list" id="novos-lista"></ol>
+                <p class="novos-vazio" id="novos-vazio" hidden></p>
+                <p class="nota-criterio">
+                  Sem servidor, sem cadastro e sem custo: a cena compara a data da faixa e
+                  a última coleta todo dia, no seu navegador. Ative o sino abaixo pra ser
+                  avisado quando um artista que você segue lançar — a notificação só aparece
+                  com a página aberta, porque não há servidor mandando push pra fora daqui.
+                </p>
+                <div class="playlist-actions">
+                  <button type="button" class="btn btn-primary" id="btn-notificacoes">🔔 Ativar notificações</button>
+                  <span class="playlist-agora" id="notificacoes-estado" role="status"></span>
+                </div>'''
+          new_novos = '''      <ol class="top10-list novos-lista" id="novos-lista"></ol>
+                <p class="novos-vazio" id="novos-vazio" hidden></p>
+                <div class="novos-rodape">
+                  <button type="button" class="btn btn-primary" id="btn-notificacoes">🔔 Ativar notificações</button>
+                  <span class="playlist-agora" id="notificacoes-estado" role="status"></span>
+                  <details class="novos-info">
+                    <summary>Como funciona</summary>
+                    <p class="nota-criterio">
+                      Sem servidor, sem cadastro e sem custo: a cena compara a data da faixa e
+                      a última coleta todo dia, no seu navegador. Ative o sino abaixo pra ser
+                      avisado quando um artista que você segue lançar — a notificação só aparece
+                      com a página aberta, porque não há servidor mandando push pra fora daqui.
+                    </p>
+                  </details>
+                </div>'''
+          rep(old_novos, new_novos)
+
+          # E) playlist -> details
+          old_pl = '''      <div class="playlist" id="playlist">
+                  <p class="kicker">02 / Fila da semana</p>
+                  <h3>Playlist da semana</h3>
+                  <p>'''
+          new_pl = '''      <details class="playlist" id="playlist">
+                  <summary>
+                    <span class="kicker">02 / Fila da semana</span>
+                    <span class="pl-titulo">Playlist da semana</span>
+                    <span class="abrir" aria-hidden="true">Abrir</span>
+                  </summary>
+                  <p>'''
+          rep(old_pl, new_pl)
+          old_pl_end = '''        <div class="playlist-player" id="playlist-player" hidden></div>
+                  <ol class="playlist-lista" id="playlist-lista"></ol>
+                </div>
+              </div>
+            </section>
+
+            <!-- RÁDIO 24H DA CENA -->'''
+          new_pl_end = '''        <div class="playlist-player" id="playlist-player" hidden></div>
+                  <ol class="playlist-lista" id="playlist-lista"></ol>
+                </details>
+              </div>
+            </section>
+
+            <!-- RÁDIO 24H DA CENA -->'''
+          rep(old_pl_end, new_pl_end)
+
+          # F) remove radio section
+          rstart = s.index('  <!-- RÁDIO 24H DA CENA -->')
+          rend = s.index('  <!-- CATÁLOGO -->')
+          s = s[:rstart] + s[rend:]
+
+          # G) nowbar buttons
+          rep('''    <button type="button" class="btn btn-nav" id="nowbar-anterior" hidden aria-label="Faixa anterior da rádio">⏮</button>
+              <button type="button" class="btn btn-nav" id="nowbar-proximo" hidden aria-label="Próxima faixa da rádio">⏭</button>
+          ''', '')
+
+          # H) script tag radio.js
+          rep('''<!-- Fila da rádio 24h: lógica pura (qual faixa vem depois), sem tocar em
+               DOM. A página decide quando tocar — sempre depois de um clique. -->
+          <script src="radio.js"></script>
+          ''', '')
+
+          # I) JS vars
+          rep('''  var elNowbarAnterior = document.getElementById('nowbar-anterior');
+            var elNowbarProximo = document.getElementById('nowbar-proximo');
+          ''', '')
+          rep('''  var elRadioLista = document.getElementById('radio-lista');
+            var elRadioPlayer = document.getElementById('radio-player');
+            var elRadioAgora = document.getElementById('radio-agora');
+            var elRadioOuvindo = document.getElementById('radio-ouvindo');
+            var elBtnRadioLigar = document.getElementById('btn-radio-ligar');
+            var elBtnRadioPausar = document.getElementById('btn-radio-pausar');
+            var elBtnRadioAnterior = document.getElementById('btn-radio-anterior');
+            var elBtnRadioProximo = document.getElementById('btn-radio-proximo');
+            var elBtnRadioShuffle = document.getElementById('btn-radio-shuffle');
+          ''', '')
+          rep("  var estadoRadio = null; // fila da rádio 24h (radio.js); null até o vitrine.json carregar\n", '')
+
+          # J) pararRadio calls
+          rep('    pararRadio(); // a grade e a rádio nunca tocam juntas\n', '')
+          rep('    pararRadio(); // a playlist e a rádio nunca tocam juntas\n', '')
+          rep('''    pararTudo();
+              pararRadio();
+              if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }''',
+          '''    pararTudo();
+              if (elPlaylistPlayer) { elPlaylistPlayer.innerHTML = ''; elPlaylistPlayer.hidden = true; }''')
+
+          # K) remove radio JS block
+          kstart = s.index('  /* ---------- Rádio 24h da cena ----------')
+          kend = s.index('  /* ---------- Agenda com curadoria por casa ---------- */')
+          s = s[:kstart] + s[kend:]
+
+          # L) boot calls
+          rep('  ligarControlesRadio();\n', '')
+          rep('      inicializarRadio();\n', '')
+
+          # M) playlist details open behavior
+          rep('''  function tocarPlaylist(i) {
+              if (!playlistFaixas.length || !elPlaylistPlayer) return;
+          ''', '''  function tocarPlaylist(i) {
+              if (!playlistFaixas.length || !elPlaylistPlayer) return;
+              var detPlaylist = document.getElementById('playlist');
+              if (detPlaylist && detPlaylist.tagName === 'DETAILS') detPlaylist.open = true;
+          ''')
+          rep('''  var elBtnPlaylistHero = document.getElementById('btn-playlist-hero');
+            if (elBtnPlaylistHero) elBtnPlaylistHero.addEventListener('click', function () {
+              tocarPlaylist(0);
+            });
+          ''', '''  var elBtnPlaylistHero = document.getElementById('btn-playlist-hero');
+            if (elBtnPlaylistHero) elBtnPlaylistHero.addEventListener('click', function () {
+              tocarPlaylist(0);
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('a[href="#playlist"]'), function (a) {
+              a.addEventListener('click', function () {
+                var det = document.getElementById('playlist');
+                if (det && det.tagName === 'DETAILS') det.open = true;
+              });
+            });
+          ''')
+
+          open(p, 'w', encoding='utf-8', newline='\n').write(s)
+          print('ok, delta chars:', len(s) - len(orig))
+
+          # N) test-radio.js: troca o bloco estatico antigo (que exigia a radio no HTML)
+          p2 = 'test-radio.js'
+          t = open(p2, encoding='utf-8').read()
+          a = t.index("console.log('== estático: index.html nunca toca sem clique ==');")
+          b = t.index("console.log('\\n' + passou + ' passando, ' + falhou + ' falhando.');")
+          novo_t = """/* A seção da rádio saiu da página (pedido do cliente em 15/12/2026):
+             o index.html não carrega mais radio.js. A lógica pura de radio.js
+             continua testada acima; a integração com a página não existe mais. */
+          (function () {
+            var html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+            ok(html.indexOf('radio.js') === -1, 'index.html não carrega mais radio.js');
+            ok(html.indexOf('id="radio"') === -1, 'index.html não tem mais a seção da rádio');
+          })();
+
+          """
+          t = t[:a] + novo_t + t[b:]
+          open(p2, 'w', encoding='utf-8', newline='\n').write(t)
+          print('patch remoto ok')
+          PYEOF
+          python3 /tmp/patch_remote.py
+          node test-radio.js | tail -2
+          node test_curadoria.js | tail -1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html test-radio.js
+          git diff --cached --quiet && echo "sem mudancas" || git commit -m "Remove radio da cena, compacta Novos dessa semana e colapsa playlist"
+          git push
