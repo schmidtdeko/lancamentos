@@ -1,0 +1,65 @@
+name: Remove b0n da cena
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  ajuste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remover b0n e publicar
+        run: |
+          cat > /tmp/remove_b0n.py <<'PYEOF'
+          import json, re, sys, types, os
+          fake = types.ModuleType('soundcloud')
+          fake.SoundCloud = lambda: None
+          sys.modules['soundcloud'] = fake
+          import gerar_vitrine as g
+
+          vitrine = json.load(open('vitrine.json', encoding='utf-8'))
+          antes = len(vitrine)
+          vitrine = [i for i in vitrine if 'b0nmusiq' not in (i.get('perfil') or '')]
+          print('vitrine:', antes, '->', len(vitrine))
+          json.dump(vitrine, open('vitrine.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          open('vitrine.json', 'a', encoding='utf-8').write('\n')
+
+          linhas = open('artistas.txt', encoding='utf-8').read().splitlines()
+          linhas = [l for l in linhas if 'b0nmusiq' not in l]
+          open('artistas.txt', 'w', encoding='utf-8', newline='\n').write('\n'.join(linhas) + '\n')
+
+          src = open('gerar_vitrine.py', encoding='utf-8').read()
+          src = src.replace('PERFIS_EXCLUIDOS = {"soundcloud.com/dksoundresearch"}',
+                            'PERFIS_EXCLUIDOS = {"soundcloud.com/dksoundresearch", "soundcloud.com/b0nmusiq"}')
+          src = src.replace('# DK — https://soundcloud.com/dksoundresearch — removido a pedido do artista em 04/12/2026.',
+                            '# DK — https://soundcloud.com/dksoundresearch — removido a pedido do artista em 04/12/2026.\n# b0n — https://soundcloud.com/b0nmusiq — removido a pedido em 15/12/2026.')
+          open('gerar_vitrine.py', 'w', encoding='utf-8', newline='\n').write(src)
+
+          g.injetar_no_html(vitrine)
+          g.gravar_arquivos_de_busca(vitrine)
+
+          h = open('artista.html', encoding='utf-8').read()
+          h = re.sub(r'<li><a href="artista\.html\?artista=b0n">b0n</a></li>\n', '', h)
+          open('artista.html', 'w', encoding='utf-8', newline='\n').write(h)
+
+          art = {i['artista'] for i in vitrine}
+          print('artistas:', len(art), 'faixas:', len(vitrine))
+          st = json.load(open('status.json', encoding='utf-8'))
+          st['faixas'] = len(vitrine)
+          st['artistas'] = len(art)
+          st['perfis_consultados'] = len(art)
+          json.dump(st, open('status.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          open('status.json', 'a', encoding='utf-8').write('\n')
+          hist = json.load(open('historico.json', encoding='utf-8'))
+          hist[0]['faixas'] = len(vitrine)
+          hist[0]['artistas'] = len(art)
+          json.dump(hist, open('historico.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          open('historico.json', 'a', encoding='utf-8').write('\n')
+PYEOF
+          python3 /tmp/remove_b0n.py
+          node test-radio.js | tail -2
+          node test_curadoria.js | tail -1
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove b0n da cena"
+          git push
