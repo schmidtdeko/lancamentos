@@ -220,6 +220,56 @@
     });
   }
 
+  /* Leitura pública da agenda: só eventos aprovados e só as colunas que
+     podem aparecer no site — `contact` fica de fora de propósito, mesmo
+     a policy de RLS liberando a linha aprovada inteira. Se a coluna
+     `eletronico` ainda não existir no banco (migration pendente), a
+     primeira leitura falha com 400 e repetimos sem ela: a agenda segue
+     funcionando, só que casa "só eletrônico" não libera evento aprovado
+     até a coluna existir e o admin marcar. */
+  var COLUNAS_EVENTO_PUBLICO =
+    'id,venue,address,title,event_date,start_time,end_time,lineup,ticket_url,status';
+  function listarEventosAprovados() {
+    var filtro = '&status=eq.aprovado&order=event_date.asc,start_time.asc';
+    return requisicao(
+      '/rest/v1/events?select=' + COLUNAS_EVENTO_PUBLICO + ',eletronico' + filtro,
+      { method: 'GET' }
+    ).catch(function (erro) {
+      if (!erro || erro.status !== 400) { throw erro; }
+      return requisicao(
+        '/rest/v1/events?select=' + COLUNAS_EVENTO_PUBLICO + filtro,
+        { method: 'GET' }
+      );
+    });
+  }
+
+  /* Aprovar evento gravando junto a marca de rolê eletrônico que o admin
+     conferiu no painel. Sem a coluna no banco ainda, aprova só o status
+     e avisa quem chamou (`semColunaEletronico`) — aprovar não pode
+     quebrar por causa da migration pendente. */
+  function aprovarEvento(id, eletronico) {
+    return obterSessao().then(function (sessao) {
+      if (!sessao) { throw new Error('Faça login para aprovar.'); }
+      var caminho = '/rest/v1/events?id=eq.' + encodeURIComponent(id);
+      return requisicao(caminho, {
+        method: 'PATCH',
+        body: { status: 'aprovado', eletronico: eletronico === true },
+        prefer: 'return=representation'
+      }, sessao.access_token).then(function (linhas) {
+        return { linhas: linhas, semColunaEletronico: false };
+      }).catch(function (erro) {
+        if (!erro || erro.status !== 400) { throw erro; }
+        return requisicao(caminho, {
+          method: 'PATCH',
+          body: { status: 'aprovado' },
+          prefer: 'return=representation'
+        }, sessao.access_token).then(function (linhas) {
+          return { linhas: linhas, semColunaEletronico: true };
+        });
+      });
+    });
+  }
+
   // Envio público (sem login): vale para events, removal_requests e votes.
   // O RLS só aceita o insert se vier como pendente — por isso o status vai
   // no corpo. O projeto Free acorda devagar depois de parado (o primeiro
@@ -504,6 +554,8 @@
     souAdmin: souAdmin,
     listarPendentes: listarPendentes,
     mudarStatus: mudarStatus,
+    listarEventosAprovados: listarEventosAprovados,
+    aprovarEvento: aprovarEvento,
     enviarPublico: enviarPublico,
     ping: ping,
     assinarPendentes: assinarPendentes,

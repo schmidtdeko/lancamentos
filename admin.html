@@ -165,6 +165,8 @@
   .aprovacao p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
   .aprovacao p b{color:var(--text);font-weight:500}
   .aprovacao .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .aprovacao .marca-eletronico{display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--muted);font-size:13.5px;cursor:pointer}
+  .aprovacao .marca-eletronico input{margin-top:2px}
   .aprovacao .privado{font-family:var(--font-mono);font-size:11px;color:var(--alerta);letter-spacing:.06em;text-transform:uppercase}
 
   .editor{border:1px solid var(--line);background:var(--surface);padding:16px 18px;margin-top:12px}
@@ -580,9 +582,13 @@
       if (item.contact) {
         corpo += '<p><span class="privado">só você vê</span> Contato: ' + esc(item.contact) + '</p>';
       }
+      var marcaEletronico = tipo === 'events'
+        ? '<label class="marca-eletronico"><input type="checkbox" data-eletronico> ' +
+          'É rolê eletrônico (exigido pra Don, Balbúrdia/Prainha, Biergarten e Cafundó entrarem na agenda)</label>'
+        : '';
       return '<div data-id="' + item.id + '">' +
         '<div class="cab"><b>' + (tipo === 'events' ? 'Evento' : 'Remoção') + ' #' + item.id + '</b>' +
-        '<span>' + quando + '</span></div>' + corpo +
+        '<span>' + quando + '</span></div>' + corpo + marcaEletronico +
         '<div class="acoes">' +
         '<button type="button" class="btn btn-mini" data-acao="aprovar">Aprovar</button>' +
         '<button type="button" class="btn btn-mini btn-recusar" data-acao="recusar">Recusar</button>' +
@@ -616,8 +622,22 @@
     var status = botao.getAttribute('data-acao') === 'aprovar' ? 'aprovado' : 'recusado';
     botao.disabled = true;
     botao.textContent = status === 'aprovado' ? 'Aprovando…' : 'Recusando…';
-    SB.mudarStatus(tabela, card.getAttribute('data-id'), status).then(function () {
+    /* Aprovar evento publica na agenda (a aprovacao e a selecao do
+       admin) e grava a marca de eletronico conferida no card. */
+    var caixaEletronico = card.querySelector
+      ? card.querySelector('[data-eletronico]') : null;
+    var promessa = (tabela === 'events' && status === 'aprovado' && SB.aprovarEvento)
+      ? SB.aprovarEvento(card.getAttribute('data-id'),
+          !!(caixaEletronico && caixaEletronico.checked))
+      : SB.mudarStatus(tabela, card.getAttribute('data-id'), status);
+    promessa.then(function (resultado) {
       carregarAprovacoes();
+      if (resultado && resultado.semColunaEletronico) {
+        alert('Evento aprovado e já entra na agenda se a casa for liberada ' +
+          'ou de seleção do admin. A marca de eletrônico ainda não gravou: ' +
+          'falta rodar a migration supabase/migrations/20261214_eventos_eletronico.sql ' +
+          'no SQL Editor do Supabase. Casa "só eletrônico" só libera depois disso.');
+      }
     }).catch(function (e) {
       botao.disabled = false;
       botao.textContent = status === 'aprovado' ? 'Aprovar' : 'Recusar';

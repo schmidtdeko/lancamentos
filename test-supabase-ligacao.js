@@ -141,6 +141,73 @@ async function parteA() {
   ok(chamadasFetch[0].opts.method === 'PATCH', 'mudarStatus() usa PATCH');
   ok(chamadasFetch[0].url.indexOf('id=eq.1') !== -1, 'mudarStatus() mira o id certo');
   ok(JSON.parse(chamadasFetch[0].opts.body).status === 'aprovado', 'mudarStatus() manda o status certo');
+
+  // 8. listarEventosAprovados() lê só aprovados e nunca pede `contact`
+  resetStubs();
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/events') !== -1; },
+    status: 200, body: [{ id: 2, venue: 'Ahoy', status: 'aprovado', eletronico: false }]
+  });
+  var aprovados = await SB.listarEventosAprovados();
+  ok(aprovados.length === 1, 'listarEventosAprovados() devolve os aprovados');
+  ok(chamadasFetch[0].url.indexOf('status=eq.aprovado') !== -1, 'listarEventosAprovados() filtra aprovado');
+  ok(chamadasFetch[0].url.indexOf('contact') === -1, 'listarEventosAprovados() nunca pede a coluna contact');
+  ok(chamadasFetch[0].url.indexOf('eletronico') !== -1, 'listarEventosAprovados() pede a marca eletronico');
+
+  // 9. sem a coluna eletronico (migration pendente), leitura repete sem ela
+  resetStubs();
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('eletronico') !== -1; },
+    status: 400, body: { message: 'column events.eletronico does not exist' }
+  });
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/events') !== -1; },
+    status: 200, body: [{ id: 3, venue: 'DOCK', status: 'aprovado' }]
+  });
+  var semColuna = await SB.listarEventosAprovados();
+  ok(semColuna.length === 1 && chamadasFetch.length === 2,
+    'listarEventosAprovados() repete sem eletronico quando a coluna não existe');
+
+  // 10. aprovarEvento() grava status + marca eletronico
+  resetStubs();
+  storeLS['cena-supabase-auth'] = JSON.stringify({
+    access_token: 'tok-user', refresh_token: 'r',
+    expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'uid-9' }
+  });
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/events') !== -1; },
+    status: 200, body: [{ id: 4, status: 'aprovado', eletronico: true }]
+  });
+  var aprovacao = await SB.aprovarEvento(4, true);
+  var corpoAprovacao = JSON.parse(chamadasFetch[0].opts.body);
+  ok(corpoAprovacao.status === 'aprovado' && corpoAprovacao.eletronico === true,
+    'aprovarEvento() manda status aprovado + eletronico');
+  ok(aprovacao.semColunaEletronico === false, 'aprovarEvento() confirma a marca gravada');
+
+  // 11. aprovarEvento() sem a coluna aprova só o status e avisa
+  resetStubs();
+  storeLS['cena-supabase-auth'] = JSON.stringify({
+    access_token: 'tok-user', refresh_token: 'r',
+    expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'uid-9' }
+  });
+  var tentativasPatch = 0;
+  respostasFetch.push({
+    match: function (u, o) {
+      if (u.indexOf('/rest/v1/events') === -1 || o.method !== 'PATCH') { return false; }
+      tentativasPatch++;
+      return tentativasPatch === 1;
+    },
+    status: 400, body: { message: 'column eletronico does not exist' }
+  });
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/events') !== -1; },
+    status: 200, body: [{ id: 5, status: 'aprovado' }]
+  });
+  var aprovacaoSemColuna = await SB.aprovarEvento(5, true);
+  ok(aprovacaoSemColuna.semColunaEletronico === true && chamadasFetch.length === 2,
+    'aprovarEvento() sem coluna aprova o status e sinaliza a marca pendente');
+  ok(JSON.parse(chamadasFetch[1].opts.body).eletronico === undefined,
+    'aprovarEvento() repete o PATCH sem eletronico');
 }
 
 /* ---------- mini-DOM para os testes das páginas ---------- */

@@ -232,14 +232,25 @@ André, agora dentro do `/admin` (login do Supabase):
    real, endereço certo, lineup e link de ingresso conferidos na fonte
    (Sympla ou Instagram da casa) — e clica em Aprovar ou Recusar. O contato
    de quem enviou só aparece pra ele, logado.
-3. Se bater, ele confere o status da casa em `casas.json` e as marcas `eletronico`/`selecionado_admin` do evento —
-   **a regra de curadoria continua valendo: casa sem `divulgar` não aparece,
-   mesmo com o evento aprovado no formulário.** Casa nova liberada precisa
-   primeiro entrar em `casas.json` (ver "Adicionar uma casa nova" acima).
-4. Aprovado e liberado, ele adiciona o evento a `eventos.json` seguindo o
-   passo a passo de "Adicionar um evento" acima e roda `node test_curadoria.js`.
-   (Aprovar no `/admin` ainda não escreve em `eventos.json` sozinho — a
-   agenda pública continua vindo do arquivo.)
+3. Se bater, ele marca **"É rolê eletrônico"** quando for o caso e clica em
+   Aprovar. **A aprovação é a seleção do admin**: evento aprovado de casa
+   `selecionar_admin` entra na agenda pública na hora, sem editar arquivo.
+   Casa `divulgar_eletronico` só entra com a marca de eletrônico gravada na
+   aprovação; casa `nao_divulgar` ou fora do `casas.json` continua fora mesmo
+   aprovada — **a regra de curadoria continua valendo.** Casa nova liberada
+   precisa primeiro entrar em `casas.json` (ver "Adicionar uma casa nova"
+   acima).
+4. A agenda pública junta `eventos.json` (manual, verificado na fonte) com os
+   aprovados do Supabase, sem duplicar (mesma casa + data + título vale a
+   versão manual). Se o Supabase estiver fora do ar, a agenda manual aparece
+   sozinha. A leitura pública pede só colunas públicas — o contato de quem
+   enviou nunca sai do banco.
+5. Pré-requisito único da marca de eletrônico: rodar
+   `supabase/migrations/20261214_eventos_eletronico.sql` no SQL Editor do
+   Supabase (cria a coluna `eletronico` e fecha a leitura pública da coluna
+   `contact`). Sem ela, aprovar continua funcionando e casa
+   `selecionar_admin` já publica; só a marca de eletrônico não grava, e o
+   painel avisa.
 
 **Onde ver que tem envio pendente sem abrir a planilha:** o gerador diário
 conta os envios na planilha de eventos e expõe só a contagem em
