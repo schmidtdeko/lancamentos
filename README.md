@@ -1,7 +1,7 @@
 25511
 # Cena Blumenau
 
-Lançamentos dos produtores e DJs de Blumenau e região, atualizada
+Lançamentos dos produtores e DJs da cena da região — Blumenau, Indaial, Timbó, Gaspar e Vale do Itajaí — atualizada
 todo dia direto do SoundCloud — sem curadoria de algoritmo.
 
 Site: <https://cenablumenau.com.br/>
