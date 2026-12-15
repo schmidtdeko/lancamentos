@@ -607,6 +607,12 @@ def gravar_arquivos_de_busca(vitrine=None):
         (SITE_URL, hoje, "daily"),
         (SITE_URL + "artista.html", hoje, "weekly"),
         (SITE_URL + "entrar.html", hoje, "monthly"),
+        # Mapa da cena: paginas estaticas de conteudo que dura (casas,
+        # coletivos e circuitos). Entram na lista fixa senao a coleta
+        # diaria reescreveria o sitemap sem elas.
+        (SITE_URL + "casas.html", hoje, "monthly"),
+        (SITE_URL + "coletivos.html", hoje, "monthly"),
+        (SITE_URL + "circuitos.html", hoje, "monthly"),
     ]
     if vitrine:
         ultimas = {}
