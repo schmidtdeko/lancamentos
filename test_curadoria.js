@@ -176,6 +176,53 @@ check('Contar nao vistos: sino conta so URLs fora da lista de vistos',
       Curadoria.contarNaoVistos(n, n.map(function (f) { return f.url; })) === 0;
   })());
 
+/* --- 6. Ponte admin -> agenda publica ---
+ * Linha aprovada no /admin vira evento da agenda; a aprovacao e a
+ * selecao do admin. Casa so-eletronico exige a marca eletronico;
+ * bloqueada/desconhecida continua fora mesmo aprovada; pendente nem
+ * converte. Dados sinteticos, nunca eventos reais. */
+function linhaAprovada(venue, extra) {
+  var base = {
+    venue: venue, title: 'Festa Sintetica de Teste',
+    event_date: '2027-01-15', start_time: '22:00:00', end_time: '04:00:00',
+    lineup: 'DJ Um, DJ Dois', ticket_url: 'https://example.com/ingresso',
+    contact: 'contato-que-nunca-pode-vazar', status: 'aprovado'
+  };
+  Object.keys(extra || {}).forEach(function (k) { base[k] = extra[k]; });
+  return base;
+}
+check('Aprovado de casa selecionar_admin entra (aprovacao = selecao)',
+  Curadoria.eventoPodeDivulgar(casas,
+    Curadoria.eventoDoSupabase(linhaAprovada('Ahoy'))));
+check('Aprovado de casa so-eletronico SEM marca nao entra',
+  !Curadoria.eventoPodeDivulgar(casas,
+    Curadoria.eventoDoSupabase(linhaAprovada('Don Under Club'))));
+check('Aprovado de casa so-eletronico COM marca entra',
+  Curadoria.eventoPodeDivulgar(casas,
+    Curadoria.eventoDoSupabase(linhaAprovada('Don', { eletronico: true }))));
+check('Aprovado da INSIDE continua fora mesmo aprovado',
+  !Curadoria.eventoPodeDivulgar(casas,
+    Curadoria.eventoDoSupabase(linhaAprovada('Inside Club', { eletronico: true }))));
+check('Aprovado de casa desconhecida continua fora (negar por padrao)',
+  !Curadoria.eventoPodeDivulgar(casas,
+    Curadoria.eventoDoSupabase(linhaAprovada('Casa Inventada'))));
+check('Pendente/recusado nem converte para evento',
+  Curadoria.eventoDoSupabase(linhaAprovada('DOCK', { status: 'pendente' })) === null &&
+  Curadoria.eventoDoSupabase(linhaAprovada('DOCK', { status: 'recusado' })) === null);
+check('Contato de quem enviou nunca entra no evento publico',
+  JSON.stringify(Curadoria.eventoDoSupabase(linhaAprovada('DOCK')))
+    .indexOf('contato-que-nunca-pode-vazar') === -1);
+check('Mesclar agenda: aprovado duplicado do manual nao duplica',
+  (function () {
+    var manual = [{
+      casa_id: 'dock', titulo: 'Festa Sintetica de Teste', data: '2027-01-15',
+      lineup: ['DJ Um'], ingresso_url: 'https://example.com/manual'
+    }];
+    var aprovado = [Curadoria.eventoDoSupabase(linhaAprovada('D.O.C.K.'))];
+    var m = Curadoria.mesclarEventosAgenda(casas, manual, aprovado);
+    return m.length === 1 && m[0].ingresso_url === 'https://example.com/manual';
+  })());
+
 console.log(falhas === 0
   ? '\nTUDO OK: ' + 'curadoria, Top 10 e playlist validados.'
   : '\n' + falhas + ' FALHA(S) — nao commitar.');

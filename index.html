@@ -2394,11 +2394,15 @@
           '<i>' + esc(diaSemana(ev.data)) + hora + '</i></div>' +
         '<div><h3>' + esc(ev.titulo) + '</h3>' +
           '<p class="evento-casa">' + casaTxt + insta + '</p>' +
-          '<p class="evento-lineup"><b>Lineup</b> ' +
-            (ev.lineup || []).map(esc).join(', ') + '</p>' +
+          ((ev.lineup || []).length
+            ? '<p class="evento-lineup"><b>Lineup</b> ' +
+              ev.lineup.map(esc).join(', ') + '</p>'
+            : '') +
           (ev.observacao ? '<p class="evento-obs">' + esc(ev.observacao) + '</p>' : '') +
           '<div class="evento-acoes">' +
-            '<a class="btn btn-primary" href="' + esc(ev.ingresso_url) + '" target="_blank" rel="noopener">Ingressos ↗</a>' +
+            (ev.ingresso_url
+              ? '<a class="btn btn-primary" href="' + esc(ev.ingresso_url) + '" target="_blank" rel="noopener">Ingressos ↗</a>'
+              : '') +
             fonte +
           '</div></div>' +
       '</article>';
@@ -2429,6 +2433,24 @@
           elFiltroCasa.appendChild(o);
         });
       renderAgenda();
+      /* Ponte admin -> agenda: eventos aprovados no /admin entram na
+         agenda publica sem precisar editar eventos.json. A aprovacao
+         do Andre e a selecao dele (casas "selecionar_admin"); casa
+         "so eletronico" ainda exige a marca eletronico gravada na
+         aprovacao; casa bloqueada/desconhecida continua fora pelo
+         mesmo filtrarEventos. Se o Supabase estiver fora/dormindo, a
+         agenda manual ja renderizada fica como esta. */
+      if (window.CenaSupabase && CenaSupabase.listarEventosAprovados) {
+        CenaSupabase.listarEventosAprovados().then(function (linhas) {
+          var aprovados = (linhas || [])
+            .map(function (linha) { return Curadoria.eventoDoSupabase(linha); })
+            .filter(Boolean);
+          if (!aprovados.length) return;
+          eventosAgenda = Curadoria.mesclarEventosAgenda(
+            casasAgenda, eventosAgenda, aprovados);
+          renderAgenda();
+        }).catch(function () { /* agenda manual ja esta na tela */ });
+      }
     }).catch(function (err) {
       console.error('Falha ao carregar agenda:', err);
       if (elAgendaCount) elAgendaCount.textContent = 'Não deu pra carregar a agenda.';

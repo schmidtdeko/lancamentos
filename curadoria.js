@@ -110,6 +110,59 @@
     return { permitidos: permitidos, bloqueados: bloqueados };
   }
 
+  /* Converte uma linha aprovada da tabela `events` do Supabase para o
+     formato da agenda publica (o mesmo de eventos.json). A aprovacao no
+     /admin E a selecao do Andre: por isso `selecionado_admin` nasce true
+     aqui — e so aqui, nunca de um envio pendente. `eletronico` so vem
+     true se o admin marcou na aprovacao (coluna `eletronico`); sem a
+     marca, casa "divulgar_eletronico" continua barrando o evento.
+     A casa vai como texto livre (`venue`) e quem resolve/bloqueia e o
+     filtrarEventos, igual a qualquer fonte generica. O contato de quem
+     enviou nunca entra neste objeto. */
+  function eventoDoSupabase(linha) {
+    if (!linha || linha.status !== 'aprovado') return null;
+    var lineup = String(linha.lineup || '')
+      .split(/[\n,;]+/)
+      .map(function (s) { return s.replace(/^\s+|\s+$/g, ''); })
+      .filter(Boolean);
+    return {
+      casa_id: linha.venue || '',
+      titulo: linha.title || '',
+      data: linha.event_date || '',
+      hora_inicio: linha.start_time ? String(linha.start_time).slice(0, 5) : null,
+      hora_fim: linha.end_time ? String(linha.end_time).slice(0, 5) : null,
+      lineup: lineup,
+      ingresso_url: linha.ticket_url || '',
+      fonte: linha.ticket_url || '',
+      observacao: '',
+      eletronico: linha.eletronico === true,
+      selecionado_admin: true,
+      origem: 'admin'
+    };
+  }
+
+  /* Junta a agenda manual (eventos.json, verificada na fonte) com os
+     eventos aprovados no /admin, sem duplicar: mesma casa resolvida,
+     mesma data e mesmo titulo normalizado = o mesmo evento, e vale a
+     versao manual (mais completa). */
+  function mesclarEventosAgenda(casas, manuais, aprovados) {
+    var vistos = {};
+    var saida = [];
+    function chave(ev) {
+      var casa = resolverCasa(casas, ev.casa_id || ev.casa);
+      return (casa ? casa.id : normalizarTexto(ev.casa_id || ev.casa)) +
+        '|' + (ev.data || '') + '|' + normalizarTexto(ev.titulo);
+    }
+    (manuais || []).concat(aprovados || []).forEach(function (ev) {
+      if (!ev) return;
+      var k = chave(ev);
+      if (vistos[k]) return;
+      vistos[k] = true;
+      saida.push(ev);
+    });
+    return saida;
+  }
+
   /* So eventos com data de hoje em diante. Comparacao por string funciona
      porque as datas sao ISO (AAAA-MM-DD). */
   function eventosFuturos(eventos, hojeISO) {
@@ -257,6 +310,8 @@
     casaPodeDivulgar: casaPodeDivulgar,
     eventoPodeDivulgar: eventoPodeDivulgar,
     filtrarEventos: filtrarEventos,
+    eventoDoSupabase: eventoDoSupabase,
+    mesclarEventosAgenda: mesclarEventosAgenda,
     eventosFuturos: eventosFuturos,
     contarPorArtista: contarPorArtista,
     top10: top10,
