@@ -165,8 +165,6 @@
   .aprovacao p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
   .aprovacao p b{color:var(--text);font-weight:500}
   .aprovacao .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-  .aprovacao .marca-eletronico{display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--muted);font-size:13.5px;cursor:pointer}
-  .aprovacao .marca-eletronico input{margin-top:2px}
   .aprovacao .privado{font-family:var(--font-mono);font-size:11px;color:var(--alerta);letter-spacing:.06em;text-transform:uppercase}
 
   .editor{border:1px solid var(--line);background:var(--surface);padding:16px 18px;margin-top:12px}
@@ -225,8 +223,18 @@
       <input class="campo" id="login-senha" name="senha" type="password" required autocomplete="current-password"
         placeholder="sua senha">
       <button class="btn" type="submit" id="btn-login">Entrar</button>
+      <button class="btn btn-fantasma" type="button" id="btn-esqueci">Esqueci a senha</button>
+      <p class="login-dica" id="login-aviso" hidden></p>
       <p class="login-erro" id="login-erro" role="alert" hidden></p>
       <p class="login-dica">Só o admin aprova eventos, remoções e entrevistas. Sem login, o painel mostra só os números públicos.</p>
+    </form>
+    <form id="form-nova-senha" novalidate hidden>
+      <label for="nova-senha">Nova senha do admin</label>
+      <input class="campo" id="nova-senha" name="nova-senha" type="password" required
+        autocomplete="new-password" placeholder="nova senha">
+      <button class="btn" type="submit" id="btn-nova-senha">Salvar nova senha</button>
+      <p class="login-erro" id="nova-senha-erro" role="alert" hidden></p>
+      <p class="login-dica">Link de recuperação reconhecido. Salva a nova senha e entra com ela.</p>
     </form>
     <div id="login-logado" hidden>
       <p class="login-ok">Logado como <b id="login-usuario"></b> (admin).</p>
@@ -582,13 +590,9 @@
       if (item.contact) {
         corpo += '<p><span class="privado">só você vê</span> Contato: ' + esc(item.contact) + '</p>';
       }
-      var marcaEletronico = tipo === 'events'
-        ? '<label class="marca-eletronico"><input type="checkbox" data-eletronico> ' +
-          'É rolê eletrônico (exigido pra Don, Balbúrdia/Prainha, Biergarten e Cafundó entrarem na agenda)</label>'
-        : '';
       return '<div data-id="' + item.id + '">' +
         '<div class="cab"><b>' + (tipo === 'events' ? 'Evento' : 'Remoção') + ' #' + item.id + '</b>' +
-        '<span>' + quando + '</span></div>' + corpo + marcaEletronico +
+        '<span>' + quando + '</span></div>' + corpo +
         '<div class="acoes">' +
         '<button type="button" class="btn btn-mini" data-acao="aprovar">Aprovar</button>' +
         '<button type="button" class="btn btn-mini btn-recusar" data-acao="recusar">Recusar</button>' +
@@ -622,22 +626,8 @@
     var status = botao.getAttribute('data-acao') === 'aprovar' ? 'aprovado' : 'recusado';
     botao.disabled = true;
     botao.textContent = status === 'aprovado' ? 'Aprovando…' : 'Recusando…';
-    /* Aprovar evento publica na agenda (a aprovacao e a selecao do
-       admin) e grava a marca de eletronico conferida no card. */
-    var caixaEletronico = card.querySelector
-      ? card.querySelector('[data-eletronico]') : null;
-    var promessa = (tabela === 'events' && status === 'aprovado' && SB.aprovarEvento)
-      ? SB.aprovarEvento(card.getAttribute('data-id'),
-          !!(caixaEletronico && caixaEletronico.checked))
-      : SB.mudarStatus(tabela, card.getAttribute('data-id'), status);
-    promessa.then(function (resultado) {
+    SB.mudarStatus(tabela, card.getAttribute('data-id'), status).then(function () {
       carregarAprovacoes();
-      if (resultado && resultado.semColunaEletronico) {
-        alert('Evento aprovado e já entra na agenda se a casa for liberada ' +
-          'ou de seleção do admin. A marca de eletrônico ainda não gravou: ' +
-          'falta rodar a migration supabase/migrations/20261214_eventos_eletronico.sql ' +
-          'no SQL Editor do Supabase. Casa "só eletrônico" só libera depois disso.');
-      }
     }).catch(function (e) {
       botao.disabled = false;
       botao.textContent = status === 'aprovado' ? 'Aprovar' : 'Recusar';
@@ -790,7 +780,7 @@
     }
     SB.obterSessao().then(function (sessao) {
       if (!sessao || !sessao.user) {
-        formLogin.hidden = false;
+        formLogin.hidden = !!tokenRecuperacao;
         loginLogado.hidden = true;
         secAprovacao.hidden = true;
         secEntrevistas.hidden = true;
@@ -846,6 +836,62 @@
       btnLogin.disabled = false;
       btnLogin.textContent = 'Entrar';
     });
+  });
+
+  document.getElementById('btn-esqueci').addEventListener('click', function () {
+    loginErro.hidden = true;
+    var aviso = document.getElementById('login-aviso');
+    aviso.hidden = true;
+    if (!SB) { mostrarLoginErro('O cliente do Supabase não carregou — recarrega a página.'); return; }
+    var email = document.getElementById('login-email').value.trim();
+    if (!email) { mostrarLoginErro('Preenche o e-mail do admin e clica em “Esqueci a senha”.'); return; }
+    var btn = document.getElementById('btn-esqueci');
+    btn.disabled = true;
+    SB.pedirRecuperacaoSenha(email, (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://cenablumenau.com.br/admin.html')).then(function () {
+      aviso.textContent = 'Se esse e-mail for o do admin, o link de recuperação chega nele. Confere também o spam.';
+      aviso.hidden = false;
+    }).catch(function () {
+      aviso.textContent = 'Se esse e-mail for o do admin, o link de recuperação chega nele. Confere também o spam.';
+      aviso.hidden = false;
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  // Volta do link de recuperação: o Supabase manda os tokens no
+  // fragmento (#access_token=...&type=recovery). Mostra o formulário de
+  // nova senha e limpa o fragmento da barra de endereço na hora.
+  var tokenRecuperacao = null;
+  (function () {
+    if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') { return; }
+    var frag = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (frag.get('type') === 'recovery' && frag.get('access_token')) {
+      tokenRecuperacao = frag.get('access_token');
+      if (typeof history !== 'undefined') { history.replaceState(null, '', location.pathname + location.search); }
+      formLogin.hidden = true;
+      document.getElementById('form-nova-senha').hidden = false;
+    }
+  })();
+
+  document.getElementById('form-nova-senha').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var erro = document.getElementById('nova-senha-erro');
+    erro.hidden = true;
+    var nova = document.getElementById('nova-senha').value;
+    if (!tokenRecuperacao) { erro.textContent = 'Link de recuperação inválido ou expirado. Pede outro em “Esqueci a senha”.'; erro.hidden = false; return; }
+    if (!nova || nova.length < 8) { erro.textContent = 'Usa uma senha com pelo menos 8 caracteres.'; erro.hidden = false; return; }
+    var btn = document.getElementById('btn-nova-senha');
+    btn.disabled = true;
+    SB.redefinirSenha(tokenRecuperacao, nova).then(function () {
+      tokenRecuperacao = null;
+      document.getElementById('nova-senha').value = '';
+      document.getElementById('form-nova-senha').hidden = true;
+      formLogin.hidden = false;
+      var aviso = document.getElementById('login-aviso');
+      aviso.textContent = 'Senha trocada. Entra com a nova senha.';
+      aviso.hidden = false;
+    }).catch(function () {
+      erro.textContent = 'Não deu pra trocar — o link pode ter expirado. Pede outro em “Esqueci a senha”.';
+      erro.hidden = false;
+    }).finally(function () { btn.disabled = false; });
   });
 
   document.getElementById('btn-sair').addEventListener('click', function () {
