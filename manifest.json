@@ -1,7 +1,7 @@
 {
-  "name": "Cena Blumenau — lançamentos da cena de Blumenau",
+  "name": "Cena Blumenau — lançamentos da cena da região",
   "short_name": "Cena Blumenau",
-  "description": "Os lançamentos mais recentes dos produtores e DJs de Blumenau e região.",
+  "description": "Os lançamentos mais recentes dos produtores e DJs de Blumenau, Indaial, Timbó, Gaspar e região.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
