@@ -1,4 +1,4 @@
-// test-realtime-webhook.js — testes do Realtime, da presença, do retry
+// test-realtime-webhook.js — testes do Realtime, da do retry
 // do envio e da Edge Function de aviso.
 // Roda com: node test-realtime-webhook.js
 // Não toca no banco de produção: fetch e WebSocket são falsos, e a Edge
@@ -232,50 +232,6 @@ async function parteB() {
   ok(semWS === null, 'realtime: sem WebSocket disponível, resolve null');
 }
 
-/* ---------- parte C: presença da rádio ---------- */
-async function parteC() {
-  console.log('C. Presença — presencaRadio()');
-
-  resetStubs(); resetWS();
-  var contagens = [];
-  var handle = SB.presencaRadio(function (n) { contagens.push(n); },
-    { WebSocket: WSfalso, batimentoMs: 60000, esperasReconexaoMs: [5] });
-  ok(!!handle, 'presença: devolve o handle');
-  ok(/^radio-/.test(handle.chave), 'presença: chave anônima, sem identificar ninguém');
-  var ws = WSfalso.instancias[0];
-  ws.abrir();
-  var join = ws.enviadas.find(function (m) { return m.event === 'phx_join'; });
-  ok(!!join && join.topic === 'realtime:cena-radio', 'presença: entra no canal da rádio');
-  ok(join && join.payload.config.presence && join.payload.config.presence.key === handle.chave,
-    'presença: entra com a chave anônima no config');
-  ok(join && join.payload.access_token.indexOf('sb_publishable_') === 0,
-    'presença: usa a chave anon, sem login');
-
-  // Estado cheio com 3 ouvintes.
-  ws.receber({ topic: 'realtime:cena-radio', event: 'presence_state',
-    payload: { a1: { metas: [{ phx_ref: '1' }] }, a2: { metas: [{ phx_ref: '2' }] }, a3: { metas: [{ phx_ref: '3' }] } } });
-  ok(contagens[contagens.length - 1] === 3, 'presença: presence_state com 3 chaves conta 3');
-  // Entra mais um, sai um.
-  ws.receber({ topic: 'realtime:cena-radio', event: 'presence_diff',
-    payload: { joins: { a4: { metas: [{ phx_ref: '4' }] } }, leaves: {} } });
-  ok(contagens[contagens.length - 1] === 4, 'presença: join soma 1');
-  ws.receber({ topic: 'realtime:cena-radio', event: 'presence_diff',
-    payload: { joins: {}, leaves: { a1: { metas: [{ phx_ref: '1' }] } } } });
-  ok(contagens[contagens.length - 1] === 3, 'presença: leave tira 1');
-  // Estado vazio: ninguém ouvindo.
-  ws.receber({ topic: 'realtime:cena-radio', event: 'presence_state', payload: {} });
-  ok(contagens[contagens.length - 1] === 0, 'presença: estado vazio conta 0 (nunca inventa número)');
-
-  handle.desconectar();
-  ok(ws.readyState === 3, 'presença: desconectar fecha o socket');
-
-  // Sem WebSocket, resolve null.
-  var wsGlobal = global.WebSocket;
-  delete global.WebSocket;
-  ok(SB.presencaRadio(function () {}) === null, 'presença: sem WebSocket, devolve null');
-  global.WebSocket = wsGlobal;
-}
-
 /* ---------- parte D: Edge Function ---------- */
 function carregarFuncao(envMap) {
   var codigo = fs.readFileSync('./supabase/functions/notify-new-submission/index.ts', 'utf8');
@@ -415,13 +371,12 @@ function parteE() {
   ok(admin.indexOf('ao vivo') !== -1, 'admin: tem selo "ao vivo"');
   ok(admin.indexOf('desligarPendentesAoVivo') !== -1, 'admin: desliga a assinatura ao sair');
 
-  ok(index.indexOf('supabase-client.js') !== -1, 'index: carrega o supabase-client.js');
-  ok(index.indexOf('radio-ouvindo') !== -1, 'index: tem o contador de ouvintes na rádio');
-  ok(index.indexOf('entrarPresencaRadio') !== -1, 'index: entra na presença quando a rádio liga');
-  ok(index.indexOf('sairPresencaRadio') !== -1, 'index: sai da presença quando a rádio para');
+  ok(index.indexOf('supabase-client.js') === -1, 'index: nao carrega supabase-client.js sem uso na home');
+  ok(index.indexOf('radio-ouvindo') === -1, 'index: sem contador de ouvintes da radio removida');
+  ok(index.indexOf('radio.js') === -1, 'index: nao carrega radio.js');
 
   ok(cliente.indexOf('assinarPendentes') !== -1, 'cliente: exporta assinarPendentes');
-  ok(cliente.indexOf('presencaRadio') !== -1, 'cliente: exporta presencaRadio');
+  ok(cliente.indexOf('presencaRadio') === -1, 'cliente: sem presencaRadio da radio removida');
   ok(cliente.indexOf('enviarPublico') !== -1, 'cliente: enviarPublico com retry existe');
   ok(cliente.indexOf('sb_secret_') === -1, 'cliente: sem chave secreta no código');
 }
@@ -431,7 +386,6 @@ function parteE() {
   try {
     await parteA();
     await parteB();
-    await parteC();
     await parteD();
     parteE();
   } catch (e) {

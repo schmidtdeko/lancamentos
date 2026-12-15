@@ -285,11 +285,8 @@
   //     events e removal_requests na hora, sem recarregar a página.
   //     Entra com o token do usuário logado (admin): o RLS do Realtime
   //     é o mesmo do banco — anônimo não receberia os pendentes.
-  //   * presencaRadio(): conta quantos visitantes estão com a rádio
-  //     ligada agora. Entra com a chave anon (presença não lê tabela)
-  //     e só conta chaves anônimas — ninguém é identificado.
   //
-  // Se o Realtime cair, o painel e a rádio continuam funcionando com a
+  // Se o Realtime cair, o painel continua funcionando com a
   // leitura normal: o canal tenta reconectar 3 vezes (2 s, 5 s, 10 s)
   // e depois desiste em silêncio, sem erro na tela.
   var REALTIME_URL = SUPABASE_URL.replace(/^http/, 'ws') +
@@ -426,45 +423,6 @@
     });
   }
 
-  // Presença da rádio: quantas pessoas estão com a rádio ligada agora.
-  // Cada aba que liga a rádio vira uma chave anônima no canal; o
-  // servidor manda o estado cheio (presence_state) e as diferenças
-  // (presence_diff). `aoContar` recebe o número de ouvintes. A presença
-  // só é registrada depois que o visitante liga a rádio — nunca antes,
-  // nunca sozinha. Resolve null sem WebSocket. `opcoes` (só pros testes):
-  // { WebSocket, batimentoMs, esperasReconexaoMs, aoEstado }.
-  function presencaRadio(aoContar, opcoes) {
-    opcoes = opcoes || {};
-    var chave = 'radio-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    var estadoPresenca = {};
-    function contar() {
-      if (!aoContar) { return; }
-      try { aoContar(Object.keys(estadoPresenca).length); } catch (e) {}
-    }
-    var canal = criarCanalRealtime({
-      topico: 'realtime:cena-radio',
-      token: SUPABASE_PUBLISHABLE_KEY,
-      config: { presence: { key: chave } },
-      WebSocket: opcoes.WebSocket,
-      batimentoMs: opcoes.batimentoMs,
-      esperasReconexaoMs: opcoes.esperasReconexaoMs,
-      aoEstado: opcoes.aoEstado,
-      aoMensagem: function (evento, carga) {
-        if (evento === 'presence_state') {
-          estadoPresenca = carga || {};
-          contar();
-        } else if (evento === 'presence_diff') {
-          var c = carga || {};
-          Object.keys(c.joins || {}).forEach(function (k) { estadoPresenca[k] = c.joins[k]; });
-          Object.keys(c.leaves || {}).forEach(function (k) { delete estadoPresenca[k]; });
-          contar();
-        }
-      }
-    });
-    if (!canal) { return null; }
-    return { desconectar: canal.desconectar, conectado: canal.conectado, chave: chave };
-  }
-
   function listarEntrevistas() {
     return obterSessao().then(function (sessao) {
       if (!sessao) { throw new Error('Faça login para ver as entrevistas.'); }
@@ -507,7 +465,6 @@
     enviarPublico: enviarPublico,
     ping: ping,
     assinarPendentes: assinarPendentes,
-    presencaRadio: presencaRadio,
     listarEntrevistas: listarEntrevistas,
     salvarEntrevista: salvarEntrevista,
     criarEntrevista: criarEntrevista

@@ -56,36 +56,9 @@ player do SoundCloud já embutido na página (botão “Ouvir playlist da
 semana”). Não é criada nenhuma playlist no SoundCloud: é uma fila dentro
 da cena, e cada faixa continua sendo a original, no perfil do artista.
 
-## Rádio 24h da cena
+## Rádio removida da home
 
-A rádio é uma fila contínua dos lançamentos da cena, tocando faixa por
-faixa no player do SoundCloud já embutido no site — sem sair daqui, sem
-transmissão ao vivo e sem criar nenhuma playlist no SoundCloud. A fila é
-o catálogo inteiro, no rodízio de sempre (um artista por rodada, pra
-ninguém dominar a rádio); quando uma faixa termina, a próxima começa
-sozinha e, no fim da fila, volta ao início. O shuffle embaralha sem
-repetir nem perder faixa e, se estiver tocando, mantém a faixa atual.
-A fila é clicável: tocar num item pula direto pra ele.
-
-**Padrão DESLIGADO (regra do André):** abrir o site nunca toca nada
-sozinho. A rádio só começa quando o visitante aperta “Ligar a rádio”.
-A lógica da fila vive em `radio.js` (mesmo padrão UMD de `curadoria.js`,
-sem tocar em DOM); a página só toca depois de um clique, e o
-localStorage guarda só o índice da última faixa, para continuar de onde
-parou — nunca guarda “ligada”. A barra fixa inferior (`.nowbar`) foi
-estendida com anterior/próximo da rádio em vez de criar outra barra, e
-só aparece depois do primeiro play. Grade, playlist e rádio nunca tocam
-juntas: tocar num card ou na playlist para a rádio, e ligar a rádio
-para o resto.
-
-**Testes:** `node test-radio.js` (56 verificações: fila, loop, shuffle,
-ligar/desligar e persistência, mais verificações estáticas de que nada
-toca sem clique). **Sem validação visual no navegador** — vale abrir a
-home no desktop e no celular depois do merge e conferir a seção, os
-controles e a barra. Ressalva: se o shuffle for ligado com a rádio
-desligada, o ponto salvo (“continuar de onde parou”) passa a valer na
-ordem embaralhada — retoma uma faixa válida, mas não necessariamente a
-mesma de antes.
+A rádio 24h saiu da home em 15/12/2026, na atuação do Freebuff que compactou “Novos dessa semana” e colapsou a playlist. A home não carrega `radio.js` nem `supabase-client.js`; o cliente do Supabase continua só nas páginas que usam login/envio (`admin.html`, `enviar-evento.html` e `remover.html`).
 
 ## Notificação de lançamento novo (grátis)
 
@@ -471,11 +444,11 @@ falsos). Nenhum dado de teste foi criado no banco de produção: o insert
 real ficou para o André validar com o login dele, sem criar lixo (a chave
 anon não apaga nem recusa nada — de propósito).
 
-## Realtime — /admin ao vivo e presença na rádio
+## Realtime — /admin ao vivo
 
 O Realtime do Supabase (WebSocket, protocolo Phoenix) empurra mudanças pro
 site na hora, sem recarregar a página — tudo no plano Free, sem SDK, só com
-o `supabase-client.js` (ver `assinarPendentes()` e `presencaRadio()`).
+o `supabase-client.js` (ver `assinarPendentes()`).
 
 - **`/admin` ao vivo:** depois do login, o painel assina INSERT/UPDATE em
   `events` e `removal_requests`. Quando chega um envio novo (ou muda um
@@ -486,20 +459,13 @@ o `supabase-client.js` (ver `assinarPendentes()` e `presencaRadio()`).
   desiste em silêncio. A assinatura entra com o token do usuário logado:
   o RLS do Realtime é o mesmo do banco — anônimo não receberia os
   pendentes.
-- **Presença na rádio:** quando o visitante liga a rádio, a aba entra no
-  canal `realtime:cena-radio` com uma chave anônima e a seção mostra
-  "N ouvindo agora" (ou "só você ouvindo agora" quando é só ele). Quando
-  ninguém está ouvindo, o contador some — nunca inventa número. Ninguém é
-  identificado e nada é guardado: é só um contador, e a presença só existe
-  com a rádio ligada (ao parar, a aba sai do canal). Sem Realtime, o
-  contador some e a rádio toca normal.
 
 **Ativar (uma vez, no painel do Supabase):** o Realtime só empurra as
 tabelas que estão publicadas — roda o arquivo
 `supabase/migrations/20261208_realtime_e_webhook.sql` no SQL Editor (ele
 adiciona `events` e `removal_requests` à publicação `supabase_realtime`,
 sem erro se rodar duas vezes). Sem esse passo, o /admin continua por REST
-e a presença fica zerada.
+e o selo “ao vivo” não aparece.
 
 ## Webhook — aviso quando chega envio (Edge Function + Resend)
 
@@ -544,8 +510,8 @@ Resend (plano grátis, 100 e-mails/dia).
    Functions > notify-new-submission > Logs — e o e-mail na caixa de
    entrada.
 
-**Testes:** `node test-realtime-webhook.js` (69 verificações: retry do
-envio, Realtime e presença com WebSocket falso, Edge Function com Deno e
+**Testes:** `node test-realtime-webhook.js` (retry do
+envio, Realtime do admin com WebSocket falso, Edge Function com Deno e
 Resend falsos, e as mensagens honestas do fallback). Tudo sem tocar no
 banco de produção e sem enviar e-mail de verdade.
 
@@ -592,7 +558,7 @@ gerador segue só com `artistas.txt`.
 | `admin.html` | Painel de dados + login e aprovações via Supabase (não entra no sitemap — ver seção) |
 | `supabase-client.js` | Cliente do Supabase (PostgREST + Auth + Realtime, sem SDK) — chave publishable, pública por design; nunca a service_role; envio com retry pra acordar o projeto frio |
 | `test-supabase-ligacao.js` | Teste da ligação: `node test-supabase-ligacao.js` |
-| `test-realtime-webhook.js` | Teste do Realtime, presença, retry e Edge Function: `node test-realtime-webhook.js` |
+| `test-realtime-webhook.js` | Teste do Realtime do admin, retry e Edge Function: `node test-realtime-webhook.js` |
 | `supabase/functions/notify-new-submission/index.ts` | Edge Function que avisa por e-mail quando chega envio (Resend; modo seco sem secrets) |
 | `supabase/migrations/20261208_realtime_e_webhook.sql` | Publica `events` e `removal_requests` no Realtime (rodar uma vez no SQL Editor) |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
