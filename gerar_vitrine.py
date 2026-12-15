@@ -42,7 +42,8 @@ URL_DA_PLANILHA_EVENTOS = f"https://docs.google.com/spreadsheets/d/{PLANILHA_EVE
 # nem se alguem inscrever o perfil de novo no formulario/planilha.
 # Chave no formato de normalizar(): sem "https://", minusculo.
 # DK — https://soundcloud.com/dksoundresearch — removido a pedido do artista em 04/12/2026.
-PERFIS_EXCLUIDOS = {"soundcloud.com/dksoundresearch"}
+# b0n — https://soundcloud.com/b0nmusiq — removido a pedido em 15/12/2026.
+PERFIS_EXCLUIDOS = {"soundcloud.com/dksoundresearch", "soundcloud.com/b0nmusiq"}
 
 # Lista fixa versionada no repo. As inscricoes do formulario entram somadas a ela.
 ARQUIVO_BASE = "artistas.txt"
