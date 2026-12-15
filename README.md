@@ -259,6 +259,37 @@ no GitHub Actions quando há envio aguardando.
 >    contagem fica desligada e o `status.json` nem ganha o campo — o
 >    formulário de eventos já funciona e os envios já chegam.
 
+## Mapa da cena: casas, coletivos e circuitos
+
+Três páginas estáticas de conteúdo que dura, ligadas no menu da home:
+
+| Página | O quê |
+| --- | --- |
+| `casas.html` | As casas e espaços acompanhados, agrupados pelo jeito que entram na agenda (sempre / só rolê eletrônico / só com seleção da curadoria), em ordem alfabética dentro de cada grupo — nenhuma casa é "a oficial" e não há parceria firmada com nenhuma. |
+| `coletivos.html` | Coletivos, labels e produtoras locais, visitantes de 2026 e memória histórica. |
+| `circuitos.html` | Os circuitos da cidade (underground, hard techno, bass, sunset, club popular, psy, dance nostálgico), a circulação regional e a linha do tempo recente. |
+
+Regras do conteúdo:
+
+- **Só fato com fonte:** cada casa/coletivo linka a fonte pública (página de
+  ingresso, perfil da casa, mídia) do que afirma. O que não foi confirmado
+  aparece como **lacuna** declarada na própria página — nunca preenchido
+  com chute, número de público inventado ou post antigo tratado como atual.
+- **Curadoria vale aqui também:** casa com status `nao_divulgar` em
+  `casas.json` não aparece em nenhuma das três páginas, e as demais aparecem
+  no grupo do seu status. Casa fora do `casas.json` não entra em `casas.html`.
+- **Sem nomes internos** nas páginas: detalhe técnico fica neste README.
+- As três páginas estão na lista fixa de `gravar_arquivos_de_busca()` em
+  `gerar_vitrine.py`, senão a coleta diária reescreveria o `sitemap.xml`
+  sem elas.
+- **Teste:** `node test_conteudo.js` — confere que as páginas existem, têm
+  meta/canonical/OG, linkam entre si e pra home, estão no sitemap e no
+  gerador, que toda casa liberada de `casas.json` está em `casas.html` e
+  que nenhuma casa bloqueada aparece.
+
+Pra atualizar: edita o HTML da página (é estático, sem build), mantém a
+fonte linkada junto de cada afirmação nova e roda `node test_conteudo.js`.
+
 ## Entrar na cena
 
 > **Remoção a pedido do artista:** um perfil pode ser removido da cena
@@ -553,6 +584,8 @@ gerador segue só com `artistas.txt`.
 | `eventos.json` | Eventos reais e verificados da agenda (só casas liberadas) |
 | `curadoria.js` | Top 10, playlist da semana e filtro da agenda (navegador + Node) |
 | `test_curadoria.js` | Teste da curadoria: `node test_curadoria.js` |
+| `casas.html`, `coletivos.html`, `circuitos.html` | Mapa da cena: conteúdo estático com fonte e lacuna declarada (ver seção) |
+| `test_conteudo.js` | Teste do mapa da cena: `node test_conteudo.js` |
 | `status.json` | Carimbo da última coleta |
 | `historico.json` | Histórico das coletas com novidade |
 | `saude.html` | Página de estado da coleta |
