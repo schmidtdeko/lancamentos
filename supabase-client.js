@@ -220,56 +220,6 @@
     });
   }
 
-  /* Leitura pública da agenda: só eventos aprovados e só as colunas que
-     podem aparecer no site — `contact` fica de fora de propósito, mesmo
-     a policy de RLS liberando a linha aprovada inteira. Se a coluna
-     `eletronico` ainda não existir no banco (migration pendente), a
-     primeira leitura falha com 400 e repetimos sem ela: a agenda segue
-     funcionando, só que casa "só eletrônico" não libera evento aprovado
-     até a coluna existir e o admin marcar. */
-  var COLUNAS_EVENTO_PUBLICO =
-    'id,venue,address,title,event_date,start_time,end_time,lineup,ticket_url,status';
-  function listarEventosAprovados() {
-    var filtro = '&status=eq.aprovado&order=event_date.asc,start_time.asc';
-    return requisicao(
-      '/rest/v1/events?select=' + COLUNAS_EVENTO_PUBLICO + ',eletronico' + filtro,
-      { method: 'GET' }
-    ).catch(function (erro) {
-      if (!erro || erro.status !== 400) { throw erro; }
-      return requisicao(
-        '/rest/v1/events?select=' + COLUNAS_EVENTO_PUBLICO + filtro,
-        { method: 'GET' }
-      );
-    });
-  }
-
-  /* Aprovar evento gravando junto a marca de rolê eletrônico que o admin
-     conferiu no painel. Sem a coluna no banco ainda, aprova só o status
-     e avisa quem chamou (`semColunaEletronico`) — aprovar não pode
-     quebrar por causa da migration pendente. */
-  function aprovarEvento(id, eletronico) {
-    return obterSessao().then(function (sessao) {
-      if (!sessao) { throw new Error('Faça login para aprovar.'); }
-      var caminho = '/rest/v1/events?id=eq.' + encodeURIComponent(id);
-      return requisicao(caminho, {
-        method: 'PATCH',
-        body: { status: 'aprovado', eletronico: eletronico === true },
-        prefer: 'return=representation'
-      }, sessao.access_token).then(function (linhas) {
-        return { linhas: linhas, semColunaEletronico: false };
-      }).catch(function (erro) {
-        if (!erro || erro.status !== 400) { throw erro; }
-        return requisicao(caminho, {
-          method: 'PATCH',
-          body: { status: 'aprovado' },
-          prefer: 'return=representation'
-        }, sessao.access_token).then(function (linhas) {
-          return { linhas: linhas, semColunaEletronico: true };
-        });
-      });
-    });
-  }
-
   // Envio público (sem login): vale para events, removal_requests e votes.
   // O RLS só aceita o insert se vier como pendente — por isso o status vai
   // no corpo. O projeto Free acorda devagar depois de parado (o primeiro
@@ -335,8 +285,11 @@
   //     events e removal_requests na hora, sem recarregar a página.
   //     Entra com o token do usuário logado (admin): o RLS do Realtime
   //     é o mesmo do banco — anônimo não receberia os pendentes.
+  //   * presencaRadio(): conta quantos visitantes estão com a rádio
+  //     ligada agora. Entra com a chave anon (presença não lê tabela)
+  //     e só conta chaves anônimas — ninguém é identificado.
   //
-  // Se o Realtime cair, o painel continua funcionando com a
+  // Se o Realtime cair, o painel e a rádio continuam funcionando com a
   // leitura normal: o canal tenta reconectar 3 vezes (2 s, 5 s, 10 s)
   // e depois desiste em silêncio, sem erro na tela.
   var REALTIME_URL = SUPABASE_URL.replace(/^http/, 'ws') +
@@ -473,6 +426,45 @@
     });
   }
 
+  // Presença da rádio: quantas pessoas estão com a rádio ligada agora.
+  // Cada aba que liga a rádio vira uma chave anônima no canal; o
+  // servidor manda o estado cheio (presence_state) e as diferenças
+  // (presence_diff). `aoContar` recebe o número de ouvintes. A presença
+  // só é registrada depois que o visitante liga a rádio — nunca antes,
+  // nunca sozinha. Resolve null sem WebSocket. `opcoes` (só pros testes):
+  // { WebSocket, batimentoMs, esperasReconexaoMs, aoEstado }.
+  function presencaRadio(aoContar, opcoes) {
+    opcoes = opcoes || {};
+    var chave = 'radio-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    var estadoPresenca = {};
+    function contar() {
+      if (!aoContar) { return; }
+      try { aoContar(Object.keys(estadoPresenca).length); } catch (e) {}
+    }
+    var canal = criarCanalRealtime({
+      topico: 'realtime:cena-radio',
+      token: SUPABASE_PUBLISHABLE_KEY,
+      config: { presence: { key: chave } },
+      WebSocket: opcoes.WebSocket,
+      batimentoMs: opcoes.batimentoMs,
+      esperasReconexaoMs: opcoes.esperasReconexaoMs,
+      aoEstado: opcoes.aoEstado,
+      aoMensagem: function (evento, carga) {
+        if (evento === 'presence_state') {
+          estadoPresenca = carga || {};
+          contar();
+        } else if (evento === 'presence_diff') {
+          var c = carga || {};
+          Object.keys(c.joins || {}).forEach(function (k) { estadoPresenca[k] = c.joins[k]; });
+          Object.keys(c.leaves || {}).forEach(function (k) { delete estadoPresenca[k]; });
+          contar();
+        }
+      }
+    });
+    if (!canal) { return null; }
+    return { desconectar: canal.desconectar, conectado: canal.conectado, chave: chave };
+  }
+
   function listarEntrevistas() {
     return obterSessao().then(function (sessao) {
       if (!sessao) { throw new Error('Faça login para ver as entrevistas.'); }
@@ -504,6 +496,35 @@
     });
   }
 
+  /* Caixa de curadoria: respostas do André no /admin para processar
+     depois (capacidade de casa, cidade-base, identidade, pauta). Só
+     admin, pela RLS da tabela notas_curadoria. */
+  function listarNotasCuradoria() {
+    return obterSessao().then(function (sessao) {
+      if (!sessao) { throw new Error('Faça login para ver as notas.'); }
+      return requisicao('/rest/v1/notas_curadoria?select=*&order=created_at.desc',
+        { method: 'GET' }, sessao.access_token);
+    });
+  }
+  function salvarNotaCuradoria(campos) {
+    return obterSessao().then(function (sessao) {
+      if (!sessao) { throw new Error('Faça login para salvar a nota.'); }
+      return requisicao('/rest/v1/notas_curadoria', {
+        method: 'POST', body: campos, prefer: 'return=representation'
+      }, sessao.access_token);
+    });
+  }
+  function marcarNotaProcessada(id) {
+    return obterSessao().then(function (sessao) {
+      if (!sessao) { throw new Error('Faça login para atualizar a nota.'); }
+      return requisicao('/rest/v1/notas_curadoria?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        body: { status: 'processado', updated_at: new Date().toISOString() },
+        prefer: 'return=representation'
+      }, sessao.access_token);
+    });
+  }
+
   return {
     SUPABASE_URL: SUPABASE_URL,
     entrar: entrar,
@@ -512,13 +533,15 @@
     souAdmin: souAdmin,
     listarPendentes: listarPendentes,
     mudarStatus: mudarStatus,
-    listarEventosAprovados: listarEventosAprovados,
-    aprovarEvento: aprovarEvento,
     enviarPublico: enviarPublico,
     ping: ping,
     assinarPendentes: assinarPendentes,
+    presencaRadio: presencaRadio,
     listarEntrevistas: listarEntrevistas,
     salvarEntrevista: salvarEntrevista,
-    criarEntrevista: criarEntrevista
+    criarEntrevista: criarEntrevista,
+    listarNotasCuradoria: listarNotasCuradoria,
+    salvarNotaCuradoria: salvarNotaCuradoria,
+    marcarNotaProcessada: marcarNotaProcessada
   };
 });

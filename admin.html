@@ -165,8 +165,6 @@
   .aprovacao p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
   .aprovacao p b{color:var(--text);font-weight:500}
   .aprovacao .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-  .aprovacao .marca-eletronico{display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--muted);font-size:13.5px;cursor:pointer}
-  .aprovacao .marca-eletronico input{margin-top:2px}
   .aprovacao .privado{font-family:var(--font-mono);font-size:11px;color:var(--alerta);letter-spacing:.06em;text-transform:uppercase}
 
   .editor{border:1px solid var(--line);background:var(--surface);padding:16px 18px;margin-top:12px}
@@ -294,6 +292,30 @@
         <p class="erro" id="entrevista-erro" role="alert" hidden></p>
         <p class="ok-msg" id="entrevista-ok" role="status" hidden></p>
       </form>
+    </div>
+  </div>
+
+  <div id="sec-curadoria" hidden>
+    <h2>Caixa de curadoria — responde aqui, eu processo depois</h2>
+    <div class="editor">
+      <p style="margin:0;color:var(--muted);font-size:13px">Pontos abertos do mapa da cena. Responde o que for descobrindo — capacidade de casa, cidade-base de artista, identidade, pauta — com a fonte quando tiver. Salva no Supabase (só admin lê); se a tabela ainda não existir, fica neste navegador e dá pra exportar o arquivo <code>curadoria-respostas.md</code> e me mandar.</p>
+      <form id="form-curadoria" novalidate>
+        <label for="cur-ponto">Ponto aberto</label>
+        <select class="campo" id="cur-ponto"></select>
+        <label for="cur-resposta">Tua resposta / descoberta</label>
+        <textarea class="campo" id="cur-resposta" placeholder="Ex.: DOCK cabe umas 300 pessoas na pista; ouvi do produtor na festa X"></textarea>
+        <label for="cur-fonte">Fonte (link, quem falou, onde viu — opcional)</label>
+        <input class="campo" id="cur-fonte" type="text" autocomplete="off" placeholder="link ou 'ouvi de fulano em tal festa'">
+        <div>
+          <button class="btn" type="submit" id="btn-salvar-curadoria">Salvar resposta</button>
+          <button class="btn btn-fantasma" type="button" id="btn-exportar-curadoria">Exportar curadoria-respostas.md</button>
+        </div>
+        <p class="erro" id="curadoria-erro" role="alert" hidden></p>
+        <p class="ok-msg" id="curadoria-ok" role="status" hidden></p>
+      </form>
+      <div class="aprovacao" id="lista-curadoria" style="margin-top:14px">
+        <div class="vazio">Nenhuma resposta salva ainda.</div>
+      </div>
     </div>
   </div>
 
@@ -549,6 +571,7 @@
   var loginLogado = document.getElementById('login-logado');
   var secAprovacao = document.getElementById('sec-aprovacao');
   var secEntrevistas = document.getElementById('sec-entrevistas');
+  var secCuradoria = document.getElementById('sec-curadoria');
 
   function mostrarLoginErro(msg) {
     loginErro.textContent = msg;
@@ -582,13 +605,9 @@
       if (item.contact) {
         corpo += '<p><span class="privado">só você vê</span> Contato: ' + esc(item.contact) + '</p>';
       }
-      var marcaEletronico = tipo === 'events'
-        ? '<label class="marca-eletronico"><input type="checkbox" data-eletronico> ' +
-          'É rolê eletrônico (exigido pra Don, Balbúrdia/Prainha, Biergarten e Cafundó entrarem na agenda)</label>'
-        : '';
       return '<div data-id="' + item.id + '">' +
         '<div class="cab"><b>' + (tipo === 'events' ? 'Evento' : 'Remoção') + ' #' + item.id + '</b>' +
-        '<span>' + quando + '</span></div>' + corpo + marcaEletronico +
+        '<span>' + quando + '</span></div>' + corpo +
         '<div class="acoes">' +
         '<button type="button" class="btn btn-mini" data-acao="aprovar">Aprovar</button>' +
         '<button type="button" class="btn btn-mini btn-recusar" data-acao="recusar">Recusar</button>' +
@@ -622,22 +641,8 @@
     var status = botao.getAttribute('data-acao') === 'aprovar' ? 'aprovado' : 'recusado';
     botao.disabled = true;
     botao.textContent = status === 'aprovado' ? 'Aprovando…' : 'Recusando…';
-    /* Aprovar evento publica na agenda (a aprovacao e a selecao do
-       admin) e grava a marca de eletronico conferida no card. */
-    var caixaEletronico = card.querySelector
-      ? card.querySelector('[data-eletronico]') : null;
-    var promessa = (tabela === 'events' && status === 'aprovado' && SB.aprovarEvento)
-      ? SB.aprovarEvento(card.getAttribute('data-id'),
-          !!(caixaEletronico && caixaEletronico.checked))
-      : SB.mudarStatus(tabela, card.getAttribute('data-id'), status);
-    promessa.then(function (resultado) {
+    SB.mudarStatus(tabela, card.getAttribute('data-id'), status).then(function () {
       carregarAprovacoes();
-      if (resultado && resultado.semColunaEletronico) {
-        alert('Evento aprovado e já entra na agenda se a casa for liberada ' +
-          'ou de seleção do admin. A marca de eletrônico ainda não gravou: ' +
-          'falta rodar a migration supabase/migrations/20261214_eventos_eletronico.sql ' +
-          'no SQL Editor do Supabase. Casa "só eletrônico" só libera depois disso.');
-      }
     }).catch(function (e) {
       botao.disabled = false;
       botao.textContent = status === 'aprovado' ? 'Aprovar' : 'Recusar';
@@ -782,6 +787,99 @@
     });
   });
 
+
+  /* ---------- caixa de curadoria ---------- */
+  var PONTOS_CURADORIA = [
+    ['Capacidade das casas', 'Capacidade (pessoas) de DOCK, Inferno, Outro Lado 111/Rua do Som, Alpone, Don, Vitrine 528, Triad, Matahari ou outra casa — uma por resposta, com fonte se tiver.'],
+    ['Cidade-base de artista', 'Cidade-base de artista da cena (Blumenau, Indaial, Timbó, Gaspar ou outra) — quem, onde mora/toca e como você sabe.'],
+    ['Identidades abertas', 'MSR/Mosr./Moser, TAVARES/Rafael Tavares, HOLZ²/Holz, Walter/Gabriel Walter Iles: quem é quem, sem chute.'],
+    ['Formação e open decks', 'Escola, curso, open decks ou mentoria de DJ/produção na região: onde, quando, quem organiza.'],
+    ['Agenda jan–mar/2027', 'Festa anunciada ou confirmada de janeiro a março de 2027 na região: casa, data, lineup e link.'],
+    ['Casas da região', 'Casa/espaço de Indaial, Timbó, Gaspar, Brusque ou Pomerode que vale acompanhar: nome, cidade, circuito.'],
+    ['Coletivos e labels', 'Coletivo/label novo ou mudança nos existentes: quem faz, cidade, última festa.'],
+    ['Preços e lotes', 'Preço/lote real de festa recente ou próxima, com casa e data — pra calibrar a faixa de preços do mapa.'],
+    ['Entrevistas', 'Quem entrevistar, quem topou, quem respondeu — e qualquer resposta que chegue fora do painel.'],
+    ['Outro ponto', 'Qualquer informação interessante da cena que você descobrir e queira que eu agregue.']
+  ];
+  var notasCuradoria = [];
+  function notasLocais() {
+    try { return JSON.parse(localStorage.getItem('cena-curadoria-notas') || '[]'); } catch (e) { return []; }
+  }
+  function guardarNotasLocais(notas) {
+    try { localStorage.setItem('cena-curadoria-notas', JSON.stringify(notas)); } catch (e) {}
+  }
+  function renderCuradoria() {
+    var el = document.getElementById('lista-curadoria');
+    if (!notasCuradoria.length) { el.innerHTML = '<div class="vazio">Nenhuma resposta salva ainda.</div>'; return; }
+    el.innerHTML = notasCuradoria.map(function (n) {
+      return '<div class="card"><p><b>' + esc(n.topico) + '</b> · ' + esc(n.status || 'pendente') +
+        (n.created_at ? ' · ' + dataHoraBR(n.created_at) : ' · neste navegador') + '</p>' +
+        '<p>' + esc(n.resposta) + '</p>' +
+        (n.fonte ? '<p>Fonte: ' + esc(n.fonte) + '</p>' : '') + '</div>';
+    }).join('');
+  }
+  function carregarCuradoria() {
+    var sel = document.getElementById('cur-ponto');
+    if (!sel.options || !sel.options.length) {
+      sel.innerHTML = PONTOS_CURADORIA.map(function (p, i) {
+        return '<option value="' + i + '">' + esc(p[0]) + ' — ' + esc(p[1]) + '</option>';
+      }).join('');
+    }
+    notasCuradoria = notasLocais();
+    renderCuradoria();
+    if (!SB || !SB.listarNotasCuradoria) { return; }
+    SB.listarNotasCuradoria().then(function (linhas) {
+      if (Array.isArray(linhas) && linhas.length) { notasCuradoria = linhas; renderCuradoria(); }
+    }).catch(function () { /* tabela ainda nao criada: fica o local */ });
+  }
+  document.getElementById('form-curadoria').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var erro = document.getElementById('curadoria-erro');
+    var ok = document.getElementById('curadoria-ok');
+    erro.hidden = true; ok.hidden = true;
+    var ponto = PONTOS_CURADORIA[Number(document.getElementById('cur-ponto').value)] || PONTOS_CURADORIA[0];
+    var resposta = document.getElementById('cur-resposta').value.trim();
+    var fonte = document.getElementById('cur-fonte').value.trim();
+    if (!resposta) { erro.textContent = 'Escreve a resposta antes de salvar.'; erro.hidden = false; return; }
+    var nota = { topico: ponto[0], pergunta: ponto[1], resposta: resposta, fonte: fonte || null, status: 'pendente' };
+    var btn = document.getElementById('btn-salvar-curadoria');
+    btn.disabled = true;
+    function salvoLocal(msg) {
+      var locais = notasLocais(); locais.unshift(Object.assign({ created_at: new Date().toISOString() }, nota));
+      guardarNotasLocais(locais); notasCuradoria = locais; renderCuradoria();
+      ok.textContent = msg; ok.hidden = false;
+      document.getElementById('cur-resposta').value = '';
+      document.getElementById('cur-fonte').value = '';
+    }
+    if (!SB || !SB.salvarNotaCuradoria) { salvoLocal('Salvo neste navegador. Exporta o arquivo e me manda.'); btn.disabled = false; return; }
+    SB.salvarNotaCuradoria(nota).then(function () {
+      ok.textContent = 'Salvo no Supabase. Eu processo a partir daqui/exportação.';
+      ok.hidden = false;
+      document.getElementById('cur-resposta').value = '';
+      document.getElementById('cur-fonte').value = '';
+      carregarCuradoria();
+    }).catch(function () {
+      salvoLocal('Tabela ainda não existe no Supabase — salvei neste navegador. Roda a migration 20261215_notas_curadoria.sql ou exporta o arquivo e me manda.');
+    }).finally(function () { btn.disabled = false; });
+  });
+  document.getElementById('btn-exportar-curadoria').addEventListener('click', function () {
+    var linhas = ['# Caixa de curadoria — respostas do André', ''];
+    notasCuradoria.forEach(function (n) {
+      linhas.push('## ' + n.topico + ' (' + (n.status || 'pendente') + ')');
+      linhas.push('Pergunta: ' + (n.pergunta || ''));
+      linhas.push('Resposta: ' + n.resposta);
+      if (n.fonte) { linhas.push('Fonte: ' + n.fonte); }
+      if (n.created_at) { linhas.push('Quando: ' + n.created_at); }
+      linhas.push('');
+    });
+    var blob = new Blob([linhas.join('\n')], { type: 'text/markdown' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'curadoria-respostas.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
   /* ---------- sessão ---------- */
   function atualizarLogin() {
     if (!SB) {
@@ -794,6 +892,7 @@
         loginLogado.hidden = true;
         secAprovacao.hidden = true;
         secEntrevistas.hidden = true;
+        secCuradoria.hidden = true;
         desligarPendentesAoVivo();
         return;
       }
@@ -805,6 +904,7 @@
           document.getElementById('login-usuario').textContent = sessao.user.email || '';
           secAprovacao.hidden = true;
           secEntrevistas.hidden = true;
+        secCuradoria.hidden = true;
           desligarPendentesAoVivo();
           return;
         }
@@ -814,7 +914,9 @@
         document.getElementById('login-usuario').textContent = sessao.user.email || '';
         secAprovacao.hidden = false;
         secEntrevistas.hidden = false;
+        secCuradoria.hidden = false;
         carregarAprovacoes();
+        carregarCuradoria();
         carregarEntrevistas();
         assinarPendentesAoVivo();
       });
@@ -823,6 +925,7 @@
       loginLogado.hidden = true;
       secAprovacao.hidden = true;
       secEntrevistas.hidden = true;
+        secCuradoria.hidden = true;
       desligarPendentesAoVivo();
     });
   }
