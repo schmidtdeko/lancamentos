@@ -371,7 +371,7 @@ function parteE() {
   ok(admin.indexOf('ao vivo') !== -1, 'admin: tem selo "ao vivo"');
   ok(admin.indexOf('desligarPendentesAoVivo') !== -1, 'admin: desliga a assinatura ao sair');
 
-  ok(index.indexOf('supabase-client.js') === -1, 'index: nao carrega supabase-client.js sem uso na home');
+  ok(index.indexOf('supabase-client.js') !== -1, 'index: carrega supabase-client.js para a ponte admin-agenda');
   ok(index.indexOf('radio-ouvindo') === -1, 'index: sem contador de ouvintes da radio removida');
   ok(index.indexOf('radio.js') === -1, 'index: nao carrega radio.js');
 
