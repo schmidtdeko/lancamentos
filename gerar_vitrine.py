@@ -3,8 +3,10 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 import time
+import unicodedata
 import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import quote
@@ -52,6 +54,9 @@ SAIDA = "vitrine.json"
 
 # Endereco publico do site (dominio proprio).
 SITE_URL = "https://cenablumenau.com.br/"
+
+# Pasta das paginas estaticas por artista (artista/<slug>/index.html).
+DIR_ARTISTAS = "artista"
 
 # Quando/como a coleta rodou, para a pagina poder dizer "varrida ha 2 horas"
 # em vez de deixar o visitante achar que o site travou.
@@ -487,9 +492,40 @@ def duracao_iso(ms):
     return dur
 
 
-def url_artista(nome):
-    """URL da pagina de perfil do artista (query param, como a pagina le)."""
-    return SITE_URL + "artista.html?artista=" + quote(nome, safe="")
+def slug_artista(nome):
+    """Slug deterministico do nome do artista para /artista/<slug>/.
+
+    Minusculas, sem acento, qualquer sequencia fora de [a-z0-9] vira um
+    hifen, sem hifen nas pontas. Nao usa o slug do SoundCloud.
+    """
+    base = unicodedata.normalize("NFKD", nome or "")
+    base = "".join(c for c in base if not unicodedata.combining(c))
+    base = re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")
+    return base or "artista"
+
+
+def slugs_de_artistas(nomes):
+    """Mapa nome -> slug. Colisao ganha sufixo numerico (-2, -3, ...) em
+    ordem alfabetica do nome, sempre o mesmo resultado para a mesma lista."""
+    resultado, usados, lista = {}, set(), []
+    for nome in nomes:
+        if nome not in lista:
+            lista.append(nome)
+    for nome in sorted(lista, key=lambda n: (n.casefold(), n)):
+        base = slug_artista(nome)
+        slug, n = base, 2
+        while slug in usados:
+            slug = f"{base}-{n}"
+            n += 1
+        usados.add(slug)
+        resultado[nome] = slug
+    return resultado
+
+
+def url_artista(nome, slugs=None):
+    """URL publica da pagina estatica do artista: /artista/<slug>/."""
+    slug = (slugs or {}).get(nome) or slug_artista(nome)
+    return SITE_URL + "artista/" + slug + "/"
 
 
 def gerar_json_ld(vitrine):
@@ -502,13 +538,14 @@ def gerar_json_ld(vitrine):
     for item in sorted(vitrine, key=lambda x: x["data"], reverse=True):
         por_artista.setdefault(item["artista"], []).append(item)
 
+    slugs = slugs_de_artistas(list(por_artista))
     grafo = []
     for nome, faixas in sorted(por_artista.items(), key=lambda kv: kv[0].lower()):
         representante = faixas[0]
         grupo = {
             "@type": "MusicGroup",
             "name": nome,
-            "url": url_artista(nome),
+            "url": url_artista(nome, slugs),
         }
         if representante.get("perfil"):
             grupo["sameAs"] = [representante["perfil"]]
@@ -556,6 +593,7 @@ def injetar_no_html(vitrine):
         pagina = f.read()
 
     e = html.escape
+    slugs = slugs_de_artistas([item["artista"] for item in vitrine])
 
     roster = []
     for item in _por_artista_ordenado(vitrine):
@@ -567,7 +605,7 @@ def injetar_no_html(vitrine):
         foto = (f'<img class="avatar" src="{avatar}" alt="Foto de {nome}" loading="lazy" decoding="async">'
                 if avatar else f'<span class="avatar avatar-vazio">{inicial}</span>')
         roster.append(
-            f'<li><a class="roster-item" href="{e(url_artista(item["artista"]))}" '
+            f'<li><a class="roster-item" href="{e(url_artista(item["artista"], slugs))}" '
             f'data-artista="{nome}" data-soundcloud="{perfil}">{foto}<span>{nome}</span></a></li>'
         )
 
@@ -589,13 +627,427 @@ def injetar_no_html(vitrine):
         f.write(pagina)
 
 
+MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun",
+                "jul", "ago", "set", "out", "nov", "dez"]
+
+CSS_PAGINA_ARTISTA = """
+  :root{
+    --bg:#000000;--bg-2:#0a0a0a;--surface:#111111;--surface-2:#181818;
+    --line:rgba(255,255,255,.14);--line-2:rgba(255,255,255,.30);
+    --text:#f0f0f0;--muted:#a3a3ad;--muted-2:#8a8a96;
+    --accent:#ff6a13;--accent-soft:rgba(255,106,19,.13);--accent-text:#ffb083;
+    --radius:3px;--maxw:1240px;
+    --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --ease:cubic-bezier(.2,.7,.3,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-display);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:#000}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;
+    font-size:16px;white-space:nowrap;flex:0 0 auto}
+  .brand-mark{width:30px;height:30px;background:var(--accent);color:#000;display:grid;
+    place-items:center;font-size:17px;font-weight:700;border-radius:2px}
+  .nav-links{display:flex;align-items:center;gap:18px;overflow-x:auto;scrollbar-width:none;
+    flex:1;min-width:0}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-link{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);
+    white-space:nowrap;padding:6px 0}
+  .nav-link:hover{color:var(--text)}
+  @media (max-width:720px){.nav-in{gap:12px}.nav .btn{padding:10px 14px;font-size:13px}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line-2);background:var(--surface);padding:11px 18px;
+    border-radius:2px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+  .btn:hover{background:var(--surface-2);border-color:var(--text)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
+  .btn-primary:hover{background:#ff7d33;border-color:#ff7d33}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  .kicker{margin:0 0 8px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .section{padding:48px 0}
+  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:24px}
+  .section-head h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;
+    letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+  .section-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+  .rule{flex:1;height:1px;background:var(--line);margin-bottom:9px}
+  .perfil{padding:48px 0 8px}
+  .perfil-head{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:start}
+  @media (max-width:640px){.perfil-head{grid-template-columns:1fr;gap:18px}}
+  .perfil-avatar{width:150px;height:150px;border-radius:3px;object-fit:cover;
+    border:1px solid var(--line-2);background:#16161d}
+  .perfil-avatar-vazio{width:150px;height:150px;border-radius:3px;display:grid;
+    place-items:center;font-size:4rem;font-weight:700;background:#1d1d27;
+    border:1px solid var(--line-2)}
+  .perfil-nome{margin:6px 0 0;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;
+    letter-spacing:-.03em;line-height:1;text-transform:uppercase}
+  .perfil-sub{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:60ch}
+  .perfil-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .generos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none;padding:0}
+  .generos li{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;
+    border:1px solid var(--line-2);border-radius:2px;padding:6px 10px;color:var(--muted);
+    background:var(--surface)}
+  .stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:34px;padding-top:24px;
+    border-top:1px solid var(--line)}
+  .stat{min-width:132px}
+  .stat b{display:block;font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:700;
+    letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat i{font-style:normal;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:var(--surface);display:flex;flex-direction:column}
+  .card:hover{border-color:var(--accent)}
+  .art{position:relative;aspect-ratio:1;background:#16161d;overflow:hidden}
+  .art img{width:100%;height:100%;object-fit:cover}
+  .art-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#16161d,#1d1d27);color:var(--accent)}
+  .art-fallback b{font-size:3.2rem;font-weight:700;line-height:1;letter-spacing:-.04em}
+  .card-body{padding:16px;display:flex;flex-direction:column;flex:1}
+  .card-title{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+  .card-title a:hover{color:var(--accent-text)}
+  .card-date{margin:6px 0 0;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .card-link{margin-top:auto;padding-top:14px;font-family:var(--font-mono);font-size:12.5px;
+    color:var(--muted);border-bottom:1px solid transparent;align-self:flex-start}
+  .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+  .outros a{display:inline-flex;padding:9px 14px;border:1px solid var(--line);border-radius:2px;
+    background:var(--surface);font-size:14px;font-weight:700}
+  .outros a:hover{border-color:var(--accent);background:var(--surface-2)}
+  .footer{border-top:1px solid var(--line);margin-top:52px;padding:30px 0 46px;
+    color:var(--muted-2);font-size:13px}
+  .footer-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .footer a{color:var(--muted);border-bottom:1px solid transparent}
+  .footer a:hover{color:var(--text);border-color:var(--accent)}
+"""
+
+
+def _data_curta(data):
+    """'2026-11-25' -> '25 nov 2026' (mesmo formato do artista.html)."""
+    try:
+        a, m, d = str(data).split("-")
+        return f"{int(d)} {MESES_CURTOS[int(m) - 1]} {a}"
+    except Exception:
+        return str(data or "")
+
+
+def _duracao_mmss(ms):
+    """Milissegundos -> 'm:ss' ou 'h:mm:ss' (mesmo formato do artista.html)."""
+    try:
+        s = round(int(ms or 0) / 1000)
+    except Exception:
+        return ""
+    if s <= 0:
+        return ""
+    h, r = divmod(s, 3600)
+    m, seg = divmod(r, 60)
+    return f"{h}:{m:02d}:{seg:02d}" if h > 0 else f"{m}:{seg:02d}"
+
+
+def _artistas_com_paginas(vitrine):
+    """Agrupa as faixas por artista, por data mais recente primeiro.
+
+    Exclui qualquer perfil de PERFIS_EXCLUIDOS (DK, b0n) e faixa sem URL.
+    """
+    por_artista = {}
+    for item in vitrine:
+        if not item.get("url"):
+            continue
+        nome = (item.get("artista") or "").strip()
+        if not nome:
+            continue
+        if normalizar(item.get("perfil") or "") in PERFIS_EXCLUIDOS:
+            continue
+        por_artista.setdefault(nome, []).append(item)
+    for nome in por_artista:
+        por_artista[nome].sort(
+            key=lambda f: (f.get("data") or "", f.get("titulo") or ""), reverse=True)
+    return por_artista
+
+
+def _json_ld_artista(nome, slug, faixas):
+    """MusicGroup do artista + um MusicRecording por faixa, no mesmo padrao
+    do gerar_json_ld da home. So usa o que existe no vitrine.json."""
+    representante = faixas[0]
+    grupo = {
+        "@type": "MusicGroup",
+        "name": nome,
+        "url": url_artista(nome, {nome: slug}),
+    }
+    if representante.get("perfil"):
+        grupo["sameAs"] = [representante["perfil"]]
+    if representante.get("avatar"):
+        grupo["image"] = representante["avatar"]
+    generos = sorted({(f.get("genero") or "").strip() for f in faixas} - {""})
+    if generos:
+        grupo["genre"] = generos
+    grafo = [grupo]
+    for f in faixas:
+        rec = {
+            "@type": "MusicRecording",
+            "name": f["titulo"],
+            "url": f["url"],
+            "byArtist": {"@type": "MusicGroup", "name": nome},
+        }
+        if f.get("data") and f["data"] != "1970-01-01":
+            rec["datePublished"] = f["data"]
+        if (f.get("genero") or "").strip():
+            rec["genre"] = f["genero"].strip()
+        dur = duracao_iso(f.get("duracao"))
+        if dur:
+            rec["duration"] = dur
+        grafo.append(rec)
+    corpo = json.dumps({"@context": "https://schema.org", "@graph": grafo},
+                       indent=2, ensure_ascii=False).replace("</", "<\\/")
+    return '<script type="application/ld+json">\n' + corpo + '\n</script>'
+
+
+def gerar_pagina_artista(nome, slug, slugs, faixas):
+    """HTML completo e estatico da pagina /artista/<slug>/, sem JavaScript:
+    nome, avatar, faixas e links ficam no HTML."""
+    e = html.escape
+    url = url_artista(nome, slugs)
+    n = len(faixas)
+    representante = faixas[0]
+    generos = sorted({(f.get("genero") or "").strip() for f in faixas} - {""})
+    data_recente = _data_curta(representante.get("data") or "")
+    if not data_recente or (representante.get("data") or "") == "1970-01-01":
+        data_recente = ""
+
+    titulo = f"{nome} — Cena Blumenau"
+    descricao = (f"{nome} na Cena Blumenau: {n} "
+                 f"{'faixa' if n == 1 else 'faixas'} de Blumenau e região, "
+                 f"direto do SoundCloud.")
+    if data_recente:
+        descricao += f" Lançamento mais recente em {data_recente}."
+    if representante.get("avatar"):
+        og_image = representante["avatar"]
+    elif representante.get("capa"):
+        og_image = representante["capa"]
+    else:
+        og_image = SITE_URL + "og.png"
+
+    avatar = (f'<img class="perfil-avatar" src="{e(representante["avatar"])}" '
+              f'alt="Foto de {e(nome)}" loading="lazy" decoding="async">'
+              if representante.get("avatar")
+              else f'<div class="perfil-avatar-vazio" aria-hidden="true">{e(nome[:1].upper())}</div>')
+
+    sub = f"{n} {'faixa' if n == 1 else 'faixas'} na cena"
+    if data_recente:
+        sub += f" · lançamento mais recente {data_recente}"
+    sub += "."
+
+    generos_html = ""
+    if generos:
+        generos_html = ('<ul class="generos">' +
+                        "".join(f"<li>{e(g)}</li>" for g in generos) + "</ul>")
+
+    acoes = []
+    if representante.get("perfil"):
+        acoes.append(f'<a class="btn btn-primary" href="{e(representante["perfil"])}" '
+                     f'target="_blank" rel="noopener">Ver no SoundCloud ↗</a>')
+    acoes.append(f'<a class="btn" href="../../index.html?artista={e(quote(nome, safe=""))}">'
+                 f'Ver só as faixas dele na cena</a>')
+
+    stats = (
+        f'<div class="stat"><b>{n}</b><i>{"faixa na cena" if n == 1 else "faixas na cena"}</i></div>'
+        f'<div class="stat"><b>{e(data_recente or "—")}</b><i>lançamento mais recente</i></div>'
+        f'<div class="stat"><b>{e(", ".join(generos) if generos else "—")}</b>'
+        f'<i>{"gênero" if len(generos) == 1 else "gêneros"}</i></div>'
+    )
+
+    cards = []
+    for f in faixas:
+        inicial = e((nome or "?").strip()[:1].upper() or "?")
+        if f.get("capa"):
+            arte = (f'<div class="art"><img src="{e(f["capa"])}" '
+                    f'alt="Capa de {e(f["titulo"])}" loading="lazy" decoding="async"></div>')
+        else:
+            arte = (f'<div class="art"><span class="art-fallback" aria-hidden="true">'
+                    f'<b>{inicial}</b></span></div>')
+        meta = []
+        if f.get("data") and f["data"] != "1970-01-01":
+            meta.append(_data_curta(f["data"]))
+        dur = _duracao_mmss(f.get("duracao"))
+        if dur:
+            meta.append(dur)
+        if (f.get("genero") or "").strip():
+            meta.append(f["genero"].strip())
+        cards.append(
+            '<article class="card">' + arte +
+            '<div class="card-body">'
+            f'<h3 class="card-title"><a href="{e(f["url"])}" target="_blank" '
+            f'rel="noopener">{e(f["titulo"])}</a></h3>'
+            + (f'<p class="card-date">{e(" · ".join(meta))}</p>' if meta else "") +
+            f'<a class="card-link" href="{e(f["url"])}" target="_blank" '
+            f'rel="noopener">Abrir no SoundCloud ↗</a>'
+            '</div></article>'
+        )
+
+    outros = sorted((outro for outro in slugs if outro != nome), key=lambda x: x.casefold())
+    outros_html = ""
+    if outros:
+        itens = "".join(
+            f'<li><a href="../{e(slugs[outro])}/">{e(outro)}</a></li>'
+            for outro in outros
+        )
+        outros_html = (
+            '  <section class="section" id="outros-sec">\n'
+            '    <div class="wrap">\n'
+            '      <div class="section-head">\n'
+            '        <div>\n'
+            '          <p class="kicker">A crew</p>\n'
+            '          <h2>Outros artistas</h2>\n'
+            '        </div>\n'
+            '        <div class="rule"></div>\n'
+            '      </div>\n'
+            f'      <ul class="outros">{itens}</ul>\n'
+            '    </div>\n'
+            '  </section>\n'
+        )
+
+    favicon = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' "
+               "viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>")
+
+    return (
+        '<!DOCTYPE html>\n'
+        '<html lang="pt-BR">\n'
+        '<head>\n'
+        '<meta charset="UTF-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<title>{e(titulo)}</title>\n'
+        f'<meta name="description" content="{e(descricao)}">\n'
+        '<meta name="theme-color" content="#000000">\n'
+        f'<link rel="canonical" href="{e(url)}">\n'
+        '<meta property="og:type" content="profile">\n'
+        '<meta property="og:site_name" content="Cena Blumenau">\n'
+        f'<meta property="og:url" content="{e(url)}">\n'
+        f'<meta property="og:title" content="{e(titulo)}">\n'
+        f'<meta property="og:description" content="{e(descricao)}">\n'
+        f'<meta property="og:image" content="{e(og_image)}">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        f'<meta name="twitter:title" content="{e(titulo)}">\n'
+        f'<meta name="twitter:description" content="{e(descricao)}">\n'
+        f'<link rel="icon" type="image/svg+xml" href="{favicon}">\n'
+        '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700'
+        '&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">\n'
+        f'<style>{CSS_PAGINA_ARTISTA}</style>\n'
+        + _json_ld_artista(nome, slug, faixas) + '\n'
+        '</head>\n'
+        '<body>\n'
+        '<nav class="nav" aria-label="Navegação principal">\n'
+        '  <div class="wrap nav-in">\n'
+        '    <a class="brand" href="../../index.html">\n'
+        '      <span class="brand-mark" aria-hidden="true">C</span>\n'
+        '      Cena Blumenau\n'
+        '    </a>\n'
+        '    <div class="nav-links">\n'
+        '      <a class="nav-link" href="../../index.html#top10">Top 10</a>\n'
+        '      <a class="nav-link" href="../../index.html#lancamentos">Lançamentos</a>\n'
+        '      <a class="nav-link" href="../../index.html#roster-sec">Quem toca aqui</a>\n'
+        '      <a class="nav-link" href="../../index.html#agenda">Agenda</a>\n'
+        '    </div>\n'
+        '    <a class="btn btn-primary" href="../../entrar.html">Entrar na cena</a>\n'
+        '  </div>\n'
+        '</nav>\n'
+        '<main>\n'
+        '  <div class="wrap">\n'
+        '    <p style="margin:22px 0 0"><a href="../../index.html" '
+        'style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">'
+        '← Voltar para a cena</a></p>\n'
+        '  </div>\n'
+        '  <section class="section perfil" id="perfil">\n'
+        '    <div class="wrap">\n'
+        '      <div class="perfil-head">\n'
+        f'        <div>{avatar}</div>\n'
+        '        <div>\n'
+        '          <p class="kicker">Perfil da cena</p>\n'
+        f'          <h1 class="perfil-nome">{e(nome)}</h1>\n'
+        f'          <p class="perfil-sub">{e(sub)}</p>\n'
+        f'          {generos_html}\n'
+        '          <div class="perfil-acoes">\n'
+        f'            {chr(10).join("            " + a for a in acoes)}\n'
+        '          </div>\n'
+        '        </div>\n'
+        '      </div>\n'
+        f'      <div class="stats">{stats}</div>\n'
+        '    </div>\n'
+        '  </section>\n'
+        '  <section class="section" id="faixas-sec">\n'
+        '    <div class="wrap">\n'
+        '      <div class="section-head">\n'
+        '        <div>\n'
+        '          <p class="kicker">Na cena</p>\n'
+        f'          <h2>Lançamentos de {e(nome)}</h2>\n'
+        f'          <p>{n} {"faixa" if n == 1 else "faixas"}, da mais recente pra mais antiga.</p>\n'
+        '        </div>\n'
+        '        <div class="rule"></div>\n'
+        '      </div>\n'
+        '      <div class="grid">\n'
+        + "\n".join("        " + c for c in cards) + '\n'
+        '      </div>\n'
+        '    </div>\n'
+        '  </section>\n'
+        + outros_html +
+        '</main>\n'
+        '<footer class="footer">\n'
+        '  <div class="wrap footer-in">\n'
+        '    <span>Cena Blumenau — música da cena da região. Feito pela crew, pra crew.</span>\n'
+        '    <span><a href="../../index.html">Voltar para a cena</a> · '
+        '<a href="../../casas.html">Casas</a> · '
+        '<a href="../../coletivos.html">Coletivos</a> · '
+        '<a href="../../circuitos.html">Circuitos</a></span>\n'
+        '  </div>\n'
+        '</footer>\n'
+        '</body>\n'
+        '</html>\n'
+    )
+
+
+def gravar_paginas_de_artista(vitrine):
+    """Escreve artista/<slug>/index.html para cada artista da vitrine.
+
+    Reaproveita os dados ja coletados (sem requisicao extra). Pasta de
+    artista que saiu da vitrine (ou entrou em PERFIS_EXCLUIDOS) e removida
+    na mesma execucao: pagina orfa no ar e defeito.
+    """
+    por_artista = _artistas_com_paginas(vitrine)
+    slugs = slugs_de_artistas(list(por_artista))
+    os.makedirs(DIR_ARTISTAS, exist_ok=True)
+
+    for nome in sorted(por_artista, key=lambda n: n.casefold()):
+        pasta = os.path.join(DIR_ARTISTAS, slugs[nome])
+        os.makedirs(pasta, exist_ok=True)
+        pagina = gerar_pagina_artista(nome, slugs[nome], slugs, por_artista[nome])
+        with open(os.path.join(pasta, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(pagina)
+
+    atuais = set(slugs.values())
+    for entrada in sorted(os.listdir(DIR_ARTISTAS)):
+        caminho = os.path.join(DIR_ARTISTAS, entrada)
+        if os.path.isdir(caminho) and entrada not in atuais:
+            shutil.rmtree(caminho)
+            print(f"Pagina removida (artista saiu da vitrine): {caminho}")
+
+    return slugs
+
+
 def gravar_arquivos_de_busca(vitrine=None):
     """robots.txt e sitemap.xml. Higiene basica: sozinhos nao rendem nada,
     servem so para o buscador nao ter desculpa de nao achar a pagina.
 
-    O sitemap lista tambem uma URL por artista (artista.html?artista=...),
-    com lastmod da faixa mais recente dele: e o unico jeito de o buscador
-    conhecer os perfis, ja que nao ha uma pagina estatica por artista.
+    O sitemap lista tambem uma URL estatica por artista (/artista/<slug>/),
+    gerada por gravar_paginas_de_artista(), com lastmod da faixa mais
+    recente dele.
     A pagina de saude fica de fora de proposito: e diagnostico, nao conteudo.
     """
     hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -615,14 +1067,22 @@ def gravar_arquivos_de_busca(vitrine=None):
         (SITE_URL + "circuitos.html", hoje, "monthly"),
     ]
     if vitrine:
+        # Mesma lista de artistas que gravar_paginas_de_artista(): assim o
+        # sitemap nunca aponta para pagina que nao existe (ou que e de
+        # perfil excluido, como DK e b0n).
+        por_artista = _artistas_com_paginas(vitrine)
+        slugs = slugs_de_artistas(list(por_artista))
         ultimas = {}
         for item in vitrine:
-            nome = item["artista"]
+            nome = (item.get("artista") or "").strip()
+            if nome not in por_artista:
+                continue
             data = item.get("data") or ""
             if data and data != "1970-01-01" and data > ultimas.get(nome, ""):
                 ultimas[nome] = data
-        for nome in sorted(ultimas, key=lambda n: n.lower()):
-            urls.append((url_artista(nome), ultimas[nome], "weekly"))
+        for nome in sorted(por_artista, key=lambda n: n.casefold()):
+            if nome in ultimas:
+                urls.append((url_artista(nome, slugs), ultimas[nome], "weekly"))
 
     with open("sitemap.xml", "w", encoding="utf-8", newline="\n") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -743,6 +1203,7 @@ def coletar_lancamentos():
     gravar_status(vitrine, por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
+    gravar_paginas_de_artista(vitrine)
     gravar_arquivos_de_busca(vitrine)
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
 
