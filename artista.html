@@ -587,16 +587,16 @@
       <h1>Esse artista não está na cena.</h1>
       <p style="color:var(--muted);max-width:56ch">Pode ter saído a pedido dele, ou o link estar com o nome diferente. Escolhe um artista da lista:</p>
       <ul class="outros">
-<li><a href="artista.html?artista=BornB">BornB</a></li>
-<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>
-<li><a href="artista.html?artista=DJ SCHURE">DJ SCHURE</a></li>
-<li><a href="artista.html?artista=Gabriel Walter Iles">Gabriel Walter Iles</a></li>
-<li><a href="artista.html?artista=Leonardo Morini">Leonardo Morini</a></li>
-<li><a href="artista.html?artista=MSR">MSR</a></li>
-<li><a href="artista.html?artista=Rafael Tavares">Rafael Tavares</a></li>
-<li><a href="artista.html?artista=Wes">Wes</a></li>
-<li><a href="artista.html?artista=Z U C H I">Z U C H I</a></li>
-<li><a href="artista.html?artista=Zoher">Zoher</a></li>
+<li><a href="artista/bornb/">BornB</a></li>
+<li><a href="artista/crunchy/">Crunchy</a></li>
+<li><a href="artista/dj-schure/">DJ SCHURE</a></li>
+<li><a href="artista/gabriel-walter-iles/">Gabriel Walter Iles</a></li>
+<li><a href="artista/leonardo-morini/">Leonardo Morini</a></li>
+<li><a href="artista/msr/">MSR</a></li>
+<li><a href="artista/rafael-tavares/">Rafael Tavares</a></li>
+<li><a href="artista/wes/">Wes</a></li>
+<li><a href="artista/z-u-c-h-i/">Z U C H I</a></li>
+<li><a href="artista/zoher/">Zoher</a></li>
       </ul>
       <p style="margin-top:28px"><a class="btn btn-primary" href="index.html">Voltar para a cena</a></p>
     </div>
@@ -605,16 +605,16 @@
     <div class="wrap">
       <p style="color:var(--muted)">Esta página precisa de JavaScript para carregar as faixas. Perfis de produtores e DJs de Blumenau e região, no Vale do Itajaí (SC), na Cena Blumenau:</p>
       <ul class="outros">
-<li><a href="artista.html?artista=BornB">BornB</a></li>
-<li><a href="artista.html?artista=Crunchy">Crunchy</a></li>
-<li><a href="artista.html?artista=DJ SCHURE">DJ SCHURE</a></li>
-<li><a href="artista.html?artista=Gabriel Walter Iles">Gabriel Walter Iles</a></li>
-<li><a href="artista.html?artista=Leonardo Morini">Leonardo Morini</a></li>
-<li><a href="artista.html?artista=MSR">MSR</a></li>
-<li><a href="artista.html?artista=Rafael Tavares">Rafael Tavares</a></li>
-<li><a href="artista.html?artista=Wes">Wes</a></li>
-<li><a href="artista.html?artista=Z U C H I">Z U C H I</a></li>
-<li><a href="artista.html?artista=Zoher">Zoher</a></li>
+<li><a href="artista/bornb/">BornB</a></li>
+<li><a href="artista/crunchy/">Crunchy</a></li>
+<li><a href="artista/dj-schure/">DJ SCHURE</a></li>
+<li><a href="artista/gabriel-walter-iles/">Gabriel Walter Iles</a></li>
+<li><a href="artista/leonardo-morini/">Leonardo Morini</a></li>
+<li><a href="artista/msr/">MSR</a></li>
+<li><a href="artista/rafael-tavares/">Rafael Tavares</a></li>
+<li><a href="artista/wes/">Wes</a></li>
+<li><a href="artista/z-u-c-h-i/">Z U C H I</a></li>
+<li><a href="artista/zoher/">Zoher</a></li>
       </ul>
     </div>
   </noscript>
@@ -657,6 +657,37 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  /* Mesma regra de slug do gerar_vitrine.py: a pagina estatica do artista
+     vive em /artista/<slug>/. SLUGS e montado com a lista do vitrine.json
+     (mesma ordem alfabetica) para bater com colisao -2, -3. */
+  var SLUGS = {};
+  function slugArtista(nome) {
+    var s = String(nome == null ? '' : nome)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || 'artista';
+  }
+  function slugsDeArtistas(nomes) {
+    var mapa = {}, usados = {}, lista = [];
+    nomes.forEach(function (n) { if (lista.indexOf(n) === -1) lista.push(n); });
+    lista.sort(function (a, b) {
+      var la = String(a).toLowerCase(), lb = String(b).toLowerCase();
+      if (la !== lb) return la < lb ? -1 : 1;
+      return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+    });
+    lista.forEach(function (n) {
+      var base = slugArtista(n), s = base, k = 2;
+      while (usados[s]) { s = base + '-' + k; k++; }
+      usados[s] = true;
+      mapa[n] = s;
+    });
+    return mapa;
+  }
+  function urlArtista(nome) {
+    return 'artista/' + (SLUGS[nome] || slugArtista(nome)) + '/';
   }
   function parseData(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
@@ -881,7 +912,7 @@
 
     var outros = todos.filter(function (n) { return n !== nome; });
     document.getElementById('outros-lista').innerHTML = outros.map(function (n) {
-      return '<li><a class="roster-item" href="artista.html?artista=' + encodeURIComponent(n) + '">' +
+      return '<li><a class="roster-item" href="' + esc(urlArtista(n)) + '">' +
         '<span>' + esc(n) + '</span></a></li>';
     }).join('');
 
@@ -889,14 +920,14 @@
        MusicGroup com as faixas (MusicRecording) e, quando houver, genero e
        imagem. Canonical/OG/description tambem ganham o nome do artista, pra
        cada perfil ter meta propria quando o buscador renderizar a pagina. */
-    var urlArtista = 'https://cenablumenau.com.br/artista.html?artista=' + encodeURIComponent(nome);
+    var urlPagina = 'https://cenablumenau.com.br/' + urlArtista(nome);
     var ld = document.createElement('script');
     ld.type = 'application/ld+json';
     var grupo = {
       '@context': 'https://schema.org',
       '@type': 'MusicGroup',
       name: nome,
-      url: urlArtista,
+      url: urlPagina,
       sameAs: maisRecente.perfil ? [maisRecente.perfil] : []
     };
     if (avatar) grupo.image = avatar;
@@ -928,11 +959,11 @@
     setMeta('name', 'description', descArtista);
     setMeta('property', 'og:title', nome + ' — Cena Blumenau');
     setMeta('property', 'og:description', descArtista);
-    setMeta('property', 'og:url', urlArtista);
+    setMeta('property', 'og:url', urlPagina);
     setMeta('name', 'twitter:title', nome + ' — Cena Blumenau');
     setMeta('name', 'twitter:description', descArtista);
     var can = document.querySelector('link[rel="canonical"]');
-    if (can) can.setAttribute('href', urlArtista);
+    if (can) can.setAttribute('href', urlPagina);
 
     document.getElementById('perfil').hidden = false;
     document.getElementById('faixas-sec').hidden = false;
@@ -956,6 +987,7 @@
       });
       var nomes = [];
       items.forEach(function (it) { if (nomes.indexOf(it.artista) === -1) nomes.push(it.artista); });
+      SLUGS = slugsDeArtistas(nomes);
       var nome = null;
       nomes.forEach(function (n) {
         if (n.toLowerCase() === alvo.trim().toLowerCase()) nome = n;
@@ -966,8 +998,12 @@
         return (faixas[0].perfil || '').toLowerCase().indexOf(slug) !== -1;
       });
       if (excluido || !faixas.length) { mostrarNaoEncontrado(); return; }
-      faixas.sort(function (a, b) { return (b._d - a._d) || a.titulo.localeCompare(b.titulo, 'pt-BR'); });
-      render(nome, faixas, nomes.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }));
+      /* Link antigo compartilhado (artista.html?artista=<nome>) continua
+         funcionando: redireciona para a pagina estatica /artista/<slug>/.
+         O redirect vem antes de qualquer secao aparecer, entao nao ha flash.
+         Nome ausente ou inexistente cai na lista de artistas acima. */
+      location.replace(urlArtista(nome));
+      return;
     })
     .catch(function (err) {
       console.error('Falha ao carregar vitrine.json:', err);

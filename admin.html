@@ -421,8 +421,15 @@
     return isNaN(d) ? esc(iso) : fmtDataHora.format(d);
   }
 
+  function slugArtista(nome) {
+    var s = String(nome == null ? '' : nome)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || 'artista';
+  }
   function urlArtista(nome) {
-    return 'artista.html?artista=' + encodeURIComponent(nome);
+    return 'artista/' + slugArtista(nome) + '/';
   }
 
   /* ---------- números gerais ---------- */
