@@ -172,6 +172,26 @@
     });
   }
 
+  // Recuperação de senha do admin: pede o e-mail de redefinição ao
+  // Supabase Auth. A resposta é sempre genérica na tela, exista ou não
+  // a conta, para não virar oráculo de e-mail cadastrado.
+  function pedirRecuperacaoSenha(email, redirectTo) {
+    return requisicao('/auth/v1/recover', {
+      method: 'POST',
+      body: { email: email, redirect_to: redirectTo }
+    });
+  }
+
+  // Troca a senha usando o token temporário que vem no link de
+  // recuperação (fragmento da URL, type=recovery). O token nunca é
+  // guardado: só vai no cabeçalho desta chamada.
+  function redefinirSenha(tokenRecuperacao, novaSenha) {
+    return requisicao('/auth/v1/user', {
+      method: 'PUT',
+      body: { password: novaSenha }
+    }, tokenRecuperacao);
+  }
+
   function sair() {
     var sessao = carregarSessao();
     guardarSessao(null);
@@ -528,6 +548,8 @@
   return {
     SUPABASE_URL: SUPABASE_URL,
     entrar: entrar,
+    pedirRecuperacaoSenha: pedirRecuperacaoSenha,
+    redefinirSenha: redefinirSenha,
     sair: sair,
     obterSessao: obterSessao,
     souAdmin: souAdmin,
