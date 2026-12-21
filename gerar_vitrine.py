@@ -8,7 +8,7 @@ import sys
 import time
 import unicodedata
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from soundcloud import SoundCloud
@@ -78,6 +78,10 @@ MARCA_INDICE = ("<!-- INDICE:INICIO -->", "<!-- INDICE:FIM -->")
 # index.html. Gerado a cada coleta a partir do vitrine.json, entao nunca
 # fica desatualizado quando entra artista ou faixa nova.
 MARCA_JSONLD = ("<!-- SEO-LD:INICIO -->", "<!-- SEO-LD:FIM -->")
+# Agenda estatica: eventos futuros de eventos.json em HTML (visivel sem
+# JavaScript) e um JSON-LD Event por evento, gravados a cada coleta.
+MARCA_AGENDA = ("<!-- AGENDA:INICIO -->", "<!-- AGENDA:FIM -->")
+MARCA_AGENDA_JSONLD = ("<!-- AGENDA-LD:INICIO -->", "<!-- AGENDA-LD:FIM -->")
 
 
 def aviso(titulo, texto):
@@ -1094,6 +1098,286 @@ def gravar_arquivos_de_busca(vitrine=None):
         f.write("</urlset>\n")
 
 
+def hoje_sao_paulo():
+    """Data de hoje em America/Sao_Paulo. O Brasil nao tem mais horario de
+    verao desde 2019, entao UTC-3 fixo e o fuso da agenda (sem depender de
+    base tz no runner)."""
+    return (datetime.now(timezone.utc) - timedelta(hours=3)).strftime("%Y-%m-%d")
+
+
+def _normalizar_texto(valor):
+    """Mesmo normalizarTexto do curadoria.js: minusculo, sem acento, so
+    letras/numeros separados por espaco."""
+    base = unicodedata.normalize("NFD", str(valor or ""))
+    base = "".join(c for c in base if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", base.lower()).strip()
+
+
+def resolver_casa(casas, referencia):
+    """Resolve id, nome ou apelido para o registro de casas.json. Casa
+    desconhecida devolve None (negada por padrao), igual ao curadoria.js."""
+    ref = _normalizar_texto(referencia)
+    if not ref:
+        return None
+    for casa in casas or []:
+        nomes = [casa.get("id"), casa.get("nome"), casa.get("nome_completo")]
+        nomes += list(casa.get("apelidos") or [])
+        if any(n and _normalizar_texto(n) == ref for n in nomes):
+            return casa
+    return None
+
+
+def casa_pode_divulgar(casas, referencia, evento=None):
+    """Espelho de casaPodeDivulgar do curadoria.js: divulgar sempre;
+    divulgar_eletronico so com eletronico=true; selecionar_admin so com
+    selecionado_admin/aprovado_admin=true; nao_divulgar e desconhecida nunca."""
+    casa = resolver_casa(casas, referencia)
+    if not casa:
+        return False
+    status = casa.get("status")
+    if status == "divulgar":
+        return True
+    if not evento:
+        return False
+    if status == "divulgar_eletronico":
+        return evento.get("eletronico") is True or (
+            isinstance(evento.get("tags"), list) and "eletronico" in evento.get("tags"))
+    if status == "selecionar_admin":
+        return evento.get("selecionado_admin") is True or evento.get("aprovado_admin") is True
+    return False
+
+
+def eventos_da_agenda(eventos, casas, hoje=None):
+    """Eventos de hoje em diante (America/Sao_Paulo) que a curadoria deixa
+    divulgar, na mesma ordem da agenda do JavaScript: data crescente,
+    empate preserva a ordem de eventos.json."""
+    hoje = hoje or hoje_sao_paulo()
+    lista = []
+    for ev in eventos or []:
+        if not isinstance(ev, dict):
+            continue
+        data = str(ev.get("data") or "")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}", data):
+            continue
+        if data[:10] < hoje:
+            continue
+        if not casa_pode_divulgar(casas, ev.get("casa_id") or ev.get("casa"), ev):
+            continue
+        lista.append(ev)
+    lista.sort(key=lambda ev: str(ev.get("data") or ""))
+    return lista
+
+
+def _hora_limpa(valor):
+    texto = str(valor or "").strip()
+    m = re.match(r"^(\d{2}):(\d{2})", texto)
+    return f"{m.group(1)}:{m.group(2)}" if m else ""
+
+
+def _dia_semana_pt(data_iso):
+    try:
+        d = datetime.strptime(str(data_iso)[:10], "%Y-%m-%d")
+    except Exception:
+        return ""
+    return ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+            "sexta-feira", "sábado", "domingo"][d.weekday()]
+
+
+def _data_hora_com_fuso(data, hora):
+    return f"{data}T{hora}:00-03:00"
+
+
+def _fim_com_fuso(data, inicio, fim):
+    """endDate com -03:00. Evento que vira a noite (fim <= inicio, ex.:
+    21:00 -> 04:00) termina no dia seguinte."""
+    if not fim:
+        return ""
+    if inicio and fim <= inicio:
+        d = datetime.strptime(data, "%Y-%m-%d") + timedelta(days=1)
+        return f"{d.strftime('%Y-%m-%d')}T{fim}:00-03:00"
+    return f"{data}T{fim}:00-03:00"
+
+
+def json_ld_evento(ev, casa):
+    """Um schema.org Event a partir de um evento de eventos.json. So usa o
+    que existe no dado: preco nunca e inventado (offers so leva a URL do
+    ingresso quando ha uma). Sem hora de inicio, startDate fica so a data.
+    Casa fora de casas.json (casa=None) fica com o nome que veio no evento,
+    sem endereco inventado."""
+    evento = {"@type": "Event", "name": str(ev.get("titulo") or "").strip()}
+    data = str(ev.get("data") or "")[:10]
+    inicio = _hora_limpa(ev.get("hora_inicio"))
+    fim = _hora_limpa(ev.get("hora_fim"))
+    if data:
+        evento["startDate"] = (_data_hora_com_fuso(data, inicio) if inicio else data)
+        fim_iso = _fim_com_fuso(data, inicio, fim)
+        if fim_iso:
+            evento["endDate"] = fim_iso
+
+    if casa:
+        local = {"@type": "Place",
+                 "name": str(casa.get("nome") or casa.get("id") or "").strip()}
+        if str(casa.get("endereco") or "").strip():
+            local["address"] = str(casa.get("endereco")).strip()
+        evento["location"] = local
+    else:
+        ref = str(ev.get("casa_id") or ev.get("casa") or "").strip()
+        if ref:
+            evento["location"] = {"@type": "Place", "name": ref}
+
+    performers = []
+    for nome in ev.get("lineup") or []:
+        if not isinstance(nome, str):
+            continue
+        nome = nome.strip()
+        # "Lineup a confirmar" e lacuna, nao artista confirmado.
+        if not nome or "confirmar" in _normalizar_texto(nome):
+            continue
+        performers.append(nome)
+    if performers:
+        evento["performer"] = [{"@type": "MusicGroup", "name": nome} for nome in performers]
+
+    ingresso = str(ev.get("ingresso_url") or "").strip()
+    if ingresso:
+        evento["offers"] = {"@type": "Offer", "url": ingresso}
+    return evento
+
+
+def gerar_agenda_json_ld(eventos, casas, hoje=None):
+    """@graph com um Event por evento futuro permitido. Vazio quando nao ha
+    evento futuro: melhor nao gravar script do que gravar lista vazia."""
+    lista = eventos_da_agenda(eventos, casas, hoje)
+    grafo = [json_ld_evento(ev, resolver_casa(casas, ev.get("casa_id") or ev.get("casa")))
+             for ev in lista]
+    if not grafo:
+        return ""
+    return ('<script type="application/ld+json">\n' +
+            json.dumps({"@context": "https://schema.org", "@graph": grafo},
+                       indent=2, ensure_ascii=False) +
+            '\n</script>')
+
+
+VAZIO_AGENDA_HTML = (
+    '<div class="empty"><b>Nada na agenda por aqui</b>'
+    'Nenhum evento futuro de casa liberada. Quando a próxima festa for anunciada, '
+    'ela entra aqui depois de conferida na fonte.</div>'
+)
+
+
+def contagem_da_agenda(quantos):
+    if not quantos:
+        return "Nenhum evento por aqui (ainda)."
+    return (f"{quantos} evento" + ("" if quantos == 1 else "s") +
+            " · só casas com divulgação liberada.")
+
+
+def gerar_agenda_html(eventos, casas, hoje=None):
+    """HTML estatico da agenda, no mesmo formato que o renderAgenda do
+    index.html monta no navegador: casa, titulo, data/horario, lineup,
+    observacao e links de ingresso/fonte. Sem JavaScript a home ja mostra
+    so os eventos futuros; com JavaScript o renderAgenda substitui o
+    conteudo (nao duplica) e junta os eventos aprovados do Supabase."""
+    lista = eventos_da_agenda(eventos, casas, hoje)
+    if not lista:
+        return VAZIO_AGENDA_HTML
+    e = lambda s: html.escape("" if s is None else str(s), quote=True)
+    artigos = []
+    for ev in lista:
+        data = str(ev.get("data") or "")[:10]
+        casa = resolver_casa(casas, ev.get("casa_id") or ev.get("casa"))
+        dia = data[8:10]
+        try:
+            mes = MESES_CURTOS[int(data[5:7]) - 1]
+        except Exception:
+            mes = ""
+        ano = data[0:4]
+        inicio = _hora_limpa(ev.get("hora_inicio"))
+        fim = _hora_limpa(ev.get("hora_fim"))
+        hora = (" · " + e(inicio) + ("–" + e(fim) if fim else "")) if inicio else ""
+        if casa:
+            casa_txt = e(casa.get("nome")) + " — " + e(casa.get("endereco"))
+        else:
+            casa_txt = e(ev.get("casa_id") or ev.get("casa") or "")
+        insta = ""
+        if casa and casa.get("instagram_url"):
+            insta = (' · <a href="' + e(casa.get("instagram_url")) +
+                     '" target="_blank" rel="noopener">@' + e(casa.get("instagram")) + '</a>')
+        lineup = ev.get("lineup") or []
+        lineup_html = ('<p class="evento-lineup"><b>Lineup</b> ' +
+                       ", ".join(e(x) for x in lineup) + '</p>') if lineup else ""
+        obs_html = (f'<p class="evento-obs">{e(ev.get("observacao"))}</p>'
+                    if ev.get("observacao") else "")
+        ingresso = str(ev.get("ingresso_url") or "").strip()
+        fonte = str(ev.get("fonte") or "").strip()
+        fonte_html = ('<a class="btn" href="' + e(fonte) +
+                      '" target="_blank" rel="noopener">Fonte ↗</a>'
+                      if fonte and fonte != ingresso else "")
+        ingresso_html = ('<a class="btn btn-primary" href="' + e(ingresso) +
+                         '" target="_blank" rel="noopener">Ingressos ↗</a>') if ingresso else ""
+        artigos.append(
+            '<article class="evento">'
+            '<div class="evento-data"><b>' + dia + '</b><span>' + mes + ' ' + ano + '</span>'
+            '<i>' + e(_dia_semana_pt(data)) + hora + '</i></div>'
+            '<div><h3>' + e(ev.get("titulo")) + '</h3>'
+            '<p class="evento-casa">' + casa_txt + insta + '</p>' +
+            lineup_html + obs_html +
+            '<div class="evento-acoes">' + ingresso_html + fonte_html + '</div></div>'
+            '</article>'
+        )
+    return "\n".join(artigos)
+
+
+def gravar_agenda_estatica(pagina_path=None, eventos_path="eventos.json",
+                           casas_path="casas.json", hoje=None):
+    """Grava a agenda estatica e o JSON-LD Event no index.html, entre os
+    marcadores MARCA_AGENDA / MARCA_AGENDA_JSONLD, e o texto da contagem.
+    Devolve a lista de eventos renderizados."""
+    pagina_path = pagina_path or PAGINA_HTML
+    if not os.path.exists(pagina_path):
+        aviso("index.html nao encontrado", "Agenda estatica nao foi atualizada.")
+        return []
+    try:
+        with open(eventos_path, encoding="utf-8") as f:
+            eventos = json.load(f)
+    except Exception as exc:
+        aviso("eventos.json ilegivel", f"Agenda estatica gravada sem eventos: {exc}")
+        eventos = []
+    try:
+        with open(casas_path, encoding="utf-8") as f:
+            casas = (json.load(f) or {}).get("casas") or []
+    except Exception as exc:
+        aviso("casas.json ilegivel", f"Agenda estatica gravada sem casas: {exc}")
+        casas = []
+
+    lista = eventos_da_agenda(eventos, casas, hoje)
+    conteudo_html = gerar_agenda_html(eventos, casas, hoje)
+    conteudo_ld = gerar_agenda_json_ld(eventos, casas, hoje)
+
+    with open(pagina_path, encoding="utf-8") as f:
+        pagina = f.read()
+
+    for (abre, fecha), conteudo in (
+        (MARCA_AGENDA, conteudo_html),
+        (MARCA_AGENDA_JSONLD, conteudo_ld),
+    ):
+        i, j = pagina.find(abre), pagina.find(fecha)
+        if i == -1 or j == -1 or j < i:
+            aviso("Marcador ausente no index.html", f"{abre} ... {fecha}")
+            continue
+        pagina = pagina[:i + len(abre)] + "\n" + conteudo + "\n" + pagina[j:]
+
+    contagem = html.escape(contagem_da_agenda(len(lista)), quote=True)
+    pagina = re.sub(
+        r'(<span id="agenda-count" role="status">)[^<]*(</span>)',
+        lambda m: m.group(1) + contagem + m.group(2),
+        pagina, count=1,
+    )
+
+    with open(pagina_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(pagina)
+    return lista
+
+
 def coletar_lancamentos():
     # Lido antes de qualquer escrita, senao nao ha com o que comparar depois.
     inicio = time.monotonic()
@@ -1204,6 +1488,7 @@ def coletar_lancamentos():
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
     gravar_paginas_de_artista(vitrine)
+    gravar_agenda_estatica()
     gravar_arquivos_de_busca(vitrine)
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
 
