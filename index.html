@@ -490,6 +490,64 @@
 }
 </script>
 <!-- SEO-LD:FIM -->
+<!-- JSON-LD dos eventos futuros da agenda, gravado pelo gerador a cada
+     coleta (um Event por evento de eventos.json; sem preco inventado). -->
+<!-- AGENDA-LD:INICIO -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Event",
+      "name": "Réveillon 2027 no Alpone",
+      "startDate": "2026-12-31T17:00:00-03:00",
+      "endDate": "2027-01-01T04:00:00-03:00",
+      "location": {
+        "@type": "Place",
+        "name": "Alpone",
+        "address": "Rua Bertolino Ângelo de Souza, 25, Victor Konder, Blumenau/SC"
+      },
+      "offers": {
+        "@type": "Offer",
+        "url": "https://www.instagram.com/reel/DgGr9ADhcO-/"
+      }
+    },
+    {
+      "@type": "Event",
+      "name": "Réveillon Outro Lado 2027",
+      "startDate": "2026-12-31T19:00:00-03:00",
+      "location": {
+        "@type": "Place",
+        "name": "Outro Lado 111 / Rua do Som",
+        "address": "Rua Uruguai, 111, Blumenau/SC"
+      },
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Fabricio Peçanha"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Madu Laufer"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Chaves"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Sawbass"
+        }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "url": "https://www.instagram.com/reel/Dgddw7tJSkN/"
+      }
+    }
+  ]
+}
+</script>
+<!-- AGENDA-LD:FIM -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cena Blumenau — produção e DJs da região de Blumenau">
@@ -1379,35 +1437,19 @@
             <option value="">Todas as casas liberadas</option>
           </select>
         </label>
-        <span id="agenda-count" role="status">Carregando agenda…</span>
+        <span id="agenda-count" role="status">2 eventos · só casas com divulgação liberada.</span>
       </div>
-      <div class="agenda-lista" id="agenda-lista"></div>
+      <!-- Agenda estatica gravada pelo gerador: so eventos futuros de
+           eventos.json que a curadoria libera. Visivel sem JavaScript;
+           com JavaScript o renderAgenda substitui o conteudo e junta os
+           eventos aprovados do Supabase, sem duplicar. -->
+      <div class="agenda-lista" id="agenda-lista">
+<!-- AGENDA:INICIO -->
+<article class="evento"><div class="evento-data"><b>31</b><span>dez 2026</span><i>quinta-feira · 17:00–04:00</i></div><div><h3>Réveillon 2027 no Alpone</h3><p class="evento-casa">Alpone — Rua Bertolino Ângelo de Souza, 25, Victor Konder, Blumenau/SC · <a href="https://www.instagram.com/alponepub" target="_blank" rel="noopener">@alponepub</a></p><p class="evento-lineup"><b>Lineup</b> Lineup a confirmar</p><p class="evento-obs">Réveillon limitado a 250 pessoas, com mesas e ingressos anunciados pela BaladaPro. Lineup e preço não confirmados na fonte consultada.</p><div class="evento-acoes"><a class="btn btn-primary" href="https://www.instagram.com/reel/DgGr9ADhcO-/" target="_blank" rel="noopener">Ingressos ↗</a></div></div></article>
+<article class="evento"><div class="evento-data"><b>31</b><span>dez 2026</span><i>quinta-feira · 19:00</i></div><div><h3>Réveillon Outro Lado 2027</h3><p class="evento-casa">Outro Lado 111 / Rua do Som — Rua Uruguai, 111, Blumenau/SC · <a href="https://www.instagram.com/outrolado111" target="_blank" rel="noopener">@outrolado111</a></p><p class="evento-lineup"><b>Lineup</b> Fabricio Peçanha, Madu Laufer, Chaves, Sawbass</p><p class="evento-obs">Réveillon com queima de fogos e ingressos antecipados limitados pelo link da bio da casa.</p><div class="evento-acoes"><a class="btn btn-primary" href="https://www.instagram.com/reel/Dgddw7tJSkN/" target="_blank" rel="noopener">Ingressos ↗</a></div></div></article>
+<!-- AGENDA:FIM -->
+      </div>
       <p class="agenda-enviar"><a href="enviar-evento.html">Tem um evento na cena? Enviar evento →</a></p>
-<noscript>
-        <div class="agenda-lista">
-          <article class="evento">
-            <div class="evento-data"><b>05</b><span>dez 2026</span><i>sábado</i></div>
-            <div><h3>Intelectro 05/12 — 2ª edição</h3>
-            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
-            <p class="evento-lineup"><b>Lineup</b> Arnt, Anthony, Vivi Seixas, Mosr, Wags</p>
-            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/lgc/3653205" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
-          </article>
-          <article class="evento">
-            <div class="evento-data"><b>11</b><span>dez 2026</span><i>sexta-feira</i></div>
-            <div><h3>MINILAB apresenta HOLZ²</h3>
-            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
-            <p class="evento-lineup"><b>Lineup</b> HOLZ², TAVARES, MINILAB DJs</p>
-            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/lgc/3652869" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
-          </article>
-          <article class="evento">
-            <div class="evento-data"><b>12</b><span>dez 2026</span><i>sábado</i></div>
-            <div><h3>Involvers Label — Chapter One</h3>
-            <p class="evento-casa">DOCK — Rua Itajaí, 35, Centro, Blumenau/SC</p>
-            <p class="evento-lineup"><b>Lineup</b> MAEZBI, VOIGLEICAM, GLAMOUR'S JOINT</p>
-            <div class="evento-acoes"><a class="btn btn-primary" href="https://www.sympla.com.br/evento/involvers-label/3628766" target="_blank" rel="noopener">Ingressos ↗</a></div></div>
-          </article>
-        </div>
-      </noscript>
     </div>
   </section>
 
@@ -2408,6 +2450,10 @@
       }
     }).catch(function (err) {
       console.error('Falha ao carregar agenda:', err);
+      /* Sem a resposta de agora, fica a agenda estatica gravada pelo
+         gerador (se existir); o aviso de erro so aparece quando nao ha
+         evento nenhum na tela. */
+      if (elAgendaLista.querySelector('.evento')) return;
       if (elAgendaCount) elAgendaCount.textContent = 'Não deu pra carregar a agenda.';
       elAgendaLista.innerHTML = '<div class="empty"><b>Agenda indisponível agora</b>' +
         'A agenda não respondeu agora. Recarrega a página.</div>';
