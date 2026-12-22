@@ -82,6 +82,10 @@ MARCA_JSONLD = ("<!-- SEO-LD:INICIO -->", "<!-- SEO-LD:FIM -->")
 # JavaScript) e um JSON-LD Event por evento, gravados a cada coleta.
 MARCA_AGENDA = ("<!-- AGENDA:INICIO -->", "<!-- AGENDA:FIM -->")
 MARCA_AGENDA_JSONLD = ("<!-- AGENDA-LD:INICIO -->", "<!-- AGENDA-LD:FIM -->")
+# Indice estatico de artistas no artista.html: links para cada
+# /artista/<slug>/ atual, regravados a cada coleta.
+MARCA_INDICE_ARTISTAS = ("<!-- ARTISTAS:INICIO -->", "<!-- ARTISTAS:FIM -->")
+PAGINA_ARTISTAS = "artista.html"
 
 
 def aviso(titulo, texto):
@@ -1045,14 +1049,52 @@ def gravar_paginas_de_artista(vitrine):
     return slugs
 
 
+def indice_de_artistas_html(vitrine):
+    """Lista estatica de links para as paginas /artista/<slug>/ atuais.
+
+    Usa a mesma lista de quem ganha pagina (_artistas_com_paginas): DK e b0n
+    ficam de fora, e o indice nunca aponta para pagina que nao existe.
+    """
+    e = html.escape
+    por_artista = _artistas_com_paginas(vitrine)
+    slugs = slugs_de_artistas(list(por_artista))
+    itens = []
+    for nome in sorted(por_artista, key=lambda n: n.casefold()):
+        slug = e(slugs[nome], quote=True)
+        itens.append(
+            f'<li><a class="roster-item" href="artista/{slug}/">'
+            f'<span>{e(nome)}</span></a></li>')
+    return "\n".join(itens)
+
+
+def gravar_indice_de_artistas(vitrine, pagina_path=PAGINA_ARTISTAS):
+    """Grava a lista de artistas no artista.html, entre MARCA_INDICE_ARTISTAS.
+
+    Mantem o indice (item 7.2) sincronizado com o vitrine.json a cada coleta:
+    artista novo ganha link, artista que saiu perde. So reescreve o trecho
+    entre o abre e o fecha; se o marcador sumir, avisa e nao mexe no resto.
+    """
+    with open(pagina_path, encoding="utf-8") as f:
+        pagina = f.read()
+    abre, fecha = MARCA_INDICE_ARTISTAS
+    i, j = pagina.find(abre), pagina.find(fecha)
+    if i == -1 or j == -1 or j < i:
+        aviso("Marcador ausente no artista.html", f"{abre} ... {fecha}")
+        return
+    conteudo = indice_de_artistas_html(vitrine)
+    pagina = pagina[:i + len(abre)] + "\n" + conteudo + "\n" + pagina[j:]
+    with open(pagina_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(pagina)
+
+
 def gravar_arquivos_de_busca(vitrine=None):
     """robots.txt e sitemap.xml. Higiene basica: sozinhos nao rendem nada,
     servem so para o buscador nao ter desculpa de nao achar a pagina.
 
-    O sitemap lista tambem uma URL estatica por artista (/artista/<slug>/),
-    gerada por gravar_paginas_de_artista(), com lastmod da faixa mais
-    recente dele.
-    A pagina de saude fica de fora de proposito: e diagnostico, nao conteudo.
+    O sitemap lista as paginas indexaveis fixas (inclui enviar-evento.html)
+    e uma URL estatica por artista (/artista/<slug>/), gerada por
+    gravar_paginas_de_artista(), com lastmod da faixa mais recente dele.
+    Ficam de fora: admin, saude, remover (fora do indice) e a 404.
     """
     hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
@@ -1063,6 +1105,9 @@ def gravar_arquivos_de_busca(vitrine=None):
         (SITE_URL, hoje, "daily"),
         (SITE_URL + "artista.html", hoje, "weekly"),
         (SITE_URL + "entrar.html", hoje, "monthly"),
+        # Formulario publico de envio de evento: indexavel e linkado, entao
+        # entra na lista fixa como as outras paginas de conteudo.
+        (SITE_URL + "enviar-evento.html", hoje, "monthly"),
         # Mapa da cena: paginas estaticas de conteudo que dura (casas,
         # coletivos e circuitos). Entram na lista fixa senao a coleta
         # diaria reescreveria o sitemap sem elas.
@@ -1488,6 +1533,7 @@ def coletar_lancamentos():
     gravar_historico(vitrine, por_artista, falhas, novas_faixas, novos_artistas)
     injetar_no_html(vitrine)
     gravar_paginas_de_artista(vitrine)
+    gravar_indice_de_artistas(vitrine)
     gravar_agenda_estatica()
     gravar_arquivos_de_busca(vitrine)
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
