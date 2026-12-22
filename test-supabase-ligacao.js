@@ -20,12 +20,21 @@ var respostasFetch = []; // [{match: fn(url, opts), status, body}]
 function respostaJson(status, body) {
   return { ok: status >= 200 && status < 300, status: status, json: function () { return Promise.resolve(body); } };
 }
+// Resposta sem corpo (Prefer: return=minimal): o PostgREST devolve 201/204
+// sem JSON, então res.json() rejeita.
+function respostaVazia(status) {
+  return {
+    ok: status >= 200 && status < 300, status: status,
+    json: function () { return Promise.reject(new Error('corpo vazio')); }
+  };
+}
 function fetchFalso(url, opts) {
   chamadasFetch.push({ url: url, opts: opts || {} });
   for (var i = 0; i < respostasFetch.length; i++) {
     if (respostasFetch[i].match(url, opts || {})) {
       var r = respostasFetch[i];
       if (r.erro) { return Promise.reject(new Error(r.erro)); }
+      if (r.vazio) { return Promise.resolve(respostaVazia(r.status)); }
       return Promise.resolve(respostaJson(r.status, r.body));
     }
   }
@@ -66,18 +75,42 @@ async function parteA() {
   ok(JSON.parse(storeLS['cena-supabase-auth']).user.id === 'u1', 'entrar() guarda a sessão no localStorage');
   ok(chamadasFetch[0].opts.headers.apikey.indexOf('sb_publishable_') === 0, 'usa a chave publishable, não service_role');
 
-  // 2. enviarPublico() grava evento pendente com a chave anon
+  // 2. enviarPublico() grava evento pendente com a chave anon, SEM pedir a
+  // linha de volta (return=minimal) — desde a migration de 14/12/2026 o anon
+  // não lê contact, e return=representation devolvia 401 e caía no Google.
   resetStubs();
   respostasFetch.push({
     match: function (u) { return u.indexOf('/rest/v1/events') !== -1; },
-    status: 201, body: [{ id: 9 }]
+    status: 201, vazio: true
   });
   var linhas = await SB.enviarPublico('events', { venue: 'DOCK', status: 'pendente' });
-  ok(Array.isArray(linhas) && linhas[0].id === 9, 'enviarPublico() devolve a linha criada');
+  ok(linhas === null, 'enviarPublico() com return=minimal resolve sem corpo de resposta');
   var ch = chamadasFetch[0];
-  ok(ch.opts.headers.Prefer === 'return=representation', 'enviarPublico() pede o retorno da linha');
+  ok(ch.opts.headers.Prefer === 'return=minimal', 'enviarPublico() usa Prefer: return=minimal');
+  ok(ch.opts.headers.Prefer !== 'return=representation', 'enviarPublico() não pede return=representation');
+  ok(ch.url.indexOf('select=') === -1, 'enviarPublico() não pede select nenhum');
   ok(JSON.parse(ch.opts.body).status === 'pendente', 'insert sempre vai como pendente');
   ok(ch.opts.headers.Authorization === 'Bearer sb_publishable_YJ4sdHgNUkHL2vxzpjpzdw_VBOysTnN', 'insert público usa a chave anon');
+
+  // 2b. continua valendo para removal_requests e votes, inclusive 204.
+  resetStubs();
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/removal_requests') !== -1; },
+    status: 201, vazio: true
+  });
+  ok(await SB.enviarPublico('removal_requests', { artist_name: 'X' }) === null,
+    'enviarPublico() removal_requests resolve sem corpo');
+  ok(chamadasFetch[0].opts.headers.Prefer === 'return=minimal',
+    'removal_requests também usa return=minimal');
+  resetStubs();
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('/rest/v1/votes') !== -1; },
+    status: 204
+  });
+  ok(await SB.enviarPublico('votes', { status: 'pendente' }) === null,
+    'enviarPublico() votes com 204 resolve sem corpo');
+  ok(chamadasFetch[0].opts.headers.Prefer === 'return=minimal',
+    'votes também usa return=minimal');
 
   // 3. erro HTTP vira Error com status
   resetStubs();
@@ -259,7 +292,7 @@ async function parteB() {
 
   // --- enviar-evento: Supabase ok => Forms NÃO é chamado
   resetStubs();
-  global.CenaSupabase = { enviarPublico: function () { return Promise.resolve([{ id: 1 }]); } };
+  global.CenaSupabase = { enviarPublico: function () { return Promise.resolve(null); } };
   carregarPagina('./enviar-evento.html');
   var f = registro['form-evento'];
   registro['casa'].value = 'DOCK';
@@ -332,10 +365,23 @@ async function parteB() {
   ok(g2 && g2.opts.body.get('entry.156866640') === 'https://soundcloud.com/teste-artista', 'remover: fallback manda o SoundCloud certo');
   ok(registro['estado-ok'].hidden === false, 'remover: mostra sucesso via fallback');
 
+  // --- remover: Supabase ok (minimal, sem corpo) => Forms NÃO é chamado
+  resetStubs();
+  global.CenaSupabase = { enviarPublico: function () { return Promise.resolve(null); } };
+  carregarPagina('./remover.html');
+  registro['nome'].value = 'Artista Teste';
+  registro['soundcloud'].value = 'https://soundcloud.com/teste-artista';
+  registro['motivo'].value = 'Quero sair';
+  await disparar(registro['form-remover'], 'submit');
+  await tick(30);
+  ok(chamadasFetch.length === 0, 'remover: Supabase ok (sem corpo) => Google Forms não é chamado');
+  ok(registro['estado-ok'].hidden === false, 'remover: mostra sucesso com Supabase ok');
+  ok(registro['estado-erro'].hidden === true, 'remover: sem erro com Supabase ok');
+
   // --- remover: validação continua bloqueando link inválido (não envia nada)
   resetStubs();
   var tentativas = 0;
-  global.CenaSupabase = { enviarPublico: function () { tentativas++; return Promise.resolve([]); } };
+  global.CenaSupabase = { enviarPublico: function () { tentativas++; return Promise.resolve(null); } };
   carregarPagina('./remover.html');
   registro['nome'].value = 'X';
   registro['soundcloud'].value = 'https://exemplo.com/nao-e-soundcloud';
