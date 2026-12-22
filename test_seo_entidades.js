@@ -12,8 +12,9 @@
  *  3. Contagem de entidades = contagem de cards da pagina; nenhuma entidade
  *     sem nome; todo @id de entidade aponta para ancora que existe na pagina.
  *  4. Tratamento igual: mesmas chaves por entidade do mesmo tipo, salvo dado
- *     ausente (rua que o card nao publica); casa bloqueada em casas.json
- *     nao aparece em entidade nenhuma.
+ *     ausente (rua que o card nao publica, sameAs so quando o Instagram
+ *     oficial esta confirmado no casas.json e publicado na pagina); casa
+ *     bloqueada em casas.json nao aparece em entidade nenhuma.
  *  5. BreadcrumbList e trilha visivel presentes nas tres paginas.
  *
  * Rodar: node test_seo_entidades.js
@@ -139,9 +140,10 @@ for (const pag of PAGINAS) {
     const chavesBase = new Set(places.map((p) => {
       const copia = Object.assign({}, p);
       delete copia.address;
+      delete copia.sameAs;
       return chaves(copia);
     }));
-    ok(chavesBase.size === 1, 'casas.html: mesmas chaves em todos os Place (fora address)');
+    ok(chavesBase.size === 1, 'casas.html: mesmas chaves em todos os Place (fora address e sameAs)');
     const chavesEndereco = new Set(places.map((p) => {
       const copia = Object.assign({}, p.address || {});
       delete copia.streetAddress;
@@ -166,6 +168,20 @@ for (const pag of PAGINAS) {
       } else {
         ok(!('streetAddress' in end),
           'casas.html: ' + card.id + ' sem rua inventada (lacuna continua lacuna)');
+      }
+      // sameAs: so o Instagram oficial confirmado no casas.json, e so se
+      // esse mesmo link estiver publicado no HTML da pagina.
+      const casa = casasJson.find((c) => c.id === card.id);
+      ok(!!casa, 'casas.html: casa ' + card.id + ' esta no casas.json');
+      if (casa && casa.instagram_url) {
+        const lista = Array.isArray(p.sameAs) ? p.sameAs : [];
+        ok(lista.length === 1 && lista[0] === casa.instagram_url,
+          'casas.html: sameAs de ' + card.id + ' igual ao Instagram oficial do cadastro');
+        ok(lista.every((u) => /^https:\/\/www\.instagram\.com\/[^\s"]+$/.test(u) && html.includes(u)),
+          'casas.html: sameAs de ' + card.id + ' so com perfil publicado na pagina');
+      } else if (p) {
+        ok(!('sameAs' in p),
+          'casas.html: ' + card.id + ' sem sameAs sem perfil oficial confirmado');
       }
     }
     const about = (wp && Array.isArray(wp.about)) ? wp.about : [];
