@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leonardo Morini — Cena Blumenau</title>
-<meta name="description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 18 set 2026.">
+<meta name="description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Minimal Deep-Tech, direto do SoundCloud. Lançamentos de 15 jan 2026 a 18 set 2026. Mais recente: Get It (Original Mix) (FREE DOWNLOAD).">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://cenablumenau.com.br/artista/leonardo-morini/">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Cena Blumenau">
 <meta property="og:url" content="https://cenablumenau.com.br/artista/leonardo-morini/">
 <meta property="og:title" content="Leonardo Morini — Cena Blumenau">
-<meta property="og:description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 18 set 2026.">
+<meta property="og:description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Minimal Deep-Tech, direto do SoundCloud. Lançamentos de 15 jan 2026 a 18 set 2026. Mais recente: Get It (Original Mix) (FREE DOWNLOAD).">
 <meta property="og:image" content="https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Leonardo Morini — Cena Blumenau">
-<meta name="twitter:description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 18 set 2026.">
+<meta name="twitter:description" content="Leonardo Morini na Cena Blumenau: 5 faixas de Minimal Deep-Tech, direto do SoundCloud. Lançamentos de 15 jan 2026 a 18 set 2026. Mais recente: Get It (Original Mix) (FREE DOWNLOAD).">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,6 +107,29 @@
   .card-link{margin-top:auto;padding-top:14px;font-family:var(--font-mono);font-size:12.5px;
     color:var(--muted);border-bottom:1px solid transparent;align-self:flex-start}
   .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb{padding-top:22px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);border-bottom:1px solid transparent}
+  .breadcrumb a:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb span[aria-current]{color:var(--text)}
+  .destaque{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
+    background:var(--surface);padding:20px}
+  @media (max-width:560px){.destaque{grid-template-columns:1fr}}
+  .destaque .art{border-radius:2px}
+  .destaque h3{margin:0;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;
+    letter-spacing:-.02em;line-height:1.2}
+  .destaque h3 a:hover{color:var(--accent-text)}
+  .destaque-meta{margin:8px 0 0;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .destaque-acoes{margin:16px 0 0}
+  .predominantes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:60ch}
+  .predominantes li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;
+    padding:10px 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+  .predominantes b{font-size:14.5px}
+  .predominantes span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .outros-genero h3{margin:0 0 12px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .outros-genero + .outros-genero{margin-top:18px}
   .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
   .outros a{display:inline-flex;padding:9px 14px;border:1px solid var(--line);border-radius:2px;
     background:var(--surface);font-size:14px;font-weight:700}
@@ -123,6 +146,7 @@
   "@graph": [
     {
       "@type": "MusicGroup",
+      "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
       "name": "Leonardo Morini",
       "url": "https://cenablumenau.com.br/artista/leonardo-morini/",
       "sameAs": [
@@ -136,10 +160,35 @@
       ]
     },
     {
+      "@type": "BreadcrumbList",
+      "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cenablumenau.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artistas",
+          "item": "https://cenablumenau.com.br/artista.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Leonardo Morini",
+          "item": "https://cenablumenau.com.br/artista/leonardo-morini/"
+        }
+      ]
+    },
+    {
       "@type": "MusicRecording",
       "name": "Get It (Original Mix) (FREE DOWNLOAD)",
       "url": "https://soundcloud.com/leomorini/get-it",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
         "@type": "MusicGroup",
         "name": "Leonardo Morini"
       },
@@ -152,6 +201,7 @@
       "name": "Set Khaimah 10 Years - 130 BPM",
       "url": "https://soundcloud.com/leomorini/set-khaimah-10-years-130-bpm",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
         "@type": "MusicGroup",
         "name": "Leonardo Morini"
       },
@@ -164,6 +214,7 @@
       "name": "THE MACHINE LEARNS PAIN (FREE DOWNLOAD)",
       "url": "https://soundcloud.com/leomorini/machinelearnspain",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
         "@type": "MusicGroup",
         "name": "Leonardo Morini"
       },
@@ -176,6 +227,7 @@
       "name": "POST HUMAN SIGNAL (FREE DOWNLOAD)",
       "url": "https://soundcloud.com/leomorini/posthuman-signal",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
         "@type": "MusicGroup",
         "name": "Leonardo Morini"
       },
@@ -188,6 +240,7 @@
       "name": "Leonardo Morini - #elfortintalent2026",
       "url": "https://soundcloud.com/leomorini/leonardo-morini-elfortintalent2026",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/leonardo-morini/#artista",
         "@type": "MusicGroup",
         "name": "Leonardo Morini"
       },
@@ -216,9 +269,9 @@
   </div>
 </nav>
 <main>
-  <div class="wrap">
-    <p style="margin:22px 0 0"><a href="../../index.html" style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">← Voltar para a cena</a></p>
-  </div>
+  <nav class="breadcrumb wrap" aria-label="Trilha de navegação">
+    <a href="../../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../../artista.html">Artistas</a> <span aria-hidden="true">›</span> <span aria-current="page">Leonardo Morini</span>
+  </nav>
   <section class="section perfil" id="perfil">
     <div class="wrap">
       <div class="perfil-head">
@@ -226,7 +279,7 @@
         <div>
           <p class="kicker">Perfil da cena</p>
           <h1 class="perfil-nome">Leonardo Morini</h1>
-          <p class="perfil-sub">5 faixas na cena · lançamento mais recente 18 set 2026.</p>
+          <p class="perfil-sub">5 faixas na cena · lançamentos de 15 jan 2026 a 18 set 2026.</p>
           <ul class="generos"><li>MInimal-Deep-Tech</li><li>Minimal Deep-Tech</li><li>Tech house</li></ul>
           <div class="perfil-acoes">
                         <a class="btn btn-primary" href="https://soundcloud.com/leomorini" target="_blank" rel="noopener">Ver no SoundCloud ↗</a>
@@ -234,7 +287,26 @@
           </div>
         </div>
       </div>
-      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>18 set 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>MInimal-Deep-Tech, Minimal Deep-Tech, Tech house</b><i>gêneros</i></div></div>
+      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>15 jan 2026</b><i>lançamento mais antigo</i></div><div class="stat"><b>18 set 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>MInimal-Deep-Tech, Minimal Deep-Tech, Tech house</b><i>gêneros</i></div></div>
+    </div>
+  </section>
+  <section class="section" id="destaque">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Em destaque</p>
+          <h2>Último lançamento</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <article class="destaque">
+        <div class="art"><img src="https://i1.sndcdn.com/artworks-zGOEOfvcF63ZzMzv-kKXMUg-large.jpg" alt="Capa de Get It (Original Mix) (FREE DOWNLOAD)" loading="lazy" decoding="async"></div>
+        <div>
+          <h3><a href="https://soundcloud.com/leomorini/get-it" target="_blank" rel="noopener">Get It (Original Mix) (FREE DOWNLOAD) ↗</a></h3>
+          <p class="destaque-meta">18 set 2026 · 7:00 · Minimal Deep-Tech</p>
+          <p class="destaque-acoes"><a class="btn btn-primary" href="https://soundcloud.com/leomorini/get-it" target="_blank" rel="noopener">Ouvir no SoundCloud ↗</a></p>
+        </div>
+      </article>
     </div>
   </section>
   <section class="section" id="faixas-sec">
@@ -254,6 +326,18 @@
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-xxhYE5llY3w1JyNg-vbQtgQ-large.png" alt="Capa de POST HUMAN SIGNAL (FREE DOWNLOAD)" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/leomorini/posthuman-signal" target="_blank" rel="noopener">POST HUMAN SIGNAL (FREE DOWNLOAD)</a></h3><p class="card-date">3 abr 2026 · 6:38 · Minimal Deep-Tech</p><a class="card-link" href="https://soundcloud.com/leomorini/posthuman-signal" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-Rd0hSNTI9yVrqp3g-sK2jRw-large.png" alt="Capa de Leonardo Morini - #elfortintalent2026" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/leomorini/leonardo-morini-elfortintalent2026" target="_blank" rel="noopener">Leonardo Morini - #elfortintalent2026</a></h3><p class="card-date">15 jan 2026 · 30:05 · MInimal-Deep-Tech</p><a class="card-link" href="https://soundcloud.com/leomorini/leonardo-morini-elfortintalent2026" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
       </div>
+    </div>
+  </section>
+  <section class="section" id="generos-sec">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Do catálogo</p>
+          <h2>Gênero predominante</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ul class="predominantes"><li><b>Minimal Deep-Tech</b><span>3 de 5 faixas</span></li></ul>
     </div>
   </section>
   <section class="section" id="outros-sec">
