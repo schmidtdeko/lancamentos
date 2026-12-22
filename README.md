@@ -121,7 +121,7 @@ A agenda vive em dois arquivos:
 
 | Arquivo | O quê |
 | --- | --- |
-| `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar`, `divulgar_eletronico`, `selecionar_admin` ou `nao_divulgar` — com `motivo`. |
+| `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar`, `divulgar_eletronico`, `selecionar_admin` ou `nao_divulgar` — com `motivo`. As casas dos níveis 1 e 2 trazem também `cidade`, `instagram_url`, `site`, `ingresso_url` e `capacidade` (vazio quando não há fonte pública). |
 | `eventos.json` | Só eventos reais e verificados: `titulo`, `data`, `hora_inicio`, `casa_id`, `lineup`, `ingresso_url`, `fonte` e `verificado_em`. Eventos passados não entram. |
 
 Regras que valem sempre:
@@ -262,14 +262,21 @@ Regras do conteúdo:
 - **Curadoria vale aqui também:** casa com status `nao_divulgar` em
   `casas.json` não aparece em nenhuma das três páginas, e as demais aparecem
   no grupo do seu status. Casa fora do `casas.json` não entra em `casas.html`.
+- **Dados das casas de nível 1 e 2:** cada card dessas casas mostra o mesmo
+  bloco — Cidade, Instagram, Site, Ingressos e Capacidade — com link para o
+  perfil/site oficial quando confirmado e **lacuna** quando não há fonte
+  pública. Campo sem fonte fica vazio no `casas.json` e vira lacuna na
+  página; casa de nível 3 não expande, e o `sameAs` do schema só entra com
+  o Instagram oficial confirmado.
 - **Sem nomes internos** nas páginas: detalhe técnico fica neste README.
 - As três páginas estão na lista fixa de `gravar_arquivos_de_busca()` em
   `gerar_vitrine.py`, senão a coleta diária reescreveria o `sitemap.xml`
   sem elas.
 - **Teste:** `node test_conteudo.js` — confere que as páginas existem, têm
   meta/canonical/OG, linkam entre si e pra home, estão no sitemap e no
-  gerador, que toda casa liberada de `casas.json` está em `casas.html` e
-  que nenhuma casa bloqueada aparece.
+  gerador, que toda casa liberada de `casas.json` está em `casas.html`, que
+  nenhuma casa bloqueada aparece e que os campos novos das casas de nível 1
+  e 2 batem com o `casas.json`.
 
 Pra atualizar: edita o HTML da página (é estático, sem build), mantém a
 fonte linkada junto de cada afirmação nova e roda `node test_conteudo.js`.

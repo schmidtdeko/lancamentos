@@ -13,6 +13,10 @@
  *     fonte externa — conteudo sem fonte nem lacuna e chute.
  *  5. Links internos das tres paginas apontam pra arquivo que existe
  *     e, quando tem ancora, pra um id que existe no destino.
+ *  6. Dados das casas de nivel 1 e 2 (Tarefa 18): mesmo conjunto de campos
+ *     no casas.json e no card (Cidade, Instagram, Site, Ingressos,
+ *     Capacidade), link publicado quando ha fonte, lacuna quando o campo
+ *     esta vazio, e casa de nivel 3 sem bloco novo (nao expandir).
  *
  * Rodar: node test_conteudo.js
  */
@@ -105,6 +109,68 @@ for (const casa of casas) {
     ok(conteudo['casas.html'].includes('id="' + casa.id + '"'),
       'casas.html tem ancora da casa liberada ' + casa.id);
   }
+}
+
+// Dados das casas de nivel 1 e 2: igual pra todas, cada link publicado,
+// lacuna declarada quando nao ha fonte, e nivel 3 sem bloco novo.
+const NIVEIS_12 = ['dock', 'outro-lado-111', 'alpone', 'inferno',
+  'don-under-club', 'balburdia-prainha', 'biergarten-museu-cerveja', 'cafundo'];
+const CAMPOS_CASA = ['cidade', 'instagram', 'instagram_url', 'site', 'ingresso_url', 'capacidade'];
+const ROTULOS = ['Cidade', 'Instagram', 'Site', 'Ingressos', 'Capacidade'];
+function blocoCard(id) {
+  const m = new RegExp('<article class="card" id="' + id + '">[\\s\\S]*?</article>').exec(conteudo['casas.html']);
+  return m ? m[0] : '';
+}
+for (const id of NIVEIS_12) {
+  const casa = casas.find((c) => c.id === id);
+  ok(!!casa, 'casas.json tem a casa de nivel 1/2 ' + id);
+  if (!casa) continue;
+  for (const campo of CAMPOS_CASA) {
+    ok(Object.prototype.hasOwnProperty.call(casa, campo),
+      id + ': casas.json tem o campo ' + campo);
+  }
+  ok(typeof casa.cidade === 'string' && casa.cidade.length > 0,
+    id + ': cidade preenchida no casas.json');
+  ok(typeof casa.capacidade === 'string', id + ': capacidade e texto (vazio quando nao ha fonte)');
+  for (const campoUrl of ['instagram_url', 'site', 'ingresso_url']) {
+    if (casa[campoUrl]) {
+      ok(/^https:\/\//.test(casa[campoUrl]), id + ': ' + campoUrl + ' e URL https');
+    }
+  }
+  const card = blocoCard(id);
+  ok(!!card, 'casas.html tem o card ' + id);
+  ok(/<dl class="dados">[\s\S]*?<\/dl>/.test(card), id + ': card com bloco de dados');
+  const rotulos = [...card.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+  ok(rotulos.join(',') === ROTULOS.join(','),
+    id + ': mesmo conjunto de campos no card (' + rotulos.join('/') + ')');
+  const dds = [...card.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1]);
+  ok(dds.length === ROTULOS.length, id + ': um valor por campo no card');
+  ok(dds[0] && dds[0].includes(casa.cidade), id + ': card mostra a cidade do casas.json');
+  if (casa.instagram_url) {
+    ok(card.includes('href="' + casa.instagram_url + '"'),
+      id + ': card linka o Instagram oficial');
+  } else {
+    ok(dds[1] && dds[1].includes('lacuna'), id + ': Instagram vazio aparece como lacuna');
+  }
+  if (casa.site) {
+    ok(card.includes('href="' + casa.site + '"'), id + ': card linka o site oficial');
+  } else {
+    ok(dds[2] && dds[2].includes('lacuna'), id + ': site vazio aparece como lacuna');
+  }
+  if (casa.ingresso_url) {
+    ok(card.includes('href="' + casa.ingresso_url + '"'), id + ': card linka os ingressos');
+  } else {
+    ok(dds[3] && dds[3].includes('lacuna'), id + ': ingressos vazios aparecem como lacuna');
+  }
+  if (!casa.capacidade) {
+    ok(dds[4] && dds[4].includes('lacuna'), id + ': capacidade vazia aparece como lacuna');
+  }
+}
+// Nivel 3 nao expande: card que ja existia continua sem o bloco novo.
+for (const casa of casas) {
+  if (NIVEIS_12.includes(casa.id) || casa.status === 'nao_divulgar') continue;
+  ok(!blocoCard(casa.id).includes('<dl class="dados">'),
+    casa.id + ': nivel 3 continua sem bloco de dados novo');
 }
 
 // Links internos resolvem: arquivo existe e ancora existe no destino.
