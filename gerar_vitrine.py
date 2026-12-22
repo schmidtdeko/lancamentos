@@ -610,7 +610,7 @@ def injetar_no_html(vitrine):
         # Link interno pra pagina do artista (e o que o buscador segue); o
         # perfil do SoundCloud fica em data-soundcloud, usado pelo clique com
         # ctrl/cmd. Alt descritivo no avatar, que antes era vazio.
-        foto = (f'<img class="avatar" src="{avatar}" alt="Foto de {nome}" loading="lazy" decoding="async">'
+        foto = (f'<img class="avatar" src="{avatar}" alt="Foto de {nome}" loading="lazy" decoding="async" width="100" height="100">'
                 if avatar else f'<span class="avatar avatar-vazio">{inicial}</span>')
         roster.append(
             f'<li><a class="roster-item" href="{e(url_artista(item["artista"], slugs))}" '
@@ -960,7 +960,7 @@ def gerar_pagina_artista(nome, slug, slugs, faixas, por_artista=None):
         og_image = SITE_URL + "og.png"
 
     avatar = (f'<img class="perfil-avatar" src="{e(representante["avatar"])}" '
-              f'alt="Foto de {e(nome)}" loading="lazy" decoding="async">'
+              f'alt="Foto de {e(nome)}" loading="lazy" decoding="async" width="100" height="100">'
               if representante.get("avatar")
               else f'<div class="perfil-avatar-vazio" aria-hidden="true">{e(nome[:1].upper())}</div>')
 
@@ -1003,7 +1003,7 @@ def gerar_pagina_artista(nome, slug, slugs, faixas, por_artista=None):
     if representante.get("capa"):
         capa_destaque = (f'<div class="art"><img src="{e(representante["capa"])}" '
                          f'alt="Capa de {e(representante["titulo"])}" '
-                         'loading="lazy" decoding="async"></div>')
+                         'loading="lazy" decoding="async" width="100" height="100"></div>')
     else:
         capa_destaque = (f'<div class="art"><span class="art-fallback" aria-hidden="true">'
                          f'<b>{inicial}</b></span></div>')
@@ -1103,7 +1103,7 @@ def gerar_pagina_artista(nome, slug, slugs, faixas, por_artista=None):
     for f in faixas:
         if f.get("capa"):
             arte = (f'<div class="art"><img src="{e(f["capa"])}" '
-                    f'alt="Capa de {e(f["titulo"])}" loading="lazy" decoding="async"></div>')
+                    f'alt="Capa de {e(f["titulo"])}" loading="lazy" decoding="async" width="100" height="100"></div>')
         else:
             arte = (f'<div class="art"><span class="art-fallback" aria-hidden="true">'
                     f'<b>{inicial}</b></span></div>')

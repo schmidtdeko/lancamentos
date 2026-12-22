@@ -633,7 +633,7 @@
     <button type="button" class="btn" id="nowbar-parar">Parar</button>
   </div>
 </div>
-<script src="https://w.soundcloud.com/player/api.js"></script>
+<script src="https://w.soundcloud.com/player/api.js" defer></script>
 <script>
 (function () {
   'use strict';
@@ -807,7 +807,7 @@
     var img = capa(it.capa);
     var inicial = esc((it.artista || '?').trim().charAt(0).toUpperCase());
     var visual = img
-      ? '<img src="' + esc(img) + '" alt="Capa de ' + esc(it.titulo) + '" loading="lazy" decoding="async">'
+      ? '<img src="' + esc(img) + '" alt="Capa de ' + esc(it.titulo) + '" loading="lazy" decoding="async" width="100" height="100">'
       : '<div class="art-fallback" aria-hidden="true"><b>' + inicial + '</b>' +
         '<i>' + esc(it.artista) + '</i></div>';
     return '<div class="art">' + visual +
@@ -845,7 +845,7 @@
     var avatar = maisRecente.avatar || '';
     var inicial = esc(nome.trim().charAt(0).toUpperCase());
     document.getElementById('perfil-foto').innerHTML = avatar
-      ? '<img class="perfil-avatar" src="' + esc(avatar) + '" alt="Foto de ' + esc(nome) + '">'
+      ? '<img class="perfil-avatar" src="' + esc(avatar) + '" alt="Foto de ' + esc(nome) + '" width="100" height="100">'
       : '<span class="perfil-avatar-vazio" aria-hidden="true">' + inicial + '</span>';
     document.getElementById('perfil-nome').textContent = nome;
     document.title = nome + ' — Cena Blumenau';
