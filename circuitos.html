@@ -19,12 +19,96 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": "Os circuitos da cena eletrônica de Blumenau — Cena Blumenau",
-  "inLanguage": "pt-BR",
-  "url": "https://cenablumenau.com.br/circuitos.html",
-  "description": "Os circuitos da música eletrônica de Blumenau (SC) — underground, hard techno, bass, sunset, psy e open format — com fatos confirmados publicamente em 2026 e lacunas declaradas.",
-  "isPartOf": {"@type": "WebSite", "name": "Cena Blumenau", "url": "https://cenablumenau.com.br/"}
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://cenablumenau.com.br/circuitos.html#webpage",
+      "name": "Os circuitos da cena eletrônica de Blumenau — Cena Blumenau",
+      "inLanguage": "pt-BR",
+      "url": "https://cenablumenau.com.br/circuitos.html",
+      "description": "Os circuitos da música eletrônica de Blumenau (SC) — underground, hard techno, bass, sunset, psy e open format — com fatos confirmados publicamente em 2026 e lacunas declaradas.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Cena Blumenau",
+        "url": "https://cenablumenau.com.br/"
+      },
+      "breadcrumb": {
+        "@id": "https://cenablumenau.com.br/circuitos.html#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://cenablumenau.com.br/circuitos.html#circuitos"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://cenablumenau.com.br/circuitos.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cenablumenau.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Circuitos",
+          "item": "https://cenablumenau.com.br/circuitos.html"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://cenablumenau.com.br/circuitos.html#circuitos",
+      "name": "Os circuitos",
+      "numberOfItems": 7,
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Underground / clubber",
+          "url": "https://cenablumenau.com.br/circuitos.html#underground"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Hard techno e cultura alternativa",
+          "url": "https://cenablumenau.com.br/circuitos.html#hard-techno"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Bass, grime e drum and bass",
+          "url": "https://cenablumenau.com.br/circuitos.html#bass"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Sunset, progressive e melodic",
+          "url": "https://cenablumenau.com.br/circuitos.html#sunset"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Club comercial e eletrônica popular",
+          "url": "https://cenablumenau.com.br/circuitos.html#club-comercial"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Psytrance e open air popular",
+          "url": "https://cenablumenau.com.br/circuitos.html#psy"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Dance nostálgico e open format",
+          "url": "https://cenablumenau.com.br/circuitos.html#dance-nostalgico"
+        }
+      ]
+    }
+  ]
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
@@ -88,6 +172,10 @@
   .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
   footer{border-top:1px solid var(--line);color:var(--muted-2);font-size:13px;padding:24px 0 40px;margin-top:24px}
   footer a{color:var(--muted)}
+  .breadcrumb{padding-top:22px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);border-bottom:1px solid transparent}
+  .breadcrumb a:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb span[aria-current]{color:var(--text)}
 </style>
 <style>
   .linha-tempo{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:8px 22px}
@@ -117,6 +205,9 @@
 </nav>
 
 <main id="conteudo">
+  <nav class="breadcrumb wrap" aria-label="Trilha de navegação">
+    <a href="index.html">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Circuitos</span>
+  </nav>
   <header class="hero">
     <div class="wrap">
       <span class="eyebrow">Mapa da cena · Blumenau e região</span>
