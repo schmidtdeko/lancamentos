@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rafael Tavares — Cena Blumenau</title>
-<meta name="description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 21 mar 2026.">
+<meta name="description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Eletrônica, direto do SoundCloud. Lançamentos de 1 abr 2019 a 21 mar 2026. Mais recente: Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://cenablumenau.com.br/artista/rafael-tavares/">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Cena Blumenau">
 <meta property="og:url" content="https://cenablumenau.com.br/artista/rafael-tavares/">
 <meta property="og:title" content="Rafael Tavares — Cena Blumenau">
-<meta property="og:description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 21 mar 2026.">
+<meta property="og:description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Eletrônica, direto do SoundCloud. Lançamentos de 1 abr 2019 a 21 mar 2026. Mais recente: Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set.">
 <meta property="og:image" content="https://i1.sndcdn.com/avatars-BxtnxIphyRM3qiGl-LIgmKA-large.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rafael Tavares — Cena Blumenau">
-<meta name="twitter:description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 21 mar 2026.">
+<meta name="twitter:description" content="Rafael Tavares na Cena Blumenau: 5 faixas de Eletrônica, direto do SoundCloud. Lançamentos de 1 abr 2019 a 21 mar 2026. Mais recente: Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,6 +107,29 @@
   .card-link{margin-top:auto;padding-top:14px;font-family:var(--font-mono);font-size:12.5px;
     color:var(--muted);border-bottom:1px solid transparent;align-self:flex-start}
   .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb{padding-top:22px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);border-bottom:1px solid transparent}
+  .breadcrumb a:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb span[aria-current]{color:var(--text)}
+  .destaque{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
+    background:var(--surface);padding:20px}
+  @media (max-width:560px){.destaque{grid-template-columns:1fr}}
+  .destaque .art{border-radius:2px}
+  .destaque h3{margin:0;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;
+    letter-spacing:-.02em;line-height:1.2}
+  .destaque h3 a:hover{color:var(--accent-text)}
+  .destaque-meta{margin:8px 0 0;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .destaque-acoes{margin:16px 0 0}
+  .predominantes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:60ch}
+  .predominantes li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;
+    padding:10px 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+  .predominantes b{font-size:14.5px}
+  .predominantes span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .outros-genero h3{margin:0 0 12px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .outros-genero + .outros-genero{margin-top:18px}
   .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
   .outros a{display:inline-flex;padding:9px 14px;border:1px solid var(--line);border-radius:2px;
     background:var(--surface);font-size:14px;font-weight:700}
@@ -123,6 +146,7 @@
   "@graph": [
     {
       "@type": "MusicGroup",
+      "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
       "name": "Rafael Tavares",
       "url": "https://cenablumenau.com.br/artista/rafael-tavares/",
       "sameAs": [
@@ -136,10 +160,35 @@
       ]
     },
     {
+      "@type": "BreadcrumbList",
+      "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cenablumenau.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artistas",
+          "item": "https://cenablumenau.com.br/artista.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Rafael Tavares",
+          "item": "https://cenablumenau.com.br/artista/rafael-tavares/"
+        }
+      ]
+    },
+    {
       "@type": "MusicRecording",
       "name": "Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set",
       "url": "https://soundcloud.com/elrafatavares/tavares-b2b-walter",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
         "@type": "MusicGroup",
         "name": "Rafael Tavares"
       },
@@ -152,6 +201,7 @@
       "name": "Triping My Mind Feat. [Tavares]",
       "url": "https://soundcloud.com/elrafatavares/triping-my-mind-feat-tavares",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
         "@type": "MusicGroup",
         "name": "Rafael Tavares"
       },
@@ -164,6 +214,7 @@
       "name": "I NEED A BEAT - [mix 01003]",
       "url": "https://soundcloud.com/elrafatavares/i-need-a-beat-mix-01003",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
         "@type": "MusicGroup",
         "name": "Rafael Tavares"
       },
@@ -176,6 +227,7 @@
       "name": "FACTONRIDON",
       "url": "https://soundcloud.com/elrafatavares/factonridon-1",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
         "@type": "MusicGroup",
         "name": "Rafael Tavares"
       },
@@ -188,6 +240,7 @@
       "name": "Right Now",
       "url": "https://soundcloud.com/elrafatavares/right-now",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/rafael-tavares/#artista",
         "@type": "MusicGroup",
         "name": "Rafael Tavares"
       },
@@ -215,9 +268,9 @@
   </div>
 </nav>
 <main>
-  <div class="wrap">
-    <p style="margin:22px 0 0"><a href="../../index.html" style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">← Voltar para a cena</a></p>
-  </div>
+  <nav class="breadcrumb wrap" aria-label="Trilha de navegação">
+    <a href="../../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../../artista.html">Artistas</a> <span aria-hidden="true">›</span> <span aria-current="page">Rafael Tavares</span>
+  </nav>
   <section class="section perfil" id="perfil">
     <div class="wrap">
       <div class="perfil-head">
@@ -225,7 +278,7 @@
         <div>
           <p class="kicker">Perfil da cena</p>
           <h1 class="perfil-nome">Rafael Tavares</h1>
-          <p class="perfil-sub">5 faixas na cena · lançamento mais recente 21 mar 2026.</p>
+          <p class="perfil-sub">5 faixas na cena · lançamentos de 1 abr 2019 a 21 mar 2026.</p>
           <ul class="generos"><li>Deep House</li><li>Eletrônica</li><li>Minimal / Deep Tech</li></ul>
           <div class="perfil-acoes">
                         <a class="btn btn-primary" href="https://soundcloud.com/elrafatavares" target="_blank" rel="noopener">Ver no SoundCloud ↗</a>
@@ -233,7 +286,26 @@
           </div>
         </div>
       </div>
-      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>21 mar 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>Deep House, Eletrônica, Minimal / Deep Tech</b><i>gêneros</i></div></div>
+      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>1 abr 2019</b><i>lançamento mais antigo</i></div><div class="stat"><b>21 mar 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>Deep House, Eletrônica, Minimal / Deep Tech</b><i>gêneros</i></div></div>
+    </div>
+  </section>
+  <section class="section" id="destaque">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Em destaque</p>
+          <h2>Último lançamento</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <article class="destaque">
+        <div class="art"><img src="https://i1.sndcdn.com/artworks-fDWgmTxiJUeEKzdx-M1JaPg-large.png" alt="Capa de Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set" loading="lazy" decoding="async"></div>
+        <div>
+          <h3><a href="https://soundcloud.com/elrafatavares/tavares-b2b-walter" target="_blank" rel="noopener">Tavares b2b Walter @khaimahtabacaria - Fusion Experience Set ↗</a></h3>
+          <p class="destaque-meta">21 mar 2026 · 1:58:11 · Minimal / Deep Tech</p>
+          <p class="destaque-acoes"><a class="btn btn-primary" href="https://soundcloud.com/elrafatavares/tavares-b2b-walter" target="_blank" rel="noopener">Ouvir no SoundCloud ↗</a></p>
+        </div>
+      </article>
     </div>
   </section>
   <section class="section" id="faixas-sec">
@@ -253,6 +325,18 @@
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-000566575112-f3wky3-large.jpg" alt="Capa de FACTONRIDON" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/elrafatavares/factonridon-1" target="_blank" rel="noopener">FACTONRIDON</a></h3><p class="card-date">15 jul 2019 · 3:52 · Eletrônica</p><a class="card-link" href="https://soundcloud.com/elrafatavares/factonridon-1" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-000513266139-mbgdv4-large.jpg" alt="Capa de Right Now" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/elrafatavares/right-now" target="_blank" rel="noopener">Right Now</a></h3><p class="card-date">1 abr 2019 · 3:37</p><a class="card-link" href="https://soundcloud.com/elrafatavares/right-now" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
       </div>
+    </div>
+  </section>
+  <section class="section" id="generos-sec">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Do catálogo</p>
+          <h2>Gênero predominante</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ul class="predominantes"><li><b>Eletrônica</b><span>2 de 5 faixas</span></li></ul>
     </div>
   </section>
   <section class="section" id="outros-sec">

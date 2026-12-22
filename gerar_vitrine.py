@@ -725,6 +725,29 @@ CSS_PAGINA_ARTISTA = """
   .card-link{margin-top:auto;padding-top:14px;font-family:var(--font-mono);font-size:12.5px;
     color:var(--muted);border-bottom:1px solid transparent;align-self:flex-start}
   .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb{padding-top:22px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);border-bottom:1px solid transparent}
+  .breadcrumb a:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb span[aria-current]{color:var(--text)}
+  .destaque{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
+    background:var(--surface);padding:20px}
+  @media (max-width:560px){.destaque{grid-template-columns:1fr}}
+  .destaque .art{border-radius:2px}
+  .destaque h3{margin:0;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;
+    letter-spacing:-.02em;line-height:1.2}
+  .destaque h3 a:hover{color:var(--accent-text)}
+  .destaque-meta{margin:8px 0 0;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .destaque-acoes{margin:16px 0 0}
+  .predominantes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:60ch}
+  .predominantes li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;
+    padding:10px 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+  .predominantes b{font-size:14.5px}
+  .predominantes span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .outros-genero h3{margin:0 0 12px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .outros-genero + .outros-genero{margin-top:18px}
   .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
   .outros a{display:inline-flex;padding:9px 14px;border:1px solid var(--line);border-radius:2px;
     background:var(--surface);font-size:14px;font-weight:700}
@@ -759,6 +782,70 @@ def _duracao_mmss(ms):
     return f"{h}:{m:02d}:{seg:02d}" if h > 0 else f"{m}:{seg:02d}"
 
 
+def _datas_de_lancamento(faixas):
+    """Datas validas das faixas ('YYYY-MM-DD' e diferente de 1970-01-01),
+    em ordem crescente. Faixa sem data fica de fora: lacuna nao vira data."""
+    datas = [(f.get("data") or "") for f in faixas]
+    return sorted(d for d in datas if d and d != "1970-01-01")
+
+
+def _generos_com_contagem(faixas):
+    """Generos citados nas faixas, com a contagem de faixas em cada um.
+
+    Agrupa so por caixa e espaco (o mesmo genero escrito com outra caixa nao
+    vira dois), mantem a grafia mais frequente como rotulo e nao completa
+    nada: faixa sem genero nao entra. Devolve [(rotulo, chave, faixas)] por
+    contagem decrescente, depois nome.
+    """
+    contagem, grafias = {}, {}
+    for f in faixas:
+        bruto = (f.get("genero") or "").strip()
+        if not bruto:
+            continue
+        chave = bruto.casefold()
+        contagem[chave] = contagem.get(chave, 0) + 1
+        grafias.setdefault(chave, {})
+        grafias[chave][bruto] = grafias[chave].get(bruto, 0) + 1
+    itens = []
+    for chave, n in contagem.items():
+        rotulo = sorted(grafias[chave].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        itens.append((rotulo, chave, n))
+    itens.sort(key=lambda t: (-t[2], t[1]))
+    return itens
+
+
+def _generos_predominantes(contagem):
+    """Generos empatados no topo da contagem (os mais frequentes das faixas).
+    Lista vazia quando nenhuma faixa informa genero — sem chute."""
+    if not contagem:
+        return []
+    teto = contagem[0][2]
+    return [item for item in contagem if item[2] == teto]
+
+
+def _outros_por_genero(nome, faixas, por_artista):
+    """Generos deste artista que pelo menos outro artista da cena tambem usa.
+
+    Chave = genero em caixa baixa, mesma regra da contagem. DK e b0n nem
+    entram porque por_artista vem de _artistas_com_paginas(). Devolve
+    [(rotulo, [outros artistas em ordem alfabetica])] na ordem da contagem
+    deste artista; genero sem outro artista fica de fora (sem secao vazia).
+    """
+    outros = {}
+    for outro, lista in (por_artista or {}).items():
+        if outro == nome:
+            continue
+        outros[outro] = {(f.get("genero") or "").strip().casefold()
+                          for f in lista if (f.get("genero") or "").strip()}
+    resultado = []
+    for rotulo, chave, _ in _generos_com_contagem(faixas):
+        parceiros = sorted((outro for outro, chaves in outros.items() if chave in chaves),
+                           key=lambda n: n.casefold())
+        if parceiros:
+            resultado.append((rotulo, parceiros))
+    return resultado
+
+
 def _artistas_com_paginas(vitrine):
     """Agrupa as faixas por artista, por data mais recente primeiro.
 
@@ -781,13 +868,18 @@ def _artistas_com_paginas(vitrine):
 
 
 def _json_ld_artista(nome, slug, faixas):
-    """MusicGroup do artista + um MusicRecording por faixa, no mesmo padrao
-    do gerar_json_ld da home. So usa o que existe no vitrine.json."""
+    """MusicGroup do artista (com @id estavel) + BreadcrumbList + um
+    MusicRecording por faixa, no mesmo padrao do gerar_json_ld da home.
+    So usa o que existe no vitrine.json. O byArtist de cada faixa referencia
+    o @id do MusicGroup; a trilha e Home -> Artistas -> Nome."""
     representante = faixas[0]
+    url = url_artista(nome, {nome: slug})
+    grupo_id = url + "#artista"
     grupo = {
         "@type": "MusicGroup",
+        "@id": grupo_id,
         "name": nome,
-        "url": url_artista(nome, {nome: slug}),
+        "url": url,
     }
     if representante.get("perfil"):
         grupo["sameAs"] = [representante["perfil"]]
@@ -796,13 +888,23 @@ def _json_ld_artista(nome, slug, faixas):
     generos = sorted({(f.get("genero") or "").strip() for f in faixas} - {""})
     if generos:
         grupo["genre"] = generos
-    grafo = [grupo]
+    trilha = {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL},
+            {"@type": "ListItem", "position": 2, "name": "Artistas",
+             "item": SITE_URL + "artista.html"},
+            {"@type": "ListItem", "position": 3, "name": nome, "item": url},
+        ],
+    }
+    grafo = [grupo, trilha]
     for f in faixas:
         rec = {
             "@type": "MusicRecording",
             "name": f["titulo"],
             "url": f["url"],
-            "byArtist": {"@type": "MusicGroup", "name": nome},
+            "byArtist": {"@id": grupo_id, "@type": "MusicGroup", "name": nome},
         }
         if f.get("data") and f["data"] != "1970-01-01":
             rec["datePublished"] = f["data"]
@@ -817,24 +919,39 @@ def _json_ld_artista(nome, slug, faixas):
     return '<script type="application/ld+json">\n' + corpo + '\n</script>'
 
 
-def gerar_pagina_artista(nome, slug, slugs, faixas):
+def gerar_pagina_artista(nome, slug, slugs, faixas, por_artista=None):
     """HTML completo e estatico da pagina /artista/<slug>/, sem JavaScript:
-    nome, avatar, faixas e links ficam no HTML."""
+    nome, avatar, periodo, generos, destaque, faixas e links ficam no HTML.
+
+    Todo texto novo e derivado so do vitrine.json (faixas, datas, generos e
+    links); lacuna continua lacuna. por_artista e o mapa de todos os artistas
+    com pagina (de _artistas_com_paginas), usado para achar quem compartilha
+    genero.
+    """
     e = html.escape
     url = url_artista(nome, slugs)
     n = len(faixas)
     representante = faixas[0]
     generos = sorted({(f.get("genero") or "").strip() for f in faixas} - {""})
-    data_recente = _data_curta(representante.get("data") or "")
-    if not data_recente or (representante.get("data") or "") == "1970-01-01":
-        data_recente = ""
+    datas = _datas_de_lancamento(faixas)
+    data_recente = _data_curta(datas[-1]) if datas else ""
+    data_antiga = _data_curta(datas[0]) if datas else ""
+    contagem_generos = _generos_com_contagem(faixas)
+    predominantes = _generos_predominantes(contagem_generos)
+    outros_genero = _outros_por_genero(nome, faixas, por_artista)
 
     titulo = f"{nome} — Cena Blumenau"
     descricao = (f"{nome} na Cena Blumenau: {n} "
-                 f"{'faixa' if n == 1 else 'faixas'} de Blumenau e região, "
-                 f"direto do SoundCloud.")
-    if data_recente:
-        descricao += f" Lançamento mais recente em {data_recente}."
+                 f"{'faixa' if n == 1 else 'faixas'}")
+    if predominantes:
+        descricao += " de " + ", ".join(g[0] for g in predominantes)
+    descricao += ", direto do SoundCloud."
+    if datas:
+        if data_antiga == data_recente:
+            descricao += f" Lançamento em {data_recente}."
+        else:
+            descricao += f" Lançamentos de {data_antiga} a {data_recente}."
+    descricao += f" Mais recente: {representante['titulo']}."
     if representante.get("avatar"):
         og_image = representante["avatar"]
     elif representante.get("capa"):
@@ -848,8 +965,11 @@ def gerar_pagina_artista(nome, slug, slugs, faixas):
               else f'<div class="perfil-avatar-vazio" aria-hidden="true">{e(nome[:1].upper())}</div>')
 
     sub = f"{n} {'faixa' if n == 1 else 'faixas'} na cena"
-    if data_recente:
-        sub += f" · lançamento mais recente {data_recente}"
+    if datas:
+        if data_antiga == data_recente:
+            sub += f" · lançamento em {data_recente}"
+        else:
+            sub += f" · lançamentos de {data_antiga} a {data_recente}"
     sub += "."
 
     generos_html = ""
@@ -866,14 +986,121 @@ def gerar_pagina_artista(nome, slug, slugs, faixas):
 
     stats = (
         f'<div class="stat"><b>{n}</b><i>{"faixa na cena" if n == 1 else "faixas na cena"}</i></div>'
+    )
+    if data_antiga and data_antiga != data_recente:
+        stats += (f'<div class="stat"><b>{e(data_antiga)}</b>'
+                  f'<i>lançamento mais antigo</i></div>')
+    stats += (
         f'<div class="stat"><b>{e(data_recente or "—")}</b><i>lançamento mais recente</i></div>'
         f'<div class="stat"><b>{e(", ".join(generos) if generos else "—")}</b>'
         f'<i>{"gênero" if len(generos) == 1 else "gêneros"}</i></div>'
     )
 
+    inicial = e((nome or "?").strip()[:1].upper() or "?")
+
+    # Destaque: a faixa mais recente (faixas ja vem da mais recente pra mais
+    # antiga), com o que o vitrine.json traz de capa, data, duracao e genero.
+    if representante.get("capa"):
+        capa_destaque = (f'<div class="art"><img src="{e(representante["capa"])}" '
+                         f'alt="Capa de {e(representante["titulo"])}" '
+                         'loading="lazy" decoding="async"></div>')
+    else:
+        capa_destaque = (f'<div class="art"><span class="art-fallback" aria-hidden="true">'
+                         f'<b>{inicial}</b></span></div>')
+    destaque_meta = []
+    if representante.get("data") and representante["data"] != "1970-01-01":
+        destaque_meta.append(_data_curta(representante["data"]))
+    dur_destaque = _duracao_mmss(representante.get("duracao"))
+    if dur_destaque:
+        destaque_meta.append(dur_destaque)
+    if (representante.get("genero") or "").strip():
+        destaque_meta.append(representante["genero"].strip())
+    destaque_html = (
+        '  <section class="section" id="destaque">\n'
+        '    <div class="wrap">\n'
+        '      <div class="section-head">\n'
+        '        <div>\n'
+        '          <p class="kicker">Em destaque</p>\n'
+        '          <h2>Último lançamento</h2>\n'
+        '        </div>\n'
+        '        <div class="rule"></div>\n'
+        '      </div>\n'
+        '      <article class="destaque">\n'
+        f'        {capa_destaque}\n'
+        '        <div>\n'
+        f'          <h3><a href="{e(representante["url"])}" target="_blank" rel="noopener">'
+        f'{e(representante["titulo"])} ↗</a></h3>\n'
+        + (f'          <p class="destaque-meta">{e(" · ".join(destaque_meta))}</p>\n'
+           if destaque_meta else "") +
+        '          <p class="destaque-acoes">'
+        f'<a class="btn btn-primary" href="{e(representante["url"])}" target="_blank" '
+        'rel="noopener">Ouvir no SoundCloud ↗</a></p>\n'
+        '        </div>\n'
+        '      </article>\n'
+        '    </div>\n'
+        '  </section>\n'
+    )
+
+    # Generos predominantes: contagem por faixa, sem chute. Sem genero em
+    # nenhuma faixa -> secao nao existe (lacuna continua lacuna).
+    predominantes_html = ""
+    if predominantes:
+        itens_pred = "".join(
+            f'<li><b>{e(rotulo)}</b><span>{qtd} de {n} '
+            f'{"faixa" if n == 1 else "faixas"}</span></li>'
+            for rotulo, _chave, qtd in predominantes)
+        titulo_pred = ("Gênero predominante" if len(predominantes) == 1
+                       else "Gêneros predominantes")
+        predominantes_html = (
+            '  <section class="section" id="generos-sec">\n'
+            '    <div class="wrap">\n'
+            '      <div class="section-head">\n'
+            '        <div>\n'
+            '          <p class="kicker">Do catálogo</p>\n'
+            f'          <h2>{titulo_pred}</h2>\n'
+            '        </div>\n'
+            '        <div class="rule"></div>\n'
+            '      </div>\n'
+            f'      <ul class="predominantes">{itens_pred}</ul>\n'
+            '    </div>\n'
+            '  </section>\n'
+        )
+
+    # Outros artistas de <genero>: so generos que outro artista com pagina
+    # tambem usa. Sem nenhum parceiro -> secao nao existe.
+    outros_genero_html = ""
+    if outros_genero:
+        blocos = []
+        for rotulo, parceiros in outros_genero:
+            itens_parceiros = "".join(
+                f'<li><a href="../{e(slugs[outro])}/">{e(outro)}</a></li>'
+                for outro in parceiros)
+            cabeca = ("" if len(outros_genero) == 1
+                      else f'        <h3>Outros artistas de {e(rotulo)}</h3>\n')
+            blocos.append(
+                '      <div class="outros-genero">\n' + cabeca +
+                f'        <ul class="outros">{itens_parceiros}</ul>\n'
+                '      </div>\n')
+        titulo_genero = ("Outros artistas de " + e(outros_genero[0][0])
+                         if len(outros_genero) == 1
+                         else "Outros artistas por gênero")
+        outros_genero_html = (
+            '  <section class="section" id="outros-genero">\n'
+            '    <div class="wrap">\n'
+            '      <div class="section-head">\n'
+            '        <div>\n'
+            '          <p class="kicker">Perto daqui</p>\n'
+            f'          <h2>{titulo_genero}</h2>\n'
+            '        </div>\n'
+            '        <div class="rule"></div>\n'
+            '      </div>\n'
+            + "".join(blocos) +
+            '    </div>\n'
+            '  </section>\n'
+        )
+
     cards = []
     for f in faixas:
-        inicial = e((nome or "?").strip()[:1].upper() or "?")
         if f.get("capa"):
             arte = (f'<div class="art"><img src="{e(f["capa"])}" '
                     f'alt="Capa de {e(f["titulo"])}" loading="lazy" decoding="async"></div>')
@@ -968,11 +1195,11 @@ def gerar_pagina_artista(nome, slug, slugs, faixas):
         '  </div>\n'
         '</nav>\n'
         '<main>\n'
-        '  <div class="wrap">\n'
-        '    <p style="margin:22px 0 0"><a href="../../index.html" '
-        'style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">'
-        '← Voltar para a cena</a></p>\n'
-        '  </div>\n'
+        '  <nav class="breadcrumb wrap" aria-label="Trilha de navegação">\n'
+        '    <a href="../../index.html">Home</a> <span aria-hidden="true">›</span> '
+        '<a href="../../artista.html">Artistas</a> <span aria-hidden="true">›</span> '
+        f'<span aria-current="page">{e(nome)}</span>\n'
+        '  </nav>\n'
         '  <section class="section perfil" id="perfil">\n'
         '    <div class="wrap">\n'
         '      <div class="perfil-head">\n'
@@ -990,6 +1217,7 @@ def gerar_pagina_artista(nome, slug, slugs, faixas):
         f'      <div class="stats">{stats}</div>\n'
         '    </div>\n'
         '  </section>\n'
+        + destaque_html +
         '  <section class="section" id="faixas-sec">\n'
         '    <div class="wrap">\n'
         '      <div class="section-head">\n'
@@ -1005,6 +1233,8 @@ def gerar_pagina_artista(nome, slug, slugs, faixas):
         '      </div>\n'
         '    </div>\n'
         '  </section>\n'
+        + predominantes_html
+        + outros_genero_html
         + outros_html +
         '</main>\n'
         '<footer class="footer">\n'
@@ -1035,7 +1265,8 @@ def gravar_paginas_de_artista(vitrine):
     for nome in sorted(por_artista, key=lambda n: n.casefold()):
         pasta = os.path.join(DIR_ARTISTAS, slugs[nome])
         os.makedirs(pasta, exist_ok=True)
-        pagina = gerar_pagina_artista(nome, slugs[nome], slugs, por_artista[nome])
+        pagina = gerar_pagina_artista(nome, slugs[nome], slugs, por_artista[nome],
+                                      por_artista)
         with open(os.path.join(pasta, "index.html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(pagina)
 

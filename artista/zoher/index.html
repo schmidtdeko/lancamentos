@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zoher — Cena Blumenau</title>
-<meta name="description" content="Zoher na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 14 abr 2026.">
+<meta name="description" content="Zoher na Cena Blumenau: 5 faixas de Electronic, Minimal, direto do SoundCloud. Lançamentos de 12 jan 2026 a 14 abr 2026. Mais recente: Zoher - Keep on Moving.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://cenablumenau.com.br/artista/zoher/">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Cena Blumenau">
 <meta property="og:url" content="https://cenablumenau.com.br/artista/zoher/">
 <meta property="og:title" content="Zoher — Cena Blumenau">
-<meta property="og:description" content="Zoher na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 14 abr 2026.">
+<meta property="og:description" content="Zoher na Cena Blumenau: 5 faixas de Electronic, Minimal, direto do SoundCloud. Lançamentos de 12 jan 2026 a 14 abr 2026. Mais recente: Zoher - Keep on Moving.">
 <meta property="og:image" content="https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Zoher — Cena Blumenau">
-<meta name="twitter:description" content="Zoher na Cena Blumenau: 5 faixas de Blumenau e região, direto do SoundCloud. Lançamento mais recente em 14 abr 2026.">
+<meta name="twitter:description" content="Zoher na Cena Blumenau: 5 faixas de Electronic, Minimal, direto do SoundCloud. Lançamentos de 12 jan 2026 a 14 abr 2026. Mais recente: Zoher - Keep on Moving.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,6 +107,29 @@
   .card-link{margin-top:auto;padding-top:14px;font-family:var(--font-mono);font-size:12.5px;
     color:var(--muted);border-bottom:1px solid transparent;align-self:flex-start}
   .card-link:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb{padding-top:22px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--muted)}
+  .breadcrumb a{color:var(--muted);border-bottom:1px solid transparent}
+  .breadcrumb a:hover{color:var(--text);border-color:var(--accent)}
+  .breadcrumb span[aria-current]{color:var(--text)}
+  .destaque{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;
+    border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);
+    background:var(--surface);padding:20px}
+  @media (max-width:560px){.destaque{grid-template-columns:1fr}}
+  .destaque .art{border-radius:2px}
+  .destaque h3{margin:0;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:700;
+    letter-spacing:-.02em;line-height:1.2}
+  .destaque h3 a:hover{color:var(--accent-text)}
+  .destaque-meta{margin:8px 0 0;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted-2)}
+  .destaque-acoes{margin:16px 0 0}
+  .predominantes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:60ch}
+  .predominantes li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;
+    padding:10px 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+  .predominantes b{font-size:14.5px}
+  .predominantes span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .outros-genero h3{margin:0 0 12px;font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .outros-genero + .outros-genero{margin-top:18px}
   .outros{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
   .outros a{display:inline-flex;padding:9px 14px;border:1px solid var(--line);border-radius:2px;
     background:var(--surface);font-size:14px;font-weight:700}
@@ -123,6 +146,7 @@
   "@graph": [
     {
       "@type": "MusicGroup",
+      "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
       "name": "Zoher",
       "url": "https://cenablumenau.com.br/artista/zoher/",
       "sameAs": [
@@ -135,10 +159,35 @@
       ]
     },
     {
+      "@type": "BreadcrumbList",
+      "@id": "https://cenablumenau.com.br/artista/zoher/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cenablumenau.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artistas",
+          "item": "https://cenablumenau.com.br/artista.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Zoher",
+          "item": "https://cenablumenau.com.br/artista/zoher/"
+        }
+      ]
+    },
+    {
       "@type": "MusicRecording",
       "name": "Zoher - Keep on Moving",
       "url": "https://soundcloud.com/zohermusic/zoher-keep-on-moving",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
         "@type": "MusicGroup",
         "name": "Zoher"
       },
@@ -150,6 +199,7 @@
       "name": "Karen Young - Hot For You ( Zoher Remix )",
       "url": "https://soundcloud.com/zohermusic/zoher-hot-4-you",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
         "@type": "MusicGroup",
         "name": "Zoher"
       },
@@ -161,6 +211,7 @@
       "name": "Zoher @ SixxHouse  -  São José, SC",
       "url": "https://soundcloud.com/zohermusic/zoher-sixxhouse-sao-jose-sc",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
         "@type": "MusicGroup",
         "name": "Zoher"
       },
@@ -173,6 +224,7 @@
       "name": "Zoher - Doll",
       "url": "https://soundcloud.com/zohermusic/zoher-doll",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
         "@type": "MusicGroup",
         "name": "Zoher"
       },
@@ -185,6 +237,7 @@
       "name": "Zoher - War For Happiness ( DoubleXX Records)",
       "url": "https://soundcloud.com/zohermusic/zoher-war-for-happiness",
       "byArtist": {
+        "@id": "https://cenablumenau.com.br/artista/zoher/#artista",
         "@type": "MusicGroup",
         "name": "Zoher"
       },
@@ -212,9 +265,9 @@
   </div>
 </nav>
 <main>
-  <div class="wrap">
-    <p style="margin:22px 0 0"><a href="../../index.html" style="color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700">← Voltar para a cena</a></p>
-  </div>
+  <nav class="breadcrumb wrap" aria-label="Trilha de navegação">
+    <a href="../../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../../artista.html">Artistas</a> <span aria-hidden="true">›</span> <span aria-current="page">Zoher</span>
+  </nav>
   <section class="section perfil" id="perfil">
     <div class="wrap">
       <div class="perfil-head">
@@ -222,7 +275,7 @@
         <div>
           <p class="kicker">Perfil da cena</p>
           <h1 class="perfil-nome">Zoher</h1>
-          <p class="perfil-sub">5 faixas na cena · lançamento mais recente 14 abr 2026.</p>
+          <p class="perfil-sub">5 faixas na cena · lançamentos de 12 jan 2026 a 14 abr 2026.</p>
           <ul class="generos"><li>Electronic</li><li>Minimal</li></ul>
           <div class="perfil-acoes">
                         <a class="btn btn-primary" href="https://soundcloud.com/zohermusic" target="_blank" rel="noopener">Ver no SoundCloud ↗</a>
@@ -230,7 +283,26 @@
           </div>
         </div>
       </div>
-      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>14 abr 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>Electronic, Minimal</b><i>gêneros</i></div></div>
+      <div class="stats"><div class="stat"><b>5</b><i>faixas na cena</i></div><div class="stat"><b>12 jan 2026</b><i>lançamento mais antigo</i></div><div class="stat"><b>14 abr 2026</b><i>lançamento mais recente</i></div><div class="stat"><b>Electronic, Minimal</b><i>gêneros</i></div></div>
+    </div>
+  </section>
+  <section class="section" id="destaque">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Em destaque</p>
+          <h2>Último lançamento</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <article class="destaque">
+        <div class="art"><img src="https://i1.sndcdn.com/artworks-HSUMabk58h7bOynu-tpDQpw-large.jpg" alt="Capa de Zoher - Keep on Moving" loading="lazy" decoding="async"></div>
+        <div>
+          <h3><a href="https://soundcloud.com/zohermusic/zoher-keep-on-moving" target="_blank" rel="noopener">Zoher - Keep on Moving ↗</a></h3>
+          <p class="destaque-meta">14 abr 2026 · 5:34</p>
+          <p class="destaque-acoes"><a class="btn btn-primary" href="https://soundcloud.com/zohermusic/zoher-keep-on-moving" target="_blank" rel="noopener">Ouvir no SoundCloud ↗</a></p>
+        </div>
+      </article>
     </div>
   </section>
   <section class="section" id="faixas-sec">
@@ -249,6 +321,32 @@
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-0pLgEgYk9HpEzlVp-BbzR3g-large.png" alt="Capa de Zoher @ SixxHouse  -  São José, SC" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/zohermusic/zoher-sixxhouse-sao-jose-sc" target="_blank" rel="noopener">Zoher @ SixxHouse  -  São José, SC</a></h3><p class="card-date">4 fev 2026 · 1:01:11 · Electronic</p><a class="card-link" href="https://soundcloud.com/zohermusic/zoher-sixxhouse-sao-jose-sc" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-byKP7TuXWVc9a8ZJ-3ZANkw-large.jpg" alt="Capa de Zoher - Doll" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/zohermusic/zoher-doll" target="_blank" rel="noopener">Zoher - Doll</a></h3><p class="card-date">3 fev 2026 · 6:03 · Minimal</p><a class="card-link" href="https://soundcloud.com/zohermusic/zoher-doll" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
         <article class="card"><div class="art"><img src="https://i1.sndcdn.com/artworks-4TN5NvNVvlYdVEoL-4PnIwA-large.jpg" alt="Capa de Zoher - War For Happiness ( DoubleXX Records)" loading="lazy" decoding="async"></div><div class="card-body"><h3 class="card-title"><a href="https://soundcloud.com/zohermusic/zoher-war-for-happiness" target="_blank" rel="noopener">Zoher - War For Happiness ( DoubleXX Records)</a></h3><p class="card-date">12 jan 2026 · 5:25</p><a class="card-link" href="https://soundcloud.com/zohermusic/zoher-war-for-happiness" target="_blank" rel="noopener">Abrir no SoundCloud ↗</a></div></article>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="generos-sec">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Do catálogo</p>
+          <h2>Gêneros predominantes</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <ul class="predominantes"><li><b>Electronic</b><span>1 de 5 faixas</span></li><li><b>Minimal</b><span>1 de 5 faixas</span></li></ul>
+    </div>
+  </section>
+  <section class="section" id="outros-genero">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Perto daqui</p>
+          <h2>Outros artistas de Electronic</h2>
+        </div>
+        <div class="rule"></div>
+      </div>
+      <div class="outros-genero">
+        <ul class="outros"><li><a href="../crunchy/">Crunchy</a></li></ul>
       </div>
     </div>
   </section>
