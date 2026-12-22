@@ -299,6 +299,13 @@
   // a página usa o formulário do Google como alternativa (nunca some com
   // o envio). Erro 4xx (ex.: RLS recusando) não é tentado de novo: não é
   // o projeto dormindo, é o envio que não passa.
+  // O POST usa Prefer: return=minimal e NÃO pede a linha de volta: desde a
+  // migration 20261214_eventos_eletronico.sql o anon não lê a coluna
+  // `contact` de public.events, então return=representation devolve
+  // 401 permission denied for table events e o envio caía no Google. Com
+  // return=minimal o banco grava e responde 201 sem corpo (não há linha
+  // pra ler). Nenhum chamador usa a linha devolvida — não voltar pra
+  // return=representation nem pedir select de colunas.
   // `opcoes` (só pros testes): { timeouts: [ms...], esperaMs }.
   function dormir(ms) {
     return new Promise(function (res) { setTimeout(res, ms); });
@@ -334,7 +341,9 @@
     function tentar() {
       var timeoutMs = timeouts[Math.min(tentativa, timeouts.length - 1)];
       return requisicao('/rest/v1/' + tabela, {
-        method: 'POST', body: linha, prefer: 'return=representation', timeoutMs: timeoutMs
+        // return=minimal: ver comentario acima (anon sem leitura de contact
+        // desde a migration de 14/12/2026). Resolve com null, sem corpo.
+        method: 'POST', body: linha, prefer: 'return=minimal', timeoutMs: timeoutMs
       }).catch(function (erro) {
         tentativa += 1;
         if (tentativa >= timeouts.length || !deveTentarDeNovo(erro)) { throw erro; }

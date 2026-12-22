@@ -99,13 +99,20 @@ async function parteA() {
     if (url.indexOf('/rest/v1/events') !== -1 && (opts || {}).method === 'POST') {
       tentativasPost += 1;
       if (tentativasPost < 3) { return Promise.reject(new Error('fetch failed')); }
-      return Promise.resolve(respostaJson(201, [{ id: 42 }]));
+      // return=minimal: 201 sem corpo (não há linha pra ler).
+      return Promise.resolve({
+        ok: true, status: 201,
+        json: function () { return Promise.reject(new Error('corpo vazio')); }
+      });
     }
     return Promise.resolve(respostaJson(200, [])); // GET de despertar
   };
   var linhas = await SB.enviarPublico('events', { venue: 'DOCK', status: 'pendente' },
     { timeouts: [10, 10, 10], esperaMs: 0 });
-  ok(Array.isArray(linhas) && linhas[0].id === 42, 'retry: consegue na terceira tentativa');
+  ok(linhas === null, 'retry: consegue na terceira tentativa e resolve sem corpo');
+  ok(chamadas.filter(function (c) { return c.opts.method === 'POST'; })
+    .every(function (c) { return c.opts.headers.Prefer === 'return=minimal'; }),
+    'retry: todo POST usa Prefer: return=minimal');
   ok(tentativasPost === 3, 'retry: tentou o POST 3 vezes');
   var gets = chamadas.filter(function (c) { return (c.opts.method || 'GET') === 'GET'; });
   ok(gets.length === 2, 'retry: fez leitura de despertar entre as tentativas');
@@ -378,6 +385,14 @@ function parteE() {
   ok(cliente.indexOf('assinarPendentes') !== -1, 'cliente: exporta assinarPendentes');
   ok(cliente.indexOf('presencaRadio') === -1, 'cliente: sem presencaRadio da radio removida');
   ok(cliente.indexOf('enviarPublico') !== -1, 'cliente: enviarPublico com retry existe');
+  var envio = cliente.slice(cliente.indexOf('Envio público (sem login)'),
+    cliente.indexOf('/* ------------------------------ realtime'));
+  ok(envio.indexOf("prefer: 'return=minimal'") !== -1,
+    'cliente: enviarPublico usa Prefer: return=minimal');
+  ok(envio.indexOf("prefer: 'return=representation'") === -1,
+    'cliente: enviarPublico não usa return=representation (só cita no comentário)');
+  ok(/contact/.test(envio) && /20261214_eventos_eletronico|14\/12\/2026/.test(envio),
+    'cliente: comentário explica o porquê (anon sem contact desde a migration de 14/12/2026)');
   ok(cliente.indexOf('sb_secret_') === -1, 'cliente: sem chave secreta no código');
 }
 
