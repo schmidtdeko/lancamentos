@@ -1133,6 +1133,85 @@
   .popup-dispensar{padding:6px 10px;border:0;background:none;color:var(--muted-2);font-size:13px;cursor:pointer;text-decoration:underline}
   .popup-dispensar:hover{color:var(--text)}
   .popup-rodape{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted-2);font-size:12px;line-height:1.6}
+
+  /* MOBILE-HOME:INICIO */
+  /* ---------- mobile (<=680px): experiencia propria da home ----------
+     O desktop (>680px) fica igual: nada aqui vaza pro layout grande. */
+  .mobile-anchors{display:none}
+  .btn-mostrar-mais{width:100%;margin-top:14px}
+  .card[hidden],.btn-mostrar-mais[hidden]{display:none}
+  @media (max-width:680px){
+    .wrap{padding:0 14px}
+    .section{padding:28px 0}
+    section{scroll-margin-top:112px}
+    .hero{padding:36px 0 28px}
+    .section-head{margin-bottom:16px}
+    .footer{padding:22px 0 32px;margin-top:32px}
+    .toolbar{padding:10px;gap:8px;margin-bottom:16px}
+    #novos{padding:22px 0}
+
+    /* Barra de atalhos fixa no celular. Ocupa 44px abaixo da nav (60px),
+       por isso o scroll-margin-top das secoes sobe pra 112px. */
+    .mobile-anchors{
+      display:flex;position:sticky;top:60px;z-index:45;
+      background:rgba(0,0,0,.94);border-bottom:1px solid var(--line);
+      overflow-x:auto;scrollbar-width:none;
+    }
+    .mobile-anchors::-webkit-scrollbar{display:none}
+    .mobile-anchors a{
+      flex:1 0 auto;display:flex;align-items:center;justify-content:center;
+      min-height:44px;padding:0 12px;
+      font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.06em;
+      text-transform:uppercase;color:var(--muted);white-space:nowrap;
+      border-bottom:2px solid transparent;
+    }
+    .mobile-anchors a:hover,.mobile-anchors a:focus-visible{color:var(--text)}
+
+    /* Top 10 vira carrossel horizontal com snap; a barra de rolagem e fina
+       e o overflow fica contido na propria lista (sem rolagem da pagina). */
+    #top10-lista{
+      display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;
+      scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
+    }
+    #top10-lista::-webkit-scrollbar{height:4px}
+    #top10-lista::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:2px}
+    #top10-lista .top10-item{
+      flex:0 0 auto;width:min(78vw,300px);scroll-snap-align:start;
+      grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rank capa" "texto texto" "btn btn";
+      gap:10px 12px;align-items:center;align-content:start;padding:12px;
+    }
+    #top10-lista .rank{grid-area:rank;font-size:1.5rem}
+    #top10-lista .top10-capa,#top10-lista .top10-capa-fallback{grid-area:capa;justify-self:start;width:72px;height:72px}
+    #top10-lista .top10-item > div{grid-area:texto;min-width:0}
+    #top10-lista .top10-item > .btn{grid-area:btn;width:100%;min-height:44px}
+
+    /* Lancamentos em grade de 2 colunas compacta. Ouvir fica na capa/play;
+       Compartilhar encolhe e continua com alvo de 44px. */
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .grid .card-body{padding:10px}
+    .grid .card-title{font-size:13px}
+    .grid .artista{margin-top:4px}
+    .grid .artista-nome{display:flex;align-items:center;min-height:44px}
+    .grid .card-date{font-size:10.5px}
+    .grid .card-link{font-size:11px;margin-top:6px}
+    .grid:not(.list) .card-acoes{padding-top:8px}
+    .grid:not(.list) .btn-ouvir{display:none}
+    .grid:not(.list) .btn-share{flex:1;min-height:44px;padding:8px 6px;font-size:12px}
+    .grid.list{gap:8px}
+  }
+  /* Em 360px a nav principal empurrava o botao 10px pra fora da tela;
+     aperta o espaco pra nada rolar de lado na pagina. */
+  @media (max-width:380px){
+    .nav-in{gap:8px}
+    .brand{font-size:15px}
+    .nav .btn{padding:10px 10px;font-size:12px}
+  }
+  @media (max-width:680px) and (prefers-reduced-motion:reduce){
+    #top10-lista{scroll-snap-type:none}
+  }
+  /* MOBILE-HOME:FIM */
 </style>
 </head>
 <body>
@@ -1163,6 +1242,14 @@
     </button>
     <a class="btn btn-primary" href="entrar.html">Entrar na cena</a>
   </div>
+</nav>
+
+<!-- Atalhos fixos so no celular (<=680px): encurtam a rolagem longa da home. -->
+<nav class="mobile-anchors" aria-label="Atalhos da cena">
+  <a href="#novos">Novos</a>
+  <a href="#top10">Top 10</a>
+  <a href="#lancamentos">Lançamentos</a>
+  <a href="#agenda">Agenda</a>
 </nav>
 
 <main id="top">
@@ -1266,7 +1353,7 @@
         mais faixas na cena, depois A–Z. A posição é só a ordem nessa lista. Nenhum
         play, ouvinte ou posição externa foi inventado.
       </p>
-      <ol class="top10-list" id="top10-lista"></ol>
+      <ol class="top10-list" id="top10-lista" tabindex="0" aria-label="Top 10 da cena — use as setas para ver as faixas"></ol>
 
       <details class="playlist" id="playlist">
         <summary>
@@ -1328,6 +1415,7 @@
       </div>
 
       <div class="grid" id="grid" aria-live="polite"></div>
+      <button type="button" class="btn btn-mostrar-mais" id="mostrar-mais" hidden aria-label="Mostrar mais lançamentos">Mostrar mais lançamentos</button>
 
       <!-- Índice estático, gravado pelo gerador. Serve a quem está sem
            JavaScript e é o conteúdo que buscador consegue ler da cena. -->
@@ -1594,6 +1682,7 @@
   var elNovosLista = document.getElementById('novos-lista');
   var elNovosVazio = document.getElementById('novos-vazio');
   var elNovosSub = document.getElementById('novos-sub');
+  var elMostrarMais = document.getElementById('mostrar-mais');
   var elSino = document.getElementById('sino');
   var elSinoCount = document.getElementById('sino-count');
   var elAlertaSeguidos = document.getElementById('alerta-seguidos');
@@ -1630,6 +1719,7 @@
   var nArtistas = 0;
   var view = 'grid';
   var playing = null; // card com player aberto
+  var mostrarTudo = false; // "Mostrar mais lançamentos" (so corte mobile)
 
   var MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 
@@ -1906,6 +1996,22 @@
     return saida;
   }
 
+  /* CORTE-MOBILE:INICIO */
+  /* No celular (<=680px) a grade mostra so os primeiros 8 itens da lista
+     ja filtrada/ordenada; o botao "Mostrar mais lancamentos" revela o
+     resto. No desktop nada e cortado. */
+  var LIMITE_MOBILE = 8;
+  function corteMobile(total, mobile, mostrarTudo) {
+    if (!mobile || mostrarTudo || total <= LIMITE_MOBILE) return { visiveis: total, cortado: false };
+    return { visiveis: LIMITE_MOBILE, cortado: true };
+  }
+  /* CORTE-MOBILE:FIM */
+  var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 680px)') : null;
+  function ehMobile() { return !!(mqMobile && mqMobile.matches); }
+  if (mqMobile && mqMobile.addEventListener) {
+    mqMobile.addEventListener('change', function () { mostrarTudo = false; render(); });
+  }
+
   function render() {
     var termo = elQ.value.trim().toLowerCase();
     var art = elArtist.value;
@@ -1940,10 +2046,13 @@
       grid.className = 'grid list';
       grid.innerHTML = '<div class="empty"><b>Nada encontrado</b>Tenta outro nome de artista ou de faixa.</div>';
       elCount.textContent = 'Nenhum lançamento com esse filtro.';
+      if (elMostrarMais) elMostrarMais.hidden = true;
       return;
     }
 
     emFoco = lista;
+    var corte = corteMobile(lista.length, ehMobile(), mostrarTudo);
+    if (elMostrarMais) elMostrarMais.hidden = !corte.cortado;
     grid.className = 'grid' + (view === 'list' ? ' list' : '');
     grid.innerHTML = lista.map(function (it, i) {
       return '<article class="card" data-i="' + i + '">' +
@@ -1963,7 +2072,8 @@
       '</article>';
     }).join('');
 
-    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (card) {
+    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (card, idx) {
+      if (idx >= corte.visiveis) card.hidden = true;
       var it = lista[+card.dataset.i];
       var btn = card.querySelector('.play');
       if (btn && it) btn.addEventListener('click', function () { tocar(card, it.url); });
@@ -2540,12 +2650,14 @@
   }
 
   elQ.addEventListener('input', function () {
+    mostrarTudo = false;
     clearTimeout(debounce);
     debounce = setTimeout(render, 130);
   });
-  elArtist.addEventListener('change', function () { marcarRoster(); render(); });
-  elSort.addEventListener('change', render);
+  elArtist.addEventListener('change', function () { mostrarTudo = false; marcarRoster(); render(); });
+  elSort.addEventListener('change', function () { mostrarTudo = false; render(); });
   if (elLimpar) elLimpar.addEventListener('click', function () {
+    mostrarTudo = false;
     elQ.value = '';
     elArtist.value = '';
     elSort.value = 'justo';
@@ -2555,6 +2667,14 @@
   });
   btnGrid.addEventListener('click', function () { setView('grid'); });
   btnList.addEventListener('click', function () { setView('list'); });
+  if (elMostrarMais) elMostrarMais.addEventListener('click', function () {
+    mostrarTudo = true;
+    var cards = grid.querySelectorAll('.card');
+    Array.prototype.forEach.call(cards, function (c, i) { if (i >= LIMITE_MOBILE) c.hidden = false; });
+    elMostrarMais.hidden = true;
+    var alvo = cards[LIMITE_MOBILE] && cards[LIMITE_MOBILE].querySelector('.play');
+    if (alvo) alvo.focus();
+  });
   if (elFiltroCasa) elFiltroCasa.addEventListener('change', renderAgenda);
   var elBtnPlaylist = document.getElementById('btn-playlist');
   if (elBtnPlaylist) elBtnPlaylist.addEventListener('click', function () {
