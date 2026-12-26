@@ -1,5 +1,16 @@
 [
   {
+    "artista": "Leonardo Morini",
+    "avatar": "https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg",
+    "perfil": "https://soundcloud.com/leomorini",
+    "titulo": "Xmas Set",
+    "url": "https://soundcloud.com/leomorini/01-rec-2026-12-25",
+    "capa": "https://i1.sndcdn.com/artworks-SFXc92LmL5bN4toZ-c4KIfg-large.jpg",
+    "data": "2026-12-25",
+    "duracao": 3521100,
+    "genero": "House"
+  },
+  {
     "artista": "Crunchy",
     "avatar": "https://i1.sndcdn.com/avatars-iFNZdUWKpXG7BVzK-zpyQYw-large.jpg",
     "perfil": "https://soundcloud.com/renan-rebou-as",
@@ -99,17 +110,6 @@
     "genero": ""
   },
   {
-    "artista": "Zoher",
-    "avatar": "https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg",
-    "perfil": "https://soundcloud.com/zohermusic",
-    "titulo": "Zoher - Keep on Moving",
-    "url": "https://soundcloud.com/zohermusic/zoher-keep-on-moving",
-    "capa": "https://i1.sndcdn.com/artworks-HSUMabk58h7bOynu-tpDQpw-large.jpg",
-    "data": "2026-04-14",
-    "duracao": 334030,
-    "genero": ""
-  },
-  {
     "artista": "Leonardo Morini",
     "avatar": "https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg",
     "perfil": "https://soundcloud.com/leomorini",
@@ -173,61 +173,6 @@
     "capa": "https://i1.sndcdn.com/artworks-hLKSCcpIRXWOrHY4-qSi8uQ-large.jpg",
     "data": "2026-02-12",
     "duracao": 4011046,
-    "genero": ""
-  },
-  {
-    "artista": "Zoher",
-    "avatar": "https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg",
-    "perfil": "https://soundcloud.com/zohermusic",
-    "titulo": "Karen Young - Hot For You ( Zoher Remix )",
-    "url": "https://soundcloud.com/zohermusic/zoher-hot-4-you",
-    "capa": "https://i1.sndcdn.com/artworks-P6oS9ybvd8hoGoXs-lQE6dA-large.jpg",
-    "data": "2026-02-06",
-    "duracao": 370440,
-    "genero": ""
-  },
-  {
-    "artista": "Zoher",
-    "avatar": "https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg",
-    "perfil": "https://soundcloud.com/zohermusic",
-    "titulo": "Zoher @ SixxHouse  -  São José, SC",
-    "url": "https://soundcloud.com/zohermusic/zoher-sixxhouse-sao-jose-sc",
-    "capa": "https://i1.sndcdn.com/artworks-0pLgEgYk9HpEzlVp-BbzR3g-large.png",
-    "data": "2026-02-04",
-    "duracao": 3671046,
-    "genero": "Electronic"
-  },
-  {
-    "artista": "Zoher",
-    "avatar": "https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg",
-    "perfil": "https://soundcloud.com/zohermusic",
-    "titulo": "Zoher - Doll",
-    "url": "https://soundcloud.com/zohermusic/zoher-doll",
-    "capa": "https://i1.sndcdn.com/artworks-byKP7TuXWVc9a8ZJ-3ZANkw-large.jpg",
-    "data": "2026-02-03",
-    "duracao": 362881,
-    "genero": "Minimal"
-  },
-  {
-    "artista": "Leonardo Morini",
-    "avatar": "https://i1.sndcdn.com/avatars-B9xf8mQqr2Uyvy39-PbBrWw-large.jpg",
-    "perfil": "https://soundcloud.com/leomorini",
-    "titulo": "Leonardo Morini - #elfortintalent2026",
-    "url": "https://soundcloud.com/leomorini/leonardo-morini-elfortintalent2026",
-    "capa": "https://i1.sndcdn.com/artworks-Rd0hSNTI9yVrqp3g-sK2jRw-large.png",
-    "data": "2026-01-15",
-    "duracao": 1804572,
-    "genero": "MInimal-Deep-Tech"
-  },
-  {
-    "artista": "Zoher",
-    "avatar": "https://i1.sndcdn.com/avatars-mSTjZUAR7WAi8Niv-8xDzig-large.jpg",
-    "perfil": "https://soundcloud.com/zohermusic",
-    "titulo": "Zoher - War For Happiness ( DoubleXX Records)",
-    "url": "https://soundcloud.com/zohermusic/zoher-war-for-happiness",
-    "capa": "https://i1.sndcdn.com/artworks-4TN5NvNVvlYdVEoL-4PnIwA-large.jpg",
-    "data": "2026-01-12",
-    "duracao": 324969,
     "genero": ""
   },
   {
