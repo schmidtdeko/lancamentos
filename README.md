@@ -122,7 +122,7 @@ A agenda vive em dois arquivos:
 | Arquivo | O quê |
 | --- | --- |
 | `casas.json` | Uma entrada por casa: `id`, `nome`, `endereco`, `instagram`, `fonte_agenda` e `status` — `divulgar`, `divulgar_eletronico`, `selecionar_admin` ou `nao_divulgar` — com `motivo`. As casas dos níveis 1 e 2 trazem também `cidade`, `instagram_url`, `site`, `ingresso_url` e `capacidade` (vazio quando não há fonte pública). |
-| `eventos.json` | Só eventos reais e verificados: `titulo`, `data`, `hora_inicio`, `casa_id`, `lineup`, `ingresso_url`, `fonte` e `verificado_em`. Eventos passados não entram. |
+| `eventos.json` | Só eventos reais e verificados: `titulo`, `data`, `hora_inicio`, `casa_id`, `lineup`, `ingresso_url`, `fonte` e `verificado_em`. Opcionais: `hora_fim`, `observacao` (vira `description` no schema), `imagem` (URL https do flyer do evento; sem ela vale o `og.png` do site), `preco` e `disponibilidade` (`InStock`, `LimitedAvailability`, `PreOrder`, `SoldOut`, `Waitlist` ou `OutOfStock` — `offers` só sai com os dois confirmados), e `origem: "supabase"` quando os dados vieram do registro aprovado do `/admin` (lacuna fica vazia, nunca preenchida por chute). Eventos passados não entram. |
 
 Regras que valem sempre:
 
@@ -164,7 +164,19 @@ barrando o que deve barrar.
    `selecionado_admin: true`.
 3. Rode `node test_curadoria.js` — ele falha se o evento for de casa
    bloqueada/desconhecida, se estiver no passado ou se faltar
-   data/lineup/link de ingresso.
+data/lineup/link de ingresso. Evento marcado com `origem: "supabase"`
+   (registro aprovado no `/admin`) pode ficar sem link quando o registro não
+   tem um; a lacuna fica declarada no PR.
+
+O schema `Event` gravado na home (JSON-LD `AGENDA-LD`) sai de
+`json_ld_evento` em `gerar_vitrine.py`: `description` reusa a `observacao`
+exibida na agenda (sem texto novo), `image` é a `imagem` do evento ou o
+`og.png` padrão do site, `organizer` é a casa do evento com a URL oficial do
+`casas.json` (`site` ou `instagram_url`) e `offers` só aparece com `preco` e
+`disponibilidade` confirmados (`priceCurrency: "BRL"`, `availability` do
+schema.org) — sem preço confirmado, `offers` fica fora. `performer` ignora
+lacuna como "Lineup a confirmar" e "a revelar".
+
 
 ### Testar o filtro
 

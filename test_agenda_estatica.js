@@ -102,14 +102,71 @@ for (const ev of grafo) {
   ok(ev.location && ev.location['@type'] === 'Place' && ev.location.name,
     'Event tem location (Place) com nome');
   for (const p of ev.performer || []) {
-    ok(!/confirmar/i.test(p.name || ''), 'performer nao inclui lacuna "a confirmar"');
+    ok(!/confirmar|a revelar/i.test(p.name || ''),
+      'performer nao inclui lacuna ("a confirmar"/"a revelar"): ' + p.name);
+  }
+  ok(/^https:\/\//.test(ev.image || ''), 'Event tem image https: ' + ev.name);
+  ok(ev.organizer && ev.organizer['@type'] === 'Organization' &&
+    typeof ev.organizer.name === 'string' && ev.organizer.name.length > 0,
+    'Event tem organizer (Organization) com nome: ' + ev.name);
+  ok(/^https:\/\//.test((ev.organizer && ev.organizer.url) || ''),
+    'organizer tem url oficial https do cadastro da casa: ' + ev.name);
+  if (ev.description !== undefined) {
+    ok(typeof ev.description === 'string' && ev.description.length > 0,
+      'description e texto: ' + ev.name);
   }
   if (ev.offers) {
-    ok(ev.offers['@type'] === 'Offer' && /^https:\/\//.test(ev.offers.url || ''),
-      'offers tem @type Offer e url https: ' + ev.name);
-    ok(ev.offers.price === undefined && ev.offers.priceCurrency === undefined,
-      'offers sem preco inventado: ' + ev.name);
+    ok(ev.offers['@type'] === 'Offer', 'offers tem @type Offer: ' + ev.name);
+    ok(typeof ev.offers.price === 'number', 'offers.price numerico: ' + ev.name);
+    ok(ev.offers.priceCurrency === 'BRL', 'offers.priceCurrency BRL: ' + ev.name);
+    ok(/^https:\/\/schema\.org\/(InStock|LimitedAvailability|PreOrder|SoldOut|Waitlist|OutOfStock)$/
+      .test(ev.offers.availability || ''), 'offers.availability schema.org: ' + ev.name);
+    if (ev.offers.url) {
+      ok(/^https:\/\//.test(ev.offers.url), 'offers.url https: ' + ev.name);
+    }
   }
+}
+
+/* --- 2b. Os 3 reveillons de 31/12 (Alpone, Outro Lado, Inferno) --- */
+const alpone = grafo.find((e) => e.name === 'Réveillon 2027 no Alpone');
+const outro = grafo.find((e) => e.name === 'Réveillon Outro Lado 2027');
+const inferno = grafo.find((e) => e.name === 'Réveillon Inferno');
+const evManual = (titulo) => eventos.find((e) => e.titulo === titulo) || {};
+const evInferno = eventos.find((e) => e.titulo === 'Réveillon Inferno');
+ok(!!alpone && !!outro && !!inferno, 'os 3 reveillons de 31/12 estao no JSON-LD');
+ok(grafo.every((e) => !e.offers), 'nenhum evento real tem offers (preco nao confirmado)');
+ok(!!evInferno && evInferno.casa_id === 'inferno' && evInferno.data === '2026-12-31' &&
+  evInferno.hora_inicio === '22:00' && evInferno.hora_fim === '04:00' &&
+  evInferno.origem === 'supabase',
+  'eventos.json tem o Reveillon Inferno do registro aprovado do Supabase');
+if (alpone) {
+  ok(alpone.description === evManual('Réveillon 2027 no Alpone').observacao && alpone.description,
+    'Alpone: description reusa a observacao exibida na agenda');
+  ok(alpone.organizer.name === 'Alpone' &&
+    alpone.organizer.url === 'https://www.instagram.com/alponepub',
+    'Alpone: organizer e a casa com a url oficial do cadastro');
+}
+if (outro) {
+  ok(outro.description === evManual('Réveillon Outro Lado 2027').observacao && outro.description,
+    'Outro Lado: description reusa a observacao exibida na agenda');
+  ok(outro.organizer.name === 'Outro Lado 111 / Rua do Som' &&
+    outro.organizer.url === 'https://www.instagram.com/outrolado111',
+    'Outro Lado: organizer e a casa com a url oficial do cadastro');
+}
+if (inferno) {
+  ok(inferno.startDate === '2026-12-31T22:00:00-03:00', 'Inferno: startDate 22h: ' + inferno.startDate);
+  ok(inferno.endDate === '2027-01-01T04:00:00-03:00',
+    'Inferno: endDate 04h do dia seguinte: ' + inferno.endDate);
+  ok(inferno.location && /XV de Novembro, 930/.test(inferno.location.address || ''),
+    'Inferno: endereco vem do cadastro da casa');
+  ok(inferno.organizer.name === 'Inferno Techno Bar' &&
+    inferno.organizer.url === 'https://www.instagram.com/inferno.techno',
+    'Inferno: organizer e a casa com a url oficial do cadastro');
+  ok(!inferno.performer, 'Inferno: lineup a revelar nao vira performer');
+  ok(!inferno.description, 'Inferno: sem description (registro sem texto — lacuna declarada)');
+  ok(!inferno.offers, 'Inferno: sem offers (preco nao confirmado)');
+  ok(inferno.image === 'https://cenablumenau.com.br/og.png',
+    'Inferno: image usa o og:image padrao');
 }
 
 /* --- 3. HTML estatico: mesmos eventos futuros, na mesma ordem --- */
@@ -132,6 +189,14 @@ for (const ev of eventos) {
   }
 }
 ok(!/inside/i.test(blocoAgenda), 'HTML estatico nao cita INSIDE (casa bloqueada)');
+const reveillons31 = futuros.filter((e) => e.data === '2026-12-31');
+ok(reveillons31.length === 3, 'agenda estatica tem os 3 reveillons de 31/12: ' +
+  reveillons31.map((e) => e.titulo).join(', '));
+ok(blocoAgenda.indexOf('Réveillon Inferno') !== -1, 'Reveillon Inferno aparece no HTML estatico');
+ok(blocoAgenda.indexOf('22:00–04:00') !== -1 && blocoAgenda.indexOf('Inferno Techno Bar') !== -1,
+  'Inferno: horario 22h-04h e casa no HTML estatico');
+ok(blocoAgenda.indexOf('Lineup a revelar (hard techno)') !== -1,
+  'Inferno: lineup como esta no registro aprovado');
 ok(html.indexOf('Carregando agenda…') === -1 || !/id="agenda-count"[^>]*>Carregando agenda…/.test(html),
   'contagem da agenda nao fica mais presa em "Carregando agenda…" sem JS');
 
@@ -141,7 +206,8 @@ import json, os, tempfile
 import gerar_vitrine as g
 
 casas = [
-    {"id": "dock", "nome": "DOCK", "endereco": "Rua A, 1, Blumenau/SC", "status": "divulgar"},
+    {"id": "dock", "nome": "DOCK", "endereco": "Rua A, 1, Blumenau/SC", "status": "divulgar",
+     "site": "https://dock.exemplo.com"},
     {"id": "don", "nome": "Don Under Club", "endereco": "Rua B, 2, Blumenau/SC", "status": "divulgar_eletronico"},
     {"id": "inside", "nome": "INSIDE CLUB", "endereco": "Rua C, 3, Blumenau/SC", "status": "nao_divulgar"},
 ]
@@ -150,7 +216,8 @@ eventos = [
     {"casa_id": "dock", "titulo": "Passado", "data": "2026-12-20", "hora_inicio": "21:00",
      "hora_fim": "04:00", "lineup": ["DJ X"], "ingresso_url": "https://ex.com/p", "fonte": "https://ex.com/p"},
     {"casa_id": "dock", "titulo": "Virada", "data": "2026-12-21", "hora_inicio": "21:00",
-     "hora_fim": "04:00", "lineup": ["DJ A", "Lineup a confirmar"],
+     "hora_fim": "04:00", "lineup": ["DJ A", "Lineup a confirmar", "Lineup a revelar"],
+     "observacao": "Texto que ja aparece na agenda.",
      "ingresso_url": "https://ex.com/i", "fonte": "https://ex.com/i"},
     {"casa_id": "dock", "titulo": "Outro dia", "data": "2026-12-25", "hora_inicio": "22:00",
      "hora_fim": None, "lineup": [], "ingresso_url": "", "fonte": ""},
@@ -182,12 +249,48 @@ assert virada["startDate"] == "2026-12-21T21:00:00-03:00", virada
 assert virada["endDate"] == "2026-12-22T04:00:00-03:00", virada
 assert virada["location"]["name"] == "DOCK" and virada["location"]["address"].startswith("Rua A")
 assert [p["name"] for p in virada["performer"]] == ["DJ A"], virada["performer"]
-assert virada["offers"] == {"@type": "Offer", "url": "https://ex.com/i"}, virada["offers"]
+assert virada["description"] == "Texto que ja aparece na agenda.", virada
+assert virada["image"] == "https://cenablumenau.com.br/og.png", virada["image"]
+assert virada["organizer"] == {"@type": "Organization", "name": "DOCK",
+                               "url": "https://dock.exemplo.com"}, virada["organizer"]
+assert "offers" not in virada  # sem preco confirmado: offers inteiro fica fora
 assert "price" not in json.dumps(dados)
 
 don = grafo[1]
 assert don["startDate"] == "2026-12-23", don  # sem hora: so a data, sem inventar hora
 assert "endDate" not in don and "performer" not in don and "offers" not in don
+assert "description" not in don  # sem observacao no dado: description fica fora
+assert don["organizer"] == {"@type": "Organization", "name": "Don Under Club"}, don["organizer"]
+
+# Offers so com preco E disponibilidade confirmados: preco numerico, BRL e
+# availability schema.org; qualquer lacuna mantem offers fora.
+com_preco = g.json_ld_evento({"casa_id": "dock", "titulo": "Com preco", "data": "2026-12-26",
+                              "hora_inicio": "20:00", "preco": 40, "disponibilidade": "InStock",
+                              "ingresso_url": "https://ex.com/pago"}, casas[0])
+assert com_preco["offers"] == {"@type": "Offer", "price": 40, "priceCurrency": "BRL",
+                               "availability": "https://schema.org/InStock",
+                               "url": "https://ex.com/pago"}, com_preco["offers"]
+esgotado = g.json_ld_evento({"casa_id": "dock", "titulo": "Esgotado", "data": "2026-12-27",
+                             "preco": "35", "disponibilidade": "SoldOut"}, casas[0])
+assert esgotado["offers"]["price"] == 35 and esgotado["offers"]["priceCurrency"] == "BRL"
+assert esgotado["offers"]["availability"] == "https://schema.org/SoldOut"
+assert "url" not in esgotado["offers"]
+for sem_oferta in ({"preco": 20}, {"disponibilidade": "InStock"},
+                   {"preco": "a confirmar", "disponibilidade": "InStock"},
+                   {"preco": -5, "disponibilidade": "InStock"},
+                   {"preco": 20, "disponibilidade": "Qualquer"},
+                   {"ingresso_url": "https://ex.com/i"}):
+    ev_sem = g.json_ld_evento(dict({"casa_id": "dock", "titulo": "Sem oferta",
+                                    "data": "2026-12-27"}, **sem_oferta), casas[0])
+    assert "offers" not in ev_sem, sem_oferta
+
+# Imagem do evento quando existe; senao og:image padrao do site.
+com_img = g.json_ld_evento({"casa_id": "dock", "titulo": "Flyer", "data": "2026-12-27",
+                            "imagem": "https://ex.com/flyer.jpg"}, casas[0])
+assert com_img["image"] == "https://ex.com/flyer.jpg"
+sem_img = g.json_ld_evento({"casa_id": "dock", "titulo": "Sem flyer", "data": "2026-12-27",
+                             "imagem": "http://ex.com/flyer.jpg"}, casas[0])
+assert sem_img["image"] == "https://cenablumenau.com.br/og.png"
 
 outro = grafo[2]
 assert outro["startDate"] == "2026-12-25T22:00:00-03:00" and "endDate" not in outro

@@ -84,11 +84,17 @@ check('eventos.json so tem eventos permitidos pela curadoria',
   eventos.every(function (e) { return Curadoria.eventoPodeDivulgar(casas, e); }));
 check('eventos.json nao tem evento passado (ref. 2026-12-14)',
   Curadoria.eventosFuturos(eventos, '2026-12-14').length === eventos.length);
-check('Todo evento tem data, lineup, ingresso e fonte verificavel',
-  eventos.every(function (e) {
+check('Todo evento manual tem data, lineup, ingresso e fonte verificavel',
+  eventos.filter(function (e) { return e.origem !== 'supabase'; }).every(function (e) {
     return e.data && e.lineup && e.lineup.length > 0 &&
       e.ingresso_url && e.ingresso_url.indexOf('https://') === 0 &&
       e.fonte && e.fonte.indexOf('https://') === 0 && e.verificado_em;
+  }));
+check('Evento do registro aprovado do Supabase tem data, lineup e verificado_em; lacuna fica vazia e link presente e https',
+  eventos.filter(function (e) { return e.origem === 'supabase'; }).every(function (e) {
+    var linksOk = (!e.ingresso_url || e.ingresso_url.indexOf('https://') === 0) &&
+      (!e.fonte || e.fonte.indexOf('https://') === 0);
+    return e.data && e.lineup && e.lineup.length > 0 && e.verificado_em && linksOk;
   }));
 check('Nenhum evento menciona INSIDE',
   JSON.stringify(eventos).toLowerCase().indexOf('inside') === -1);
