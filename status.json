@@ -1,18 +1,11 @@
 {
-  "atualizado_em": "2026-12-26T17:14:28Z",
+  "atualizado_em": "2026-12-27T17:43:29Z",
   "faixas": 25,
   "artistas": 8,
   "perfis_consultados": 10,
   "perfis_com_falha": 2,
   "faixas_por_artista": 5,
   "novos_artistas": [],
-  "novas_faixas": [
-    {
-      "artista": "Leonardo Morini",
-      "titulo": "Xmas Set",
-      "url": "https://soundcloud.com/leomorini/01-rec-2026-12-25",
-      "data": "2026-12-25"
-    }
-  ],
-  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/51980908937"
+  "novas_faixas": [],
+  "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/52146902472"
 }
