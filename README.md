@@ -263,7 +263,7 @@ Três páginas estáticas de conteúdo que dura, ligadas no menu da home:
 | --- | --- |
 | `casas.html` | As casas e espaços acompanhados, agrupados pelo jeito que entram na agenda (sempre / só rolê eletrônico / só com seleção da curadoria), em ordem alfabética dentro de cada grupo — nenhuma casa é "a oficial" e não há parceria firmada com nenhuma. |
 | `coletivos.html` | Coletivos, labels e produtoras locais, visitantes de 2026 e memória histórica. |
-| `circuitos.html` | Os circuitos da cidade (underground, hard techno, bass, sunset, club popular, psy, dance nostálgico), a circulação regional e a linha do tempo recente. |
+| `circuitos.html` | Os circuitos da cidade (underground, hard techno, bass, sunset, club popular, psy, dance nostálgico), os circuitos por cidade (com fonte e lacuna), a circulação regional e a linha do tempo recente. |
 
 Regras do conteúdo:
 

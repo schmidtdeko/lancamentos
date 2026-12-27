@@ -21,6 +21,11 @@
  *     bloco de dados (Cidade/base, Instagram, SoundCloud), com link
  *     https quando o perfil oficial foi confirmado e lacuna declarada
  *     quando nao; Papaya e Fora da Curva Crew entraram com fonte.
+ *  8. Circuitos por cidade (Tarefa 20): cada bloco de cidade nomeia a
+ *     cidade, linka casa/coletivo/artista existente e traz fonte externa;
+ *     artista da vitrine so aparece com faixa publicada que nomeia o
+ *     lugar, Timbó/Gaspar sem evidencia ficam como lacuna declarada e
+ *     DK/b0n nunca aparecem.
  *
  * Rodar: node test_conteudo.js
  */
@@ -232,6 +237,90 @@ for (const id of Object.keys(PERFIS_COLETIVO)) {
   ok(instaIg.every((u) => u.startsWith('https://www.instagram.com/')),
     id + ': Instagram com URL https do perfil');
 }
+
+// Circuitos por cidade (Tarefa 20): cada cidade entra com o que o site
+// publica (casa, coletivo ou faixa da vitrine). Cidade sem evidencia
+// fica como lacuna declarada, nao como bloco.
+const CIDADES = {
+  'cidade-blumenau': {
+    nome: 'Blumenau',
+    links: ['casas.html', 'coletivos.html#ocsid', 'artista/z-u-c-h-i/'],
+  },
+  'cidade-indaial': {
+    nome: 'Indaial',
+    links: ['artista/z-u-c-h-i/'],
+  },
+  'cidade-joinville': {
+    nome: 'Joinville',
+    links: ['coletivos.html#pico', 'coletivos.html#intelectro', 'coletivos.html#ocsid'],
+  },
+  'cidade-balneario-camboriu': {
+    nome: 'Balneário Camboriú',
+    links: ['coletivos.html#zero-um', 'coletivos.html#333', 'coletivos.html#papaya',
+      'coletivos.html#tactille'],
+  },
+  'cidade-florianopolis': {
+    nome: 'Florianópolis',
+    links: ['coletivos.html#subsolo', 'casas.html#don-under-club'],
+  },
+  'cidade-itajai': {
+    nome: 'Itajaí',
+    links: ['coletivos.html#subsolo'],
+  },
+  'cidade-barra-velha': {
+    nome: 'Barra Velha',
+    links: ['artista/gabriel-walter-iles/'],
+  },
+};
+const htmlCircuitos = conteudo['circuitos.html'];
+ok(/<section class="section" id="cidades">/.test(htmlCircuitos),
+  'circuitos.html tem a secao por cidade');
+function blocoCidade(id) {
+  const m = new RegExp('<article class="cidade" id="' + id + '">[\\s\\S]*?</article>')
+    .exec(htmlCircuitos);
+  return m ? m[0] : '';
+}
+for (const id of Object.keys(CIDADES)) {
+  const c = CIDADES[id];
+  const bloco = blocoCidade(id);
+  ok(!!bloco, 'circuitos.html tem o bloco da cidade ' + id);
+  if (!bloco) continue;
+  ok(bloco.includes('<h3>' + c.nome + '</h3>'), id + ': titulo nomeia a cidade');
+  ok(/<p class="onde">[^<]+<\/p>/.test(bloco), id + ': bloco com linha de contexto');
+  ok(/<p class="fonte">[\s\S]*?href="https:\/\//.test(bloco), id + ': bloco com fonte externa');
+  for (const link of c.links) {
+    ok(bloco.includes('href="' + link + '"'), id + ': bloco linka ' + link);
+  }
+}
+// Artista da vitrine so entra na cidade com faixa publicada que nomeia o lugar.
+const vitrine = JSON.parse(ler('vitrine.json'));
+const faixasZuchi = vitrine.filter((f) => f.artista === 'Z U C H I');
+ok(faixasZuchi.some((f) => /Indaial/.test(f.titulo)),
+  'vitrine.json tem faixa da ZUCHI citando Indaial');
+ok(faixasZuchi.some((f) => /Blumenau/.test(f.titulo)),
+  'vitrine.json tem faixa da ZUCHI citando Blumenau');
+ok(vitrine.some((f) => f.artista === 'Gabriel Walter Iles' && /Barra Velha/.test(f.titulo)),
+  'vitrine.json tem faixa de Gabriel Walter Iles citando Barra Velha');
+const secaoCidades = (/<section class="section" id="cidades">[\s\S]*?<\/section>/)
+  .exec(htmlCircuitos);
+const linksArtista = secaoCidades
+  ? [...secaoCidades[0].matchAll(/href="artista\/([^/"]+)\/"/g)].map((m) => m[1]) : [];
+ok(linksArtista.length > 0, 'secao por cidade linka pagina de artista existente');
+const slugDe = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugsVitrine = new Set(vitrine.map((f) => slugDe(f.artista)));
+for (const slug of linksArtista) {
+  ok(slugsVitrine.has(slug),
+    'artista linkado na secao por cidade esta na vitrine (' + slug + ')');
+}
+// Sem evidencia no site, a cidade vira lacuna declarada, nao bloco.
+ok(!/id="cidade-timbo"/.test(htmlCircuitos) && !/id="cidade-gaspar"/.test(htmlCircuitos),
+  'circuitos.html nao cria bloco para cidade sem evidencia (Timbo, Gaspar)');
+ok(/Timbó/.test(htmlCircuitos) && /Gaspar/.test(htmlCircuitos),
+  'circuitos.html cita Timbo e Gaspar na lacuna declarada');
+// A secao por cidade nao cita DK nem b0n, nem em link nem em texto.
+ok(!/artista\/(dk|b0n)|dksoundresearch|b0nmusiq/i.test(htmlCircuitos),
+  'circuitos.html mantem DK e b0n fora');
 
 // Links internos resolvem: arquivo existe e ancora existe no destino.
 const idsPorArquivo = {};
