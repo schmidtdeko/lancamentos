@@ -2433,7 +2433,7 @@
       var ano = ev.data.slice(0, 4);
       var hora = ev.hora_inicio
         ? ' · ' + esc(ev.hora_inicio) + (ev.hora_fim ? '–' + esc(ev.hora_fim) : '')
-        : '';
+        : ' · horário a confirmar';
       var casaTxt = casa
         ? esc(casa.nome) + ' — ' + esc(casa.endereco)
         : esc(ev.casa_id || '');

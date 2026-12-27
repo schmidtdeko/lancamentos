@@ -347,6 +347,93 @@ async function parteB() {
   ok(registro['estado-ok'].hidden === true, 'enviar-evento: tudo falhou => sem sucesso inventado');
   ok(registro['estado-erro'].hidden === false, 'enviar-evento: tudo falhou => mostra erro');
 
+  // --- enviar-evento: sem hora confirmada + observação vão pro pendente
+  resetStubs();
+  var enviado = null;
+  global.CenaSupabase = { enviarPublico: function (tabela, linha) {
+    enviado = { tabela: tabela, linha: linha };
+    return Promise.resolve(null);
+  } };
+  carregarPagina('./enviar-evento.html');
+  registro['casa'].value = 'DOCK';
+  registro['endereco'].value = 'Rua Itajaí, 35';
+  registro['titulo'].value = 'GUEST w/ Laura Solar';
+  registro['data'].value = '2099-01-09';
+  registro['hora-confirmar'].checked = true;
+  registro['lineup'].value = 'Laura Solar';
+  registro['observacoes'].value = 'Horário a confirmar com a casa';
+  await disparar(registro['form-evento'], 'submit');
+  await tick(30);
+  ok(enviado && enviado.tabela === 'events' && enviado.linha.start_time === null,
+    'enviar-evento: sem hora confirmada manda start_time null (sem hora inventada)');
+  ok(enviado && enviado.linha.observacoes === 'Horário a confirmar com a casa',
+    'enviar-evento: observação vai junto do pendente');
+  ok(registro['estado-ok'].hidden === false && registro['estado-erro'].hidden === true,
+    'enviar-evento: envio sem hora confirmada mostra sucesso');
+
+  // --- enviar-evento: sem hora e sem marcar "a confirmar" => erro, não envia
+  resetStubs();
+  var tentativasSemHora = 0;
+  global.CenaSupabase = { enviarPublico: function () { tentativasSemHora++; return Promise.resolve(null); } };
+  carregarPagina('./enviar-evento.html');
+  registro['casa'].value = 'DOCK';
+  registro['endereco'].value = 'Rua Itajaí, 35';
+  registro['titulo'].value = 'T';
+  registro['data'].value = '2099-01-09';
+  registro['lineup'].value = 'X';
+  await disparar(registro['form-evento'], 'submit');
+  await tick(30);
+  ok(tentativasSemHora === 0, 'enviar-evento: sem hora e sem "a confirmar" não envia nada');
+  ok(/confirmar/.test(registro['erro-hora-inicio'].textContent),
+    'enviar-evento: erro de hora pede a hora ou a caixa "horário a confirmar"');
+
+  // --- enviar-evento: banco sem a coluna observacoes (400) => grava sem a observação
+  resetStubs();
+  var lotes = [];
+  global.CenaSupabase = { enviarPublico: function (tabela, linha) {
+    lotes.push(linha);
+    if ('observacoes' in linha) {
+      var erroColuna = new Error("Could not find the 'observacoes' column of 'events' in the schema cache");
+      erroColuna.status = 400;
+      return Promise.reject(erroColuna);
+    }
+    return Promise.resolve(null);
+  } };
+  carregarPagina('./enviar-evento.html');
+  registro['casa'].value = 'DOCK';
+  registro['endereco'].value = 'Rua Itajaí, 35';
+  registro['titulo'].value = 'GUEST w/ Laura Solar';
+  registro['data'].value = '2099-01-09';
+  registro['hora-inicio'].value = '22:00';
+  registro['lineup'].value = 'Laura Solar';
+  registro['observacoes'].value = 'Recado pra curadoria';
+  await disparar(registro['form-evento'], 'submit');
+  await tick(30);
+  ok(lotes.length === 2 && !('observacoes' in lotes[1]) && lotes[1].title === 'GUEST w/ Laura Solar',
+    'enviar-evento: coluna observacoes ausente => reenvia o evento sem a observação');
+  ok(/observação não foi gravada/.test(registro['estado-ok'].innerHTML),
+    'enviar-evento: avisa que a observação não foi gravada');
+
+  // --- enviar-evento: fallback Google sem hora => manda "horário a confirmar"
+  resetStubs();
+  global.CenaSupabase = { enviarPublico: function () { return Promise.reject(new Error('pausado')); } };
+  respostasFetch.push({
+    match: function (u) { return u.indexOf('docs.google.com/forms') !== -1; },
+    status: 200, body: {}
+  });
+  carregarPagina('./enviar-evento.html');
+  registro['casa'].value = 'DOCK';
+  registro['endereco'].value = 'Rua Itajaí, 35';
+  registro['titulo'].value = 'GUEST w/ Laura Solar';
+  registro['data'].value = '2099-01-09';
+  registro['hora-confirmar'].checked = true;
+  registro['lineup'].value = 'Laura Solar';
+  await disparar(registro['form-evento'], 'submit');
+  await tick(30);
+  var googleSemHora = chamadasFetch.find(function (c) { return c.url.indexOf('formResponse') !== -1; });
+  ok(googleSemHora && googleSemHora.opts.body.get('entry.563719757') === 'horário a confirmar',
+    'enviar-evento: fallback Google sem hora manda "horário a confirmar"');
+
   // --- remover: Supabase falha => cai no Google Forms com os 3 campos
   resetStubs();
   global.CenaSupabase = { enviarPublico: function () { return Promise.reject(new Error('pausado')); } };

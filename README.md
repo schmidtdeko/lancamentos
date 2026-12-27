@@ -193,11 +193,19 @@ com eventos de casas desconhecidas, sem perder nenhum evento real de casa libera
 Qualquer casa pode mandar um evento pela página própria `enviar-evento.html`,
 ligada por um link discreto no fim da seção da agenda ("Tem um evento na
 cena? Enviar evento") — de propósito pequeno, sem competir com os CTAs
-principais. O envio tem 9 campos: nome da casa/local, endereço, título do
-evento, data, hora de início, hora de fim (opcional), lineup/artistas, link
-de ingressos (opcional) e contato de quem envia (opcional). A página valida
-na hora: campos obrigatórios preenchidos, data de hoje em diante (evento
-passado não entra) e link de ingressos válido, se preenchido. O envio vai
+principais. O envio tem 10 campos: nome da casa/local, endereço, título do
+evento, data, hora de início (opcional — com a caixa "horário a
+confirmar"), hora de fim (opcional), lineup/artistas, link de ingressos
+(opcional), contato de quem envia (opcional) e observações (opcional,
+recado pra curadoria que só o admin vê no `/admin`, nunca na agenda
+pública). A página valida na hora: campos obrigatórios preenchidos, data de
+hoje em diante (evento passado não entra), hora preenchida ou marcada como
+"horário a confirmar" e link de ingressos válido, se preenchido. Sem hora
+confirmada, o envio grava `start_time` nulo; na agenda o evento aparece
+como "horário a confirmar" e o schema `Event` usa só a data em
+`startDate`, sem hora inventada. A observação fica na coluna `observacoes`
+da tabela `events` (migration `20261227_eventos_observacoes.sql`); sem a
+coluna, o envio grava o evento sem a observação e avisa quem enviou. O envio vai
 primeiro para o Supabase (tabela `events`, status pendente) e aparece na
 lista de aprovação do `/admin`; o envio tenta até 3 vezes e acorda o projeto
 no meio (ver `enviarPublico` em `supabase-client.js`) — só depois de esgotar
@@ -235,7 +243,10 @@ André, agora dentro do `/admin` (login do Supabase):
    Supabase (cria a coluna `eletronico` e fecha a leitura pública da coluna
    `contact`). Sem ela, aprovar continua funcionando e casa
    `selecionar_admin` já publica; só a marca de eletrônico não grava, e o
-   painel avisa.
+   painel avisa. A observação opcional do envio depende de
+   `supabase/migrations/20261227_eventos_observacoes.sql` (cria a coluna
+   `observacoes`, só visível para o admin); sem ela, o envio grava sem a
+   observação e avisa quem enviou.
 
 **Onde ver que tem envio pendente sem abrir a planilha:** o gerador diário
 conta os envios na planilha de eventos e expõe só a contagem em
@@ -591,6 +602,7 @@ gerador segue só com `artistas.txt`.
 | `test-realtime-webhook.js` | Teste do Realtime do admin, retry e Edge Function: `node test-realtime-webhook.js` |
 | `supabase/functions/notify-new-submission/index.ts` | Edge Function que avisa por e-mail quando chega envio (Resend; modo seco sem secrets) |
 | `supabase/migrations/20261208_realtime_e_webhook.sql` | Publica `events` e `removal_requests` no Realtime (rodar uma vez no SQL Editor) |
+| `supabase/migrations/20261227_eventos_observacoes.sql` | Coluna `observacoes` em `events` (recado de quem envia, só admin lê; rodar uma vez no SQL Editor depois do merge) |
 | `manifest.json`, `icone-*.png`, `og.png` | PWA e compartilhamento |
 | `tracker.py`, `known_skus.json` | Não fazem parte da cena (rastreador Discord, sem uso na Action) |
 | `backup/` | Diretório vazio, sem uso atual |

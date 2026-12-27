@@ -315,6 +315,23 @@ async function parteD() {
   ok(payload.from === 'Cena Blumenau <onboarding@resend.dev>',
     'função: remetente padrão do Resend grátis sem RESEND_FROM');
 
+  // 2b. Evento sem hora confirmada + observação: o e-mail não deixa "às"
+  // vazio, diz "horário a confirmar" e mostra a observação de quem enviou.
+  var semHora = { type: 'INSERT', table: 'events', schema: 'public',
+    record: { id: 10, title: 'GUEST w/ Laura Solar', venue: 'DOCK', event_date: '2027-01-09',
+      start_time: null, lineup: 'Laura Solar', observacoes: 'Horário a confirmar com a casa', status: 'pendente' } };
+  await comSegredos.handler(requisicao(semHora));
+  var payloadSemHora = JSON.parse(comSegredos.chamadasResend[comSegredos.chamadasResend.length - 1].opts.body);
+  ok(/09\/01\/2027 \(horário a confirmar\)/.test(payloadSemHora.text),
+    'função: evento sem hora diz "horário a confirmar" no texto');
+  ok(/às\s*\n/.test(payloadSemHora.text) === false,
+    'função: evento sem hora não deixa "às" vazio no texto');
+  ok(/Observações de quem enviou: Horário a confirmar com a casa/.test(payloadSemHora.text),
+    'função: aviso traz a observação de quem enviou');
+  ok(/horário a confirmar/.test(payloadSemHora.html) &&
+    /Observações: Horário a confirmar com a casa/.test(payloadSemHora.html),
+    'função: HTML do aviso também traz horário a confirmar e observação');
+
   // 3. Pedido de remoção monta outro assunto.
   var remocao = { type: 'INSERT', table: 'removal_requests', schema: 'public',
     record: { id: 4, artist_name: 'DJ Teste', soundcloud_url: 'https://soundcloud.com/dj-teste', reason: 'saindo', status: 'pendente' } };
@@ -373,6 +390,15 @@ function parteE() {
     'honesto: enviar-evento diz que o Google não aparece no /admin');
   ok(remover.indexOf('não aparece na lista de aprovação do /admin') !== -1,
     'honesto: remover diz que o Google não aparece no /admin');
+
+  ok(enviar.indexOf('id="hora-confirmar"') !== -1,
+    'enviar-evento: tem a opção "horário a confirmar"');
+  ok(enviar.indexOf('id="observacoes"') !== -1,
+    'enviar-evento: tem o campo de observações');
+  ok(admin.indexOf('horário a confirmar') !== -1,
+    'admin: evento pendente sem hora mostra "horário a confirmar"');
+  ok(admin.indexOf('Observações: ') !== -1,
+    'admin: painel mostra as observações de quem enviou');
 
   ok(admin.indexOf('assinarPendentesAoVivo') !== -1, 'admin: assina pendências ao vivo');
   ok(admin.indexOf('ao vivo') !== -1, 'admin: tem selo "ao vivo"');
