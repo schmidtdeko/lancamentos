@@ -186,6 +186,11 @@
   @media (max-width:560px){.linha-tempo div{flex-direction:column;gap:2px}.linha-tempo b{flex:none}}
   .texto{max-width:68ch;color:#d8d8de}
   .texto p{margin:0 0 14px}
+  .grade-cidades{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .cidade{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:22px;scroll-margin-top:76px}
+  .cidade h3{margin:0 0 4px;font-size:1.25rem;letter-spacing:-.02em}
+  .cidade .onde{font-family:var(--font-mono);font-size:12.5px;color:var(--accent-text);margin:0 0 12px}
+  .cidade p{margin:0 0 10px;color:#d8d8de}
 </style>
 </head>
 <body>
@@ -211,10 +216,10 @@
   <header class="hero">
     <div class="wrap">
       <span class="eyebrow">Mapa da cena · Blumenau e região</span>
-      <h1>Uma cidade, <span>vários circuitos</span></h1>
+      <h1>Uma região, <span>vários circuitos</span></h1>
       <p class="lead">
-        Quem olha de fora vê “festa eletrônica”. Quem está dentro sabe: em Blumenau são vários
-        circuitos que se cruzam pouco — cada um com sua casa, seu coletivo, seu público e seu som.
+        Quem olha de fora vê “festa eletrônica”. Quem está dentro sabe: a cena da região se divide em vários
+        circuitos que se cruzam pouco — cada um com suas casas, seus coletivos, seu público e seu som.
         Nomear cada um, sem hierarquia, é o que permite a agenda fazer sentido pra todo mundo.
         Esta é a leitura da Cena a partir do que foi confirmado publicamente em 2026.
       </p>
@@ -225,7 +230,7 @@
     <div class="wrap">
       <p class="kicker">O mapa</p>
       <h2>Os circuitos</h2>
-      <p class="section-intro">Nenhum é “mais cena” que o outro. O que muda é o som, o formato e o jeito de entrar na agenda — os endereços estão em <a href="casas.html">casas</a> e quem produz em <a href="coletivos.html">coletivos</a>.</p>
+      <p class="section-intro">Nenhum é “mais cena” que o outro. O que muda é o som, o formato e o jeito de entrar na agenda — os endereços estão em <a href="casas.html">casas</a> e quem produz em <a href="coletivos.html">coletivos</a>. O recorte cidade a cidade está em <a href="#cidades">circuitos por cidade</a>.</p>
       <div class="grade">
 
         <article class="card" id="underground">
@@ -311,6 +316,72 @@
           <p class="fonte">Fontes nas páginas do <a href="casas.html#ahoy">Ahoy</a> e da <a href="casas.html#factory">Factory</a>.</p>
         </article>
 
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cidades">
+    <div class="wrap">
+      <p class="kicker">Por cidade</p>
+      <h2>A cena se move entre cidades</h2>
+      <p class="section-intro">Cada cidade entra aqui só com o que o levantamento consegue provar: casa, coletivo ou faixa publicada, com fonte. Onde não há evidência, a lacuna fica declarada em vez de suposição.</p>
+      <div class="grade-cidades">
+
+        <article class="cidade" id="cidade-blumenau">
+          <h3>Blumenau</h3>
+          <p class="onde">A base do mapa</p>
+          <p>É onde a cena tem endereço fixo: as casas listadas em <a href="casas.html">casas</a> ficam todas em Blumenau. Os coletivos <a href="coletivos.html#involvers">Involver’s</a>, <a href="coletivos.html#minilab">MINILAB</a>, <a href="coletivos.html#ocsid">OCSID</a>, <a href="coletivos.html#phobia">Phobia Project</a>, <a href="coletivos.html#raw47">RAW47</a>, <a href="coletivos.html#zero-um">Zero Um</a>, <a href="coletivos.html#fexxtinhaa">Equipe Fexxtinhaa / Four Station</a>, <a href="coletivos.html#fora-da-curva">Fora da Curva Crew</a> e <a href="coletivos.html#arme">ARME</a> têm base Blumenau/SC; a <a href="coletivos.html#intelectro">Intelectro</a>, sem sede declarada, circula entre Blumenau e Joinville.</p>
+          <p>Da vitrine, <a href="artista/z-u-c-h-i/">Z U C H I</a> tem faixa publicada gravada em Blumenau (“ZUCHI @ Especial Set - Elegance Studio Blumenau”, 2023). As demais páginas de artista não declaram cidade-base — ficam fora deste recorte.</p>
+          <p class="fonte">Fontes: <a href="casas.html">casas.html</a> · <a href="coletivos.html">coletivos.html</a> · faixa publicada na vitrine (<a href="https://soundcloud.com/zuchimusic/djcontest" target="_blank" rel="noopener">ZUCHI @ Especial Set - Elegance Studio Blumenau</a>).</p>
+        </article>
+
+        <article class="cidade" id="cidade-indaial">
+          <h3>Indaial</h3>
+          <p class="onde">O que a vitrine registra</p>
+          <p>A <a href="artista/z-u-c-h-i/">Z U C H I</a> tem faixa publicada na vitrine gravada em Indaial: “ZUCHI @ MATAHARI Showcase Playtech - Indaial, SC” (2023). É a única evidência de Indaial já publicada no site.</p>
+          <p>O levantamento de dezembro de 2026 não confirmou casa nem coletivo com base ou atividade em Indaial: nenhum entra em <a href="casas.html">casas</a> ou <a href="coletivos.html">coletivos</a>. O que existe em Indaial além dessa faixa — casas, coletivos, agenda própria — é <b>lacuna</b> do levantamento.</p>
+          <p class="fonte">Fonte: faixa publicada na vitrine (<a href="https://soundcloud.com/zuchimusic/zuchi-showcase-playtech-matahari" target="_blank" rel="noopener">ZUCHI @ MATAHARI Showcase Playtech - Indaial, SC</a>).</p>
+        </article>
+
+        <article class="cidade" id="cidade-joinville">
+          <h3>Joinville</h3>
+          <p class="onde">O outro polo do eixo</p>
+          <p>Joinville é o nome que mais aparece ligado a coletivos que também tocam em Blumenau: a <a href="coletivos.html#pico">PICO</a> tem base em Joinville/SC e estreou em Blumenau em novembro de 2026, no <a href="casas.html#dock">D.O.C.K.</a>; a <a href="coletivos.html#intelectro">Intelectro</a> estreou em setembro de 2026 em Joinville, antes da segunda edição em Blumenau; e a <a href="coletivos.html#ocsid">OCSID</a> fez showcase em Joinville.</p>
+          <p class="fonte">Fontes: <a href="https://www.sympla.com.br/evento/pico-no-d-o-c-k-blumenau-gromma-edu-mohr-pico-audio-club/3653910" target="_blank" rel="noopener">PICO no D.O.C.K. (nov/2026)</a> · <a href="https://www.sympla.com.br/evento/lgc/3552588" target="_blank" rel="noopener">1ª edição da Intelectro, Joinville</a> · <a href="https://www.sympla.com.br/evento/ocsid-showcase-at-fuso-joinville/3452293" target="_blank" rel="noopener">OCSID showcase em Joinville</a>.</p>
+        </article>
+
+        <article class="cidade" id="cidade-balneario-camboriu">
+          <h3>Balneário Camboriú</h3>
+          <p class="onde">O litoral puxa público e data</p>
+          <p>O litoral aparece na trajetória de coletivos que também fizeram edições em Blumenau em 2026: a <a href="coletivos.html#zero-um">Zero Um</a> comemorou sete anos em Balneário Camboriú em dezembro; a <a href="coletivos.html#333">333</a>, com base em Balneário Camboriú/SC, fez a primeira edição em Blumenau em novembro; a <a href="coletivos.html#papaya">Papaya</a>, também de Balneário Camboriú, fez o Barra Grooves na cidade e uma edição em Blumenau em 14 de novembro; e a <a href="coletivos.html#tactille">Tactille</a> estreou em Balneário Camboriú em julho, antes da edição em Blumenau em outubro.</p>
+          <p class="fonte">Fontes: <a href="https://shotgun.live/en/events/zero-um-7-years" target="_blank" rel="noopener">Zero Um 7 anos (dez/2026)</a> · <a href="https://www.instagram.com/p/DfYBXo4CYOo/" target="_blank" rel="noopener">333 em Blumenau (nov/2026)</a> · <a href="https://alataj.com.br/trend/papaya-house-music-com-sabor-tropical-e-espirito-coletivo" target="_blank" rel="noopener">matéria da Alataj sobre a Papaya</a> · <a href="https://www.sympla.com.br/evento/lgc/3480684" target="_blank" rel="noopener">estreia da Tactille em Balneário Camboriú</a>.</p>
+        </article>
+
+        <article class="cidade" id="cidade-florianopolis">
+          <h3>Florianópolis</h3>
+          <p class="onde">De onde vem o bass</p>
+          <p>A <a href="coletivos.html#subsolo">Subsolo</a> tem base em Florianópolis/SC e fez a tour de cinco anos passar por Blumenau, Itajaí e Florianópolis, com parada no <a href="casas.html#don-under-club">Don Under Club</a> em dezembro de 2026. É o registro de bass que a cena de Blumenau recebeu no período.</p>
+          <p class="fonte">Fonte: <a href="https://shotgun.live/pt-br/events/subsolo-5-anos" target="_blank" rel="noopener">Subsolo 5 Anos (dez/2026)</a>.</p>
+        </article>
+
+        <article class="cidade" id="cidade-itajai">
+          <h3>Itajaí</h3>
+          <p class="onde">Parada de tour</p>
+          <p>A tour de cinco anos da <a href="coletivos.html#subsolo">Subsolo</a> passou por Itajaí, ao lado das paradas de Blumenau e Florianópolis. Nenhuma casa de Itajaí está em <a href="casas.html">casas</a> nem coletivo com base em Itajaí está em <a href="coletivos.html">coletivos</a> — o que existe na cidade além dessa parada é <b>lacuna</b> deste levantamento.</p>
+          <p class="fonte">Fonte: <a href="https://shotgun.live/pt-br/events/subsolo-5-anos" target="_blank" rel="noopener">Subsolo 5 Anos (dez/2026)</a>.</p>
+        </article>
+
+        <article class="cidade" id="cidade-barra-velha">
+          <h3>Barra Velha</h3>
+          <p class="onde">Registro na vitrine</p>
+          <p>Fora do Vale, no litoral norte: <a href="artista/gabriel-walter-iles/">Gabriel Walter Iles</a> tem set publicado na vitrine gravado em Barra Velha (“Walter live at Barra Velha - 08.08.26”, 2026). É o único registro de Barra Velha publicado no site; casa e coletivo da cidade: <b>lacuna</b>.</p>
+          <p class="fonte">Fonte: faixa publicada na vitrine (<a href="https://soundcloud.com/gabriel-walter-iles/walter-live-at-barra-velha-08" target="_blank" rel="noopener">Walter live at Barra Velha - 08.08.26</a>).</p>
+        </article>
+
+      </div>
+
+      <div class="lacuna">
+        <b>Sem evidência no levantamento:</b> Timbó, Gaspar e as demais cidades do Vale aparecem no texto geral do site como parte da cena da região, mas o levantamento de dezembro de 2026 não confirmou casa, coletivo nem faixa publicada ligada a elas. Ausência de anúncio não prova ausência: quem tem fonte, <a href="enviar-evento.html">manda pra Cena</a>.
       </div>
     </div>
   </section>
