@@ -1474,12 +1474,49 @@ def _fim_com_fuso(data, inicio, fim):
     return f"{data}T{fim}:00-03:00"
 
 
+OG_IMAGE_PADRAO = "https://cenablumenau.com.br/og.png"
+
+# Valores de schema.org/ItemAvailability aceitos em `disponibilidade` no
+# eventos.json. Oferta so sai com preco E disponibilidade confirmados.
+DISPONIBILIDADE_VENDA = ("InStock", "LimitedAvailability", "PreOrder",
+                         "SoldOut", "Waitlist", "OutOfStock")
+
+
+def _preco_confirmado(valor):
+    """Preco numerico confirmado (>= 0). Vazio, texto ou negativo devolve
+    None: sem preco confirmado, o Event nao leva offers (nunca inventa)."""
+    if isinstance(valor, bool) or valor is None:
+        return None
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    try:
+        numero = float(texto.replace(",", "."))
+    except ValueError:
+        return None
+    if numero != numero or numero < 0 or numero == float("inf"):
+        return None
+    return int(numero) if numero.is_integer() else numero
+
+
+def _url_da_casa(casa):
+    """URL oficial ja conhecida no cadastro da casa: site quando existe,
+    senao o perfil oficial do Instagram. Sem URL valida, devolve vazio."""
+    for campo in ("site", "instagram_url"):
+        url = str(casa.get(campo) or "").strip()
+        if url.startswith("https://"):
+            return url
+    return ""
+
+
 def json_ld_evento(ev, casa):
     """Um schema.org Event a partir de um evento de eventos.json. So usa o
-    que existe no dado: preco nunca e inventado (offers so leva a URL do
-    ingresso quando ha uma). Sem hora de inicio, startDate fica so a data.
-    Casa fora de casas.json (casa=None) fica com o nome que veio no evento,
-    sem endereco inventado."""
+    que existe no dado: description reusa a observacao ja exibida na agenda,
+    image e a imagem do evento ou o og:image padrao do site, organizer e a
+    casa do evento (com a URL oficial do cadastro) e offers so sai com preco
+    e disponibilidade confirmados (BRL, nao inventado). Sem hora de inicio,
+    startDate fica so a data. Casa fora de casas.json (casa=None) fica com o
+    nome que veio no evento, sem endereco inventado."""
     evento = {"@type": "Event", "name": str(ev.get("titulo") or "").strip()}
     data = str(ev.get("data") or "")[:10]
     inicio = _hora_limpa(ev.get("hora_inicio"))
@@ -1490,12 +1527,25 @@ def json_ld_evento(ev, casa):
         if fim_iso:
             evento["endDate"] = fim_iso
 
+    descricao = str(ev.get("observacao") or "").strip()
+    if descricao:
+        evento["description"] = descricao
+
+    imagem = str(ev.get("imagem") or "").strip()
+    evento["image"] = imagem if imagem.startswith("https://") else OG_IMAGE_PADRAO
+
     if casa:
         local = {"@type": "Place",
                  "name": str(casa.get("nome") or casa.get("id") or "").strip()}
         if str(casa.get("endereco") or "").strip():
             local["address"] = str(casa.get("endereco")).strip()
         evento["location"] = local
+        organizador = {"@type": "Organization",
+                       "name": str(casa.get("nome") or casa.get("id") or "").strip()}
+        url_casa = _url_da_casa(casa)
+        if url_casa:
+            organizador["url"] = url_casa
+        evento["organizer"] = organizador
     else:
         ref = str(ev.get("casa_id") or ev.get("casa") or "").strip()
         if ref:
@@ -1506,16 +1556,23 @@ def json_ld_evento(ev, casa):
         if not isinstance(nome, str):
             continue
         nome = nome.strip()
-        # "Lineup a confirmar" e lacuna, nao artista confirmado.
-        if not nome or "confirmar" in _normalizar_texto(nome):
+        # "Lineup a confirmar" e "a revelar" sao lacuna, nao artista confirmado.
+        norm = _normalizar_texto(nome)
+        if not norm or "confirmar" in norm or "a revelar" in norm:
             continue
         performers.append(nome)
     if performers:
         evento["performer"] = [{"@type": "MusicGroup", "name": nome} for nome in performers]
 
-    ingresso = str(ev.get("ingresso_url") or "").strip()
-    if ingresso:
-        evento["offers"] = {"@type": "Offer", "url": ingresso}
+    preco = _preco_confirmado(ev.get("preco"))
+    disponibilidade = str(ev.get("disponibilidade") or "").strip()
+    if preco is not None and disponibilidade in DISPONIBILIDADE_VENDA:
+        oferta = {"@type": "Offer", "price": preco, "priceCurrency": "BRL",
+                  "availability": "https://schema.org/" + disponibilidade}
+        ingresso = str(ev.get("ingresso_url") or "").strip()
+        if ingresso.startswith("https://"):
+            oferta["url"] = ingresso
+        evento["offers"] = oferta
     return evento
 
 
