@@ -7,8 +7,9 @@
  *  2. Um Place por casa listada em casas.html (nome = h3 do card, endereco
  *     so com o que esta publicado: rua quando o card traz, cidade e UF),
  *     um Organization por coletivo listado em coletivos.html (nome = h3,
- *     sameAs so se a pagina publicar o perfil) e um ItemList com os
- *     circuitos listados em circuitos.html.
+ *     sameAs so com o perfil oficial confirmado na Tarefa 19 e publicado
+ *     no card: Instagram e SoundCloud, nada de perfil inventado) e um
+ *     ItemList com os circuitos listados em circuitos.html.
  *  3. Contagem de entidades = contagem de cards da pagina; nenhuma entidade
  *     sem nome; todo @id de entidade aponta para ancora que existe na pagina.
  *  4. Tratamento igual: mesmas chaves por entidade do mesmo tipo, salvo dado
@@ -195,20 +196,57 @@ for (const pag of PAGINAS) {
       'coletivos.html: um Organization por coletivo listado (' + orgs.length + ' = ' + cs.length + ')');
     ok(orgs.every((o) => o['@type'] === 'Organization'),
       'coletivos.html: Organization em todos os coletivos');
-    ok(new Set(orgs.map(chaves)).size === 1,
-      'coletivos.html: mesmas chaves em todos os Organization');
+    const chavesOrg = new Set(orgs.map((o) => {
+      const copia = Object.assign({}, o);
+      delete copia.sameAs;
+      return chaves(copia);
+    }));
+    ok(chavesOrg.size === 1,
+      'coletivos.html: mesmas chaves em todos os Organization (fora sameAs)');
     const ids = new Set(orgs.map((o) => o['@id']));
+    // Perfis oficiais confirmados (Tarefa 19): sameAs so com o que esta
+    // publicado no card. Vazio = lacuna declarada, sem sameAs inventado.
+    const PERFIS_ORG = {
+      'intelectro': [],
+      'involvers': ['https://www.instagram.com/involvers.label'],
+      'minilab': ['https://www.instagram.com/minilab.label'],
+      'ocsid': ['https://www.instagram.com/ocsid.label', 'https://soundcloud.com/ocsid-records'],
+      'phobia': ['https://www.instagram.com/phobia.project'],
+      'raw47': ['https://www.instagram.com/raw47.sun'],
+      'zero-um': ['https://www.instagram.com/zeroum.xyz'],
+      '333': ['https://www.instagram.com/333code_'],
+      'papaya': ['https://www.instagram.com/papayalabel_'],
+      'pico': ['https://www.instagram.com/pico.au'],
+      'subsolo': ['https://www.instagram.com/subsolowd', 'https://soundcloud.com/subsolowd'],
+      'tactille': [],
+      'fexxtinhaa': ['https://www.instagram.com/equipe_fexxtinhaa', 'https://www.instagram.com/fourstation_eventos'],
+      'fora-da-curva': [],
+      'arme': ['https://www.instagram.com/armebnu'],
+      'ground': ['https://www.instagram.com/groundbr_'],
+    };
     for (const card of cs) {
       const id = url + '#' + card.id;
       const o = orgs.find((x) => x['@id'] === id);
       ok(!!o, 'coletivos.html: Organization com @id da ancora ' + card.id);
       ok(!!o && o.name === card.nome, 'coletivos.html: Organization ' + card.id + ' com nome do card');
       ok(idsHtml.has(card.id), 'coletivos.html: ancora #' + card.id + ' existe no HTML');
+      const esperado = PERFIS_ORG[card.id];
+      ok(!!esperado, 'coletivos.html: perfil do coletivo ' + card.id + ' mapeado no teste');
+      if (!o || !esperado) continue;
+      if (esperado.length) {
+        const lista = Array.isArray(o.sameAs) ? o.sameAs : (o.sameAs ? [o.sameAs] : []);
+        ok(lista.length === esperado.length && esperado.every((u, i) => lista[i] === u),
+          'coletivos.html: sameAs de ' + card.id + ' igual ao perfil oficial confirmado');
+      } else {
+        ok(!('sameAs' in o),
+          'coletivos.html: ' + card.id + ' sem sameAs sem perfil oficial confirmado');
+      }
     }
     for (const o of orgs) {
       if ('sameAs' in o) {
         const lista = Array.isArray(o.sameAs) ? o.sameAs : [o.sameAs];
-        ok(lista.length > 0 && lista.every((u) => /^https?:\/\//.test(u) && html.includes(u)),
+        ok(lista.length > 0 && lista.every((u) =>
+          /^https:\/\/(www\.)?(instagram\.com\/[^\s"]+|soundcloud\.com\/[^\s"]+)$/.test(u) && html.includes(u)),
           'coletivos.html: sameAs de ' + o.name + ' so com URL publicada na pagina');
       }
     }

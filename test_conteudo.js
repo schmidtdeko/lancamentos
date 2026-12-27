@@ -17,6 +17,10 @@
  *     no casas.json e no card (Cidade, Instagram, Site, Ingressos,
  *     Capacidade), link publicado quando ha fonte, lacuna quando o campo
  *     esta vazio, e casa de nivel 3 sem bloco novo (nao expandir).
+ *  7. Dados dos coletivos (Tarefa 19): todo card de coletivos.html tem o
+ *     bloco de dados (Cidade/base, Instagram, SoundCloud), com link
+ *     https quando o perfil oficial foi confirmado e lacuna declarada
+ *     quando nao; Papaya e Fora da Curva Crew entraram com fonte.
  *
  * Rodar: node test_conteudo.js
  */
@@ -171,6 +175,62 @@ for (const casa of casas) {
   if (NIVEIS_12.includes(casa.id) || casa.status === 'nao_divulgar') continue;
   ok(!blocoCard(casa.id).includes('<dl class="dados">'),
     casa.id + ': nivel 3 continua sem bloco de dados novo');
+}
+
+// Dados dos coletivos (Tarefa 19): mesmo bloco de campos em todo card,
+// perfil oficial linkado quando confirmado, lacuna quando nao.
+const ROTULOS_COLETIVO = ['Cidade/base', 'Instagram', 'SoundCloud'];
+const PERFIS_COLETIVO = {
+  'intelectro': { ig: [], sc: [] },
+  'involvers': { ig: ['involvers.label'], sc: [] },
+  'minilab': { ig: ['minilab.label'], sc: [] },
+  'ocsid': { ig: ['ocsid.label'], sc: ['ocsid-records'] },
+  'phobia': { ig: ['phobia.project'], sc: [] },
+  'raw47': { ig: ['raw47.sun'], sc: [] },
+  'zero-um': { ig: ['zeroum.xyz'], sc: [] },
+  '333': { ig: ['333code_'], sc: [] },
+  'papaya': { ig: ['papayalabel_'], sc: [] },
+  'pico': { ig: ['pico.au'], sc: [] },
+  'subsolo': { ig: ['subsolowd'], sc: ['subsolowd'] },
+  'tactille': { ig: [], sc: [] },
+  'fexxtinhaa': { ig: ['equipe_fexxtinhaa', 'fourstation_eventos'], sc: [] },
+  'fora-da-curva': { ig: [], sc: [] },
+  'arme': { ig: ['armebnu'], sc: [] },
+  'ground': { ig: ['groundbr_'], sc: [] },
+};
+function blocoColetivo(id) {
+  const m = new RegExp('<article class="card" id="' + id + '">[\\s\\S]*?</article>').exec(conteudo['coletivos.html']);
+  return m ? m[0] : '';
+}
+for (const id of Object.keys(PERFIS_COLETIVO)) {
+  const card = blocoColetivo(id);
+  ok(!!card, 'coletivos.html tem o card ' + id);
+  if (!card) continue;
+  ok(/<dl class="dados">[\s\S]*?<\/dl>/.test(card), id + ': card com bloco de dados');
+  const rotulos = [...card.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+  ok(rotulos.join(',') === ROTULOS_COLETIVO.join(','),
+    id + ': mesmo conjunto de campos no card (' + rotulos.join('/') + ')');
+  const dds = [...card.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1]);
+  ok(dds.length === ROTULOS_COLETIVO.length, id + ': um valor por campo no card');
+  ok(!!dds[0] && dds[0].trim().length > 0, id + ': cidade/base publicada ou lacuna declarada');
+  const perfis = PERFIS_COLETIVO[id];
+  for (const handle of perfis.ig) {
+    const u = 'https://www.instagram.com/' + handle;
+    ok(card.includes('href="' + u + '"'), id + ': card linka o Instagram oficial ' + handle);
+  }
+  for (const handle of perfis.sc) {
+    const u = 'https://soundcloud.com/' + handle;
+    ok(card.includes('href="' + u + '"'), id + ': card linka o SoundCloud oficial ' + handle);
+  }
+  if (!perfis.ig.length) {
+    ok(!!dds[1] && dds[1].includes('lacuna'), id + ': Instagram sem perfil confirmado aparece como lacuna');
+  }
+  if (!perfis.sc.length) {
+    ok(!!dds[2] && dds[2].includes('lacuna'), id + ': SoundCloud sem perfil confirmado aparece como lacuna');
+  }
+  const instaIg = [...card.matchAll(/href="(https:\/\/www\.instagram\.com\/[^"]+)"/g)].map((m) => m[1]);
+  ok(instaIg.every((u) => u.startsWith('https://www.instagram.com/')),
+    id + ': Instagram com URL https do perfil');
 }
 
 // Links internos resolvem: arquivo existe e ancora existe no destino.
