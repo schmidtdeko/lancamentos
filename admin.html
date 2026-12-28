@@ -609,10 +609,14 @@
         corpo =
           '<p><b>' + esc(item.title) + '</b> — ' + esc(item.venue) +
           (item.address ? ' · ' + esc(item.address) : '') + '</p>' +
-          '<p>' + dataBR(item.event_date) + ' às ' + esc((item.start_time || '').slice(0, 5)) +
-          (item.end_time ? '–' + esc(item.end_time.slice(0, 5)) : '') +
+          '<p>' + dataBR(item.event_date) +
+          (item.start_time
+            ? ' às ' + esc((item.start_time || '').slice(0, 5)) +
+              (item.end_time ? '–' + esc(item.end_time.slice(0, 5)) : '')
+            : ' · horário a confirmar') +
           (item.lineup ? ' · ' + esc(item.lineup) : '') + '</p>' +
-          (item.ticket_url ? '<p>Ingressos: <a href="' + esc(item.ticket_url) + '" target="_blank" rel="noopener">' + esc(item.ticket_url) + '</a></p>' : '');
+          (item.ticket_url ? '<p>Ingressos: <a href="' + esc(item.ticket_url) + '" target="_blank" rel="noopener">' + esc(item.ticket_url) + '</a></p>' : '') +
+          (item.observacoes ? '<p><span class="privado">só você vê</span> Observações: ' + esc(item.observacoes) + '</p>' : '');
       } else {
         corpo =
           '<p><b>' + esc(item.artist_name) + '</b> — ' +

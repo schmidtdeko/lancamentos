@@ -195,6 +195,8 @@ ok(reveillons31.length === 3, 'agenda estatica tem os 3 reveillons de 31/12: ' +
 ok(blocoAgenda.indexOf('Réveillon Inferno') !== -1, 'Reveillon Inferno aparece no HTML estatico');
 ok(blocoAgenda.indexOf('22:00–04:00') !== -1 && blocoAgenda.indexOf('Inferno Techno Bar') !== -1,
   'Inferno: horario 22h-04h e casa no HTML estatico');
+ok(html.indexOf('horário a confirmar') !== -1,
+  'index.html mostra "horário a confirmar" quando o evento não tem hora (renderAgenda)');
 ok(blocoAgenda.indexOf('Lineup a revelar (hard techno)') !== -1,
   'Inferno: lineup como esta no registro aprovado');
 ok(html.indexOf('Carregando agenda…') === -1 || !/id="agenda-count"[^>]*>Carregando agenda…/.test(html),
@@ -239,6 +241,9 @@ assert "Passado" not in html
 assert "INSIDE" not in html and "Desconhecida" not in html and "Don sem marca" not in html
 assert html.index("Virada") < html.index("Don eletronico") < html.index("Outro dia")
 assert "21:00–04:00" in html
+# Evento sem hora (ex.: aprovado sem horario confirmado) mostra
+# "horario a confirmar" em vez de ficar sem nada ou inventar hora.
+assert "horário a confirmar" in html
 
 ld = g.gerar_agenda_json_ld(eventos, casas, hoje)
 dados = json.loads(ld.split(">", 1)[1].rsplit("</script>", 1)[0].strip())
@@ -258,6 +263,7 @@ assert "price" not in json.dumps(dados)
 
 don = grafo[1]
 assert don["startDate"] == "2026-12-23", don  # sem hora: so a data, sem inventar hora
+# e no HTML, o evento sem hora diz "horario a confirmar" (ver bloco acima)
 assert "endDate" not in don and "performer" not in don and "offers" not in don
 assert "description" not in don  # sem observacao no dado: description fica fora
 assert don["organizer"] == {"@type": "Organization", "name": "Don Under Club"}, don["organizer"]

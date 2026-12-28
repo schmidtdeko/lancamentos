@@ -1630,7 +1630,7 @@ def gerar_agenda_html(eventos, casas, hoje=None):
         ano = data[0:4]
         inicio = _hora_limpa(ev.get("hora_inicio"))
         fim = _hora_limpa(ev.get("hora_fim"))
-        hora = (" · " + e(inicio) + ("–" + e(fim) if fim else "")) if inicio else ""
+        hora = (" · " + e(inicio) + ("–" + e(fim) if fim else "")) if inicio else " · horário a confirmar"
         if casa:
             casa_txt = e(casa.get("nome")) + " — " + e(casa.get("endereco"))
         else:

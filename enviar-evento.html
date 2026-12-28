@@ -65,6 +65,8 @@
   label span{color:var(--muted);font-weight:500}
   .field{width:100%;background:#000;border:1px solid var(--line-2);border-radius:2px;color:var(--text);font:inherit;font-size:15px;padding:12px 14px;min-height:48px}
   textarea.field{resize:vertical;min-height:96px}
+  .check{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin:12px 0 0;cursor:pointer}
+  .check input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none}
   .field:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
   .field[aria-invalid="true"]{border-color:#ff4d4d}
   .ajuda{color:var(--muted-2);font-size:13px;margin:6px 0 0}
@@ -128,11 +130,16 @@
         <p class="erro" id="erro-data"></p>
       </div>
       <div>
-        <label for="hora-inicio">Hora de início</label>
-        <input class="field" id="hora-inicio" name="hora-inicio" type="time" required>
+        <label for="hora-inicio">Hora de início <span>(opcional)</span></label>
+        <input class="field" id="hora-inicio" name="hora-inicio" type="time">
         <p class="erro" id="erro-hora-inicio"></p>
       </div>
     </div>
+    <label class="check" for="hora-confirmar">
+      <input id="hora-confirmar" name="hora-confirmar" type="checkbox">
+      Horário de início a confirmar
+    </label>
+    <p class="ajuda">Sem hora confirmada, o evento entra na agenda como “horário a confirmar”.</p>
 
     <label for="hora-fim">Hora de fim <span>(opcional)</span></label>
     <input class="field" id="hora-fim" name="hora-fim" type="time">
@@ -157,6 +164,12 @@
       placeholder="Ex.: @seu.instagram ou (47) 99999-9999">
     <p class="ajuda">Pra gente falar contigo se precisar conferir alguma coisa do evento.</p>
     <p class="erro" id="erro-contato"></p>
+
+    <label for="observacoes">Observações <span>(opcional)</span></label>
+    <textarea class="field" id="observacoes" name="observacoes" autocomplete="off"
+      placeholder="Ex.: o evento começa depois da meia-noite, classificação, recado pra curadoria"></textarea>
+    <p class="ajuda">Recado pra curadoria. Não aparece na agenda pública.</p>
+    <p class="erro" id="erro-observacoes"></p>
 
     <button class="btn" type="submit" id="btn-enviar">Enviar evento</button>
 
@@ -282,6 +295,22 @@
     return true;
   }
 
+  // Marcar "horário a confirmar" limpa e trava o campo de hora; desmarcar
+  // devolve o campo pra quem tem a hora confirmada.
+  var campoHora = document.getElementById('hora-inicio');
+  var campoHoraConfirmar = document.getElementById('hora-confirmar');
+  if (campoHora && campoHoraConfirmar) {
+    campoHoraConfirmar.addEventListener('change', function () {
+      if (campoHoraConfirmar.checked) {
+        campoHora.value = '';
+        campoHora.disabled = true;
+        mostrarErro(campoHora, 'erro-hora-inicio', '');
+      } else {
+        campoHora.disabled = false;
+      }
+    });
+  }
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     estadoOk.hidden = true;
@@ -292,9 +321,12 @@
     var titulo = document.getElementById('titulo');
     var data = document.getElementById('data');
     var horaInicio = document.getElementById('hora-inicio');
+    var horaConfirmar = document.getElementById('hora-confirmar');
     var horaFim = document.getElementById('hora-fim');
     var lineup = document.getElementById('lineup');
     var ingresso = document.getElementById('ingresso');
+    var observacoes = document.getElementById('observacoes');
+    var horaSemConfirmacao = Boolean(horaConfirmar && horaConfirmar.checked);
 
     var ok = true;
     ok = obrigatorio(casa, 'erro-casa', 'Conta pra gente onde o evento acontece.') && ok;
@@ -305,8 +337,14 @@
     else if (data.value < hojeISO()) { mostrarErro(data, 'erro-data', 'A data precisa ser hoje ou no futuro — evento passado não entra na agenda.'); ok = false; }
     else { mostrarErro(data, 'erro-data', ''); }
 
-    if (!horaInicio.value) { mostrarErro(horaInicio, 'erro-hora-inicio', 'Conta a que horas começa.'); ok = false; }
-    else { mostrarErro(horaInicio, 'erro-hora-inicio', ''); }
+    if (horaSemConfirmacao) {
+      mostrarErro(horaInicio, 'erro-hora-inicio', '');
+    } else if (!horaInicio.value) {
+      mostrarErro(horaInicio, 'erro-hora-inicio', 'Conta a que horas começa — ou marca “horário a confirmar”.');
+      ok = false;
+    } else {
+      mostrarErro(horaInicio, 'erro-hora-inicio', '');
+    }
 
     ok = obrigatorio(lineup, 'erro-lineup', 'Conta quem toca na noite.') && ok;
 
@@ -325,13 +363,18 @@
       address: endereco.value.trim(),
       title: titulo.value.trim(),
       event_date: data.value,
-      start_time: horaInicio.value,
+      start_time: horaSemConfirmacao ? null : (horaInicio.value || null),
       end_time: horaFim.value || null,
       lineup: lineup.value.trim(),
       ticket_url: ingresso.value.trim() || null,
       contact: contato.value.trim() || null,
       status: 'pendente'
     };
+    // A observação só vai quando preenchida: assim o envio comum não depende
+    // da coluna nova existir no banco (ver retry abaixo).
+    if (observacoes && observacoes.value.trim()) {
+      dadosEvento.observacoes = observacoes.value.trim();
+    }
     var estadoOkOriginal = estadoOk.innerHTML;
 
     // Via alternativa: o formulário do Google. A resposta vem opaca (sem
@@ -346,7 +389,7 @@
       corpo.append(CONFIG.entries.endereco, dadosEvento.address);
       corpo.append(CONFIG.entries.titulo, dadosEvento.title);
       corpo.append(CONFIG.entries.data, dadosEvento.event_date);
-      corpo.append(CONFIG.entries.horaInicio, dadosEvento.start_time);
+      corpo.append(CONFIG.entries.horaInicio, dadosEvento.start_time || 'horário a confirmar');
       if (dadosEvento.end_time) { corpo.append(CONFIG.entries.horaFim, dadosEvento.end_time); }
       corpo.append(CONFIG.entries.lineup, dadosEvento.lineup);
       if (dadosEvento.ticket_url) { corpo.append(CONFIG.entries.ingresso, dadosEvento.ticket_url); }
@@ -356,11 +399,17 @@
       });
     }
 
-    function sucesso(viaGoogle) {
+    function sucesso(viaGoogle, semColunaObservacoes) {
       form.reset();
-      estadoOk.innerHTML = viaGoogle
-        ? '<b>Evento enviado.</b> O Supabase não respondeu agora, então teu envio foi pelo formulário do Google — ele <b>não aparece na lista de aprovação do /admin</b>. O André confere as respostas do formulário e, se aprovar, adiciona o evento na agenda manualmente.'
-        : estadoOkOriginal;
+      if (horaConfirmar) { horaConfirmar.checked = false; }
+      if (horaInicio && horaInicio.disabled) { horaInicio.disabled = false; }
+      if (viaGoogle) {
+        estadoOk.innerHTML = '<b>Evento enviado.</b> O Supabase não respondeu agora, então teu envio foi pelo formulário do Google — ele <b>não aparece na lista de aprovação do /admin</b>. O André confere as respostas do formulário e, se aprovar, adiciona o evento na agenda manualmente.';
+      } else if (semColunaObservacoes) {
+        estadoOk.innerHTML = '<b>Evento enviado.</b> Teu envio foi pra lista de eventos pendentes. A observação não foi gravada porque o banco ainda está sem esse campo — se for importante, manda pelo contato. Ele não entra na agenda sozinho — só é publicado depois de conferir se a casa e o evento são legítimos. Se aprovado, ele aparece na agenda da cena.';
+      } else {
+        estadoOk.innerHTML = estadoOkOriginal;
+      }
       estadoOk.hidden = false;
       estadoOk.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -368,11 +417,26 @@
     // Via principal: o Supabase. Se falhar (projeto pausado, sem conexão),
     // tenta o Google antes de desistir — o envio nunca some em silêncio.
     var SB = window.CenaSupabase || null;
+    var semColunaObservacoes = false;
     var tentativaSupabase = SB
-      ? SB.enviarPublico('events', dadosEvento)
+      ? SB.enviarPublico('events', dadosEvento).catch(function (erro) {
+          // Coluna `observacoes` ainda não existe no banco (migration
+          // pendente): grava o envio sem a observação em vez de perder o
+          // evento inteiro.
+          if (dadosEvento.observacoes && erro && erro.status === 400) {
+            var semObs = {};
+            Object.keys(dadosEvento).forEach(function (k) {
+              if (k !== 'observacoes') { semObs[k] = dadosEvento[k]; }
+            });
+            return SB.enviarPublico('events', semObs).then(function () {
+              semColunaObservacoes = true;
+            });
+          }
+          throw erro;
+        })
       : Promise.reject(new Error('Supabase indisponível nesta página.'));
     tentativaSupabase.then(function () {
-      sucesso(false);
+      sucesso(false, semColunaObservacoes);
     }).catch(function () {
       enviarPeloGoogle().then(function () {
         sucesso(true);

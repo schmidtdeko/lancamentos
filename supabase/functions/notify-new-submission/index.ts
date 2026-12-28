@@ -51,19 +51,25 @@ function montarEmail(tabela, registro) {
     var linhas = [
       'Casa: ' + (registro.venue || ''),
       registro.address ? 'Endereço: ' + registro.address : null,
-      'Data: ' + dataBR(registro.event_date) + ' às ' + horaCurta(registro.start_time) +
-        (registro.end_time ? '–' + horaCurta(registro.end_time) : ''),
+      'Data: ' + dataBR(registro.event_date) + (registro.start_time
+        ? ' às ' + horaCurta(registro.start_time) +
+          (registro.end_time ? '–' + horaCurta(registro.end_time) : '')
+        : ' (horário a confirmar)'),
       registro.lineup ? 'Lineup: ' + registro.lineup : null,
       registro.ticket_url ? 'Ingressos: ' + registro.ticket_url : null,
+      registro.observacoes ? 'Observações de quem enviou: ' + registro.observacoes : null,
       registro.contact ? 'Contato de quem enviou: ' + registro.contact : null,
       '',
       'Aprovar ou recusar em: ' + adminUrl
     ].filter(function (l) { return l !== null; });
     var texto = linhas.join('\n');
     var html = '<p><b>' + escaparHtml(titulo) + '</b> — ' + escaparHtml(registro.venue || '') + '</p>' +
-      '<p>' + dataBR(registro.event_date) + ' às ' + escaparHtml(horaCurta(registro.start_time)) +
-      (registro.end_time ? '–' + escaparHtml(horaCurta(registro.end_time)) : '') + '</p>' +
+      '<p>' + dataBR(registro.event_date) + (registro.start_time
+        ? ' às ' + escaparHtml(horaCurta(registro.start_time)) +
+          (registro.end_time ? '–' + escaparHtml(horaCurta(registro.end_time)) : '')
+        : ' (horário a confirmar)') + '</p>' +
       (registro.lineup ? '<p>Lineup: ' + escaparHtml(registro.lineup) + '</p>' : '') +
+      (registro.observacoes ? '<p>Observações: ' + escaparHtml(registro.observacoes) + '</p>' : '') +
       (registro.contact ? '<p>Contato: ' + escaparHtml(registro.contact) + '</p>' : '') +
       '<p><a href="' + adminUrl + '">Aprovar ou recusar no /admin</a></p>';
     return { assunto: assunto, texto: texto, html: html };
