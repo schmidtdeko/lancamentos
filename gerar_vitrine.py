@@ -82,6 +82,10 @@ MARCA_JSONLD = ("<!-- SEO-LD:INICIO -->", "<!-- SEO-LD:FIM -->")
 # JavaScript) e um JSON-LD Event por evento, gravados a cada coleta.
 MARCA_AGENDA = ("<!-- AGENDA:INICIO -->", "<!-- AGENDA:FIM -->")
 MARCA_AGENDA_JSONLD = ("<!-- AGENDA-LD:INICIO -->", "<!-- AGENDA-LD:FIM -->")
+# Pop-up da home (CSS + HTML + JS), gravado entre marcadores a cada coleta.
+# Editar popup_home_html() para trocar o pop-up; a data-limite (FIM) e a
+# chave de sessao (CHAVE) ficam no proprio JavaScript do bloco.
+MARCA_POPUP = ("<!-- POPUP:INICIO -->", "<!-- POPUP:FIM -->")
 # Indice estatico de artistas no artista.html: links para cada
 # /artista/<slug>/ atual, regravados a cada coleta.
 MARCA_INDICE_ARTISTAS = ("<!-- ARTISTAS:INICIO -->", "<!-- ARTISTAS:FIM -->")
@@ -1711,6 +1715,135 @@ def gravar_agenda_estatica(pagina_path=None, eventos_path="eventos.json",
     return lista
 
 
+def popup_home_html():
+    """Bloco do pop-up da home: CSS + HTML + JS, visual preto/verde neon.
+
+    Pop-up do EP "We Like Groove", do Wes (BR), na home. Some sozinho a
+    partir de 04/01/2027 00:00 -03 e so aparece uma vez por sessao
+    (sessionStorage). Sem imagem externa: a arte e CSS puro.
+    """
+    return '''<style>
+  /* ---------- pop-up da home (EP do Wes) — some sozinho em 04/01/2027 ---------- */
+  .popup-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88)}
+  .popup-overlay[hidden]{display:none}
+  .popup{--neon:#39ff14;--neon-2:#b6ff5c;position:relative;width:100%;max-width:480px;max-height:calc(100vh - 40px);overflow:auto;background:#030703;background-image:repeating-linear-gradient(0deg,rgba(57,255,20,.045) 0 1px,transparent 1px 4px);border:1px solid rgba(57,255,20,.55);border-top:5px solid var(--neon);border-radius:var(--radius);padding:28px 24px 22px;text-align:center;color:#e8ffe0;box-shadow:0 24px 80px rgba(0,0,0,.85),0 0 0 1px rgba(57,255,20,.25),0 0 70px rgba(57,255,20,.22);animation:popup-entra .45s var(--ease)}
+  @keyframes popup-entra{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+  .popup-fechar{position:absolute;top:8px;right:10px;width:38px;height:38px;border:1px solid rgba(57,255,20,.5);border-radius:var(--radius);background:#061006;color:var(--neon);font-size:19px;line-height:1;cursor:pointer}
+  .popup-fechar:hover{background:var(--neon);color:#000}
+  .popup-kicker{margin:0 0 12px;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--neon);text-shadow:0 0 12px rgba(57,255,20,.6)}
+  .popup-vinil{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#000 0 11%,var(--neon) 11% 27%,#071207 27% 31%,#050505 31% 100%),repeating-radial-gradient(circle,#0b0b0b 0 2px,#000 2px 5px);box-shadow:0 0 0 2px rgba(57,255,20,.35),0 0 34px rgba(57,255,20,.35);animation:popup-gira 6s linear infinite}
+  .popup-vinil span{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.08em;color:#000}
+  @keyframes popup-gira{to{transform:rotate(360deg)}}
+  .popup h2{margin:0 0 8px;font-size:clamp(32px,8vw,48px);line-height:.98;letter-spacing:-.02em;text-transform:uppercase;color:#fff}
+  .popup h2 .neon{display:block;color:var(--neon);text-shadow:0 0 18px rgba(57,255,20,.55)}
+  .popup-sub{margin:0 auto 14px;max-width:42ch;color:#a9c9a0;font-size:14px;line-height:1.5}
+  .popup-sub b{color:#e8ffe0}
+  .popup-faixas{list-style:none;margin:0 0 16px;padding:10px 12px;text-align:left;background:rgba(57,255,20,.05);border:1px solid rgba(57,255,20,.28);border-radius:var(--radius);font-family:var(--font-mono);font-size:14px}
+  .popup-faixas li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px dashed rgba(57,255,20,.18)}
+  .popup-faixas li:last-child{border-bottom:0}
+  .popup-faixas li span{flex:0 0 auto;width:22px;color:var(--neon);font-weight:700}
+  .popup-faixas li b{font-weight:400}
+  .popup-faixas li.destaque{background:rgba(57,255,20,.12);border-radius:3px;color:#fff}
+  .popup-faixas li.destaque b{font-weight:700}
+  .popup-faixas li em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--neon);white-space:nowrap}
+  .popup-cta{display:block;margin:0 auto 10px;padding:14px 20px;background:var(--neon);border:1px solid var(--neon);border-radius:var(--radius);color:#000;font-weight:700;font-size:17px;letter-spacing:.02em;box-shadow:0 0 24px rgba(57,255,20,.4);animation:popup-pulsa 1.8s ease-in-out infinite}
+  .popup-cta:hover{background:var(--neon-2)}
+  @keyframes popup-pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .popup-dispensar{padding:6px 10px;border:0;background:none;color:#7fa377;font-size:13px;cursor:pointer;text-decoration:underline}
+  .popup-dispensar:hover{color:#e8ffe0}
+  .popup-rodape{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(57,255,20,.2);color:#6f9468;font-family:var(--font-mono);font-size:11px;line-height:1.6}
+  @media (max-width:680px){
+    .popup-overlay{padding:12px}
+    .popup{padding:24px 16px 18px;max-height:calc(100vh - 24px)}
+    .popup-vinil{width:76px;height:76px;margin-bottom:10px}
+    .popup-faixas{font-size:13px;padding:8px 10px}
+    .popup-faixas li em{font-size:9px}
+    .popup-cta{font-size:16px;padding:13px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .popup,.popup-vinil,.popup-cta{animation:none}
+  }
+</style>
+<!-- Pop-up do EP "We Like Groove", do Wes (BR) — lancado em 28/12/2026 pela
+     La Blue Label (LBL284). Aparece 1x por sessao (sessionStorage) e some
+     sozinho a partir de 04/01/2027 00:00 -03. -->
+<div class="popup-overlay" id="popup-wes" hidden role="dialog" aria-modal="true" aria-labelledby="popup-wes-titulo">
+  <div class="popup">
+    <button type="button" class="popup-fechar" id="popup-wes-fechar" aria-label="Fechar">✕</button>
+    <p class="popup-kicker">LANÇAMENTO NOVO NA CENA</p>
+    <div class="popup-vinil" aria-hidden="true"><span>LBL284</span></div>
+    <h2 id="popup-wes-titulo">WES — <span class="neon">WE LIKE GROOVE</span></h2>
+    <p class="popup-sub">EP novo do <b>Wes (BR)</b> (@wes___music), pela <b>La Blue Label</b>: <b>5 faixas</b> no ar desde 28/12/2026.</p>
+    <ol class="popup-faixas" aria-label="Faixas de We Like Groove">
+      <li><span>01</span><b>Move like that</b></li>
+      <li><span>02</span><b>Nasty</b></li>
+      <li><span>03</span><b>Blunt</b></li>
+      <li><span>04</span><b>We like groove</b></li>
+      <li class="destaque"><span>05</span><b>Castle</b><em>★ favorita da curadoria</em></li>
+    </ol>
+    <a class="popup-cta" id="popup-wes-cta" href="https://open.spotify.com/album/6AKK569MjIIDkIiZQSyJk4" target="_blank" rel="noopener">▶ Ouvir no Spotify</a>
+    <button type="button" class="popup-dispensar" id="popup-wes-dispensar">dispensar</button>
+    <p class="popup-rodape">WES — WE LIKE GROOVE • La Blue Label (LBL284) • 28/12/2026 • 5 faixas</p>
+  </div>
+</div>
+<script>
+(function () {
+  var CHAVE = 'popup-wes-we-like-groove-2026-12-28';
+  var FIM = new Date('2027-01-04T00:00:00-03:00'); /* a partir daqui, nunca exibe */
+  var overlay = document.getElementById('popup-wes');
+  if (!overlay) return;
+
+  function jaViu() {
+    try { return sessionStorage.getItem(CHAVE) === '1'; } catch (e) { return false; }
+  }
+  function marcarVisto() {
+    try { sessionStorage.setItem(CHAVE, '1'); } catch (e) { /* modo privado: mostra de novo, sem quebrar nada */ }
+  }
+  function fechar() { marcarVisto(); overlay.hidden = true; }
+
+  if (Date.now() >= FIM.getTime()) return; /* data-limite passou: some sozinho */
+  if (jaViu()) return; /* já apareceu nesta sessão: não enche o saco */
+
+  document.getElementById('popup-wes-fechar').addEventListener('click', fechar);
+  document.getElementById('popup-wes-dispensar').addEventListener('click', fechar);
+  document.getElementById('popup-wes-cta').addEventListener('click', marcarVisto);
+  overlay.addEventListener('click', function (ev) { if (ev.target === overlay) fechar(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !overlay.hidden) fechar();
+  });
+
+  setTimeout(function () {
+    overlay.hidden = false;
+    var btn = document.getElementById('popup-wes-fechar');
+    if (btn && btn.focus) btn.focus();
+  }, 600);
+})();
+</script>'''
+
+
+def gravar_popup_home(pagina_path=None):
+    """Grava o pop-up da home entre os marcadores MARCA_POPUP.
+
+    Chamado a cada coleta, como a agenda: o bloco do pop-up nao se perde
+    quando o gerador diario reescreve o index.html. Devolve True se gravou.
+    """
+    pagina_path = pagina_path or PAGINA_HTML
+    if not os.path.exists(pagina_path):
+        aviso("index.html nao encontrado", "Popup da home nao foi atualizado.")
+        return False
+    with open(pagina_path, encoding="utf-8") as f:
+        pagina = f.read()
+    abre, fecha = MARCA_POPUP
+    i, j = pagina.find(abre), pagina.find(fecha)
+    if i == -1 or j == -1 or j < i:
+        aviso("Marcador ausente no index.html", f"{abre} ... {fecha}")
+        return False
+    pagina = pagina[:i + len(abre)] + "\n" + popup_home_html() + "\n" + pagina[j:]
+    with open(pagina_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(pagina)
+    return True
+
+
 def coletar_lancamentos():
     # Lido antes de qualquer escrita, senao nao ha com o que comparar depois.
     inicio = time.monotonic()
@@ -1823,6 +1956,7 @@ def coletar_lancamentos():
     gravar_paginas_de_artista(vitrine)
     gravar_indice_de_artistas(vitrine)
     gravar_agenda_estatica()
+    gravar_popup_home()
     gravar_arquivos_de_busca(vitrine)
     resumo_do_actions(por_artista, perfis, falhas, novas_faixas, novos_artistas, remocoes, eventos)
 

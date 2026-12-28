@@ -21,10 +21,11 @@ Site: <https://cenablumenau.com.br/>
    - `vitrine.json` — as faixas que a página carrega;
    - `status.json` — carimbo da coleta (hora, faixas, artistas, falhas);
    - `historico.json` — uma linha por execução com novidade (máx. 200);
-   - `index.html` — o gerador injeta o roster de artistas e o índice de
-     faixas entre os marcadores `<!-- ROSTER:INICIO -->` /
-     `<!-- INDICE:INICIO -->`, para buscador e leitor de tela verem o
-     conteúdo sem executar JavaScript;
+   - `index.html` — o gerador injeta o roster de artistas, o índice de
+     faixas e o pop-up da home entre os marcadores `<!-- ROSTER:INICIO -->` /
+     `<!-- INDICE:INICIO -->` / `<!-- POPUP:INICIO -->`, para buscador e
+     leitor de tela verem o conteúdo sem executar JavaScript; o pop-up
+     também sobrevive à coleta diária (ver "Pop-up da home");
    - `robots.txt` e `sitemap.xml` — regenerados com a data da coleta.
 4. Se algo mudou, a Action commita como `update: novos lançamentos na
    vitrine` e o GitHub Pages publica sozinho.
@@ -38,6 +39,17 @@ festas com curadoria por casa (só casas com divulgação liberada em
 O estado da busca vai para a URL (`?q=wes&artista=Wes&ordem=recent`), então
 um filtro pode ser compartilhado por link. `saude.html` mostra o estado da
 coleta (última varredura, falhas, histórico) e não é indexada.
+
+### Pop-up da home
+
+O pop-up do EP "We Like Groove", do Wes (BR), fica no bloco entre
+`<!-- POPUP:INICIO -->` e `<!-- POPUP:FIM -->` no `index.html`, gravado a
+cada coleta por `gravar_popup_home()`. Para trocar ou aposentar o pop-up,
+edite `popup_home_html()` em `gerar_vitrine.py` (CSS, texto e JS) e rode o
+gerador; a data-limite (`FIM`) e a chave de sessão (`CHAVE`) ficam no JS do
+bloco. O pop-up aparece uma vez por sessão (`sessionStorage`), fecha no X,
+em "dispensar", com clique fora e com Esc, e some sozinho a partir de
+04/01/2027 00:00 -03. A arte é CSS puro, sem imagem externa.
 
 ## Top 10 e playlist da semana
 
@@ -573,7 +585,7 @@ gerador segue só com `artistas.txt`.
 | Arquivo | O quê |
 | --- | --- |
 | `index.html` | A cena (gerada em parte pela coleta) |
-| `gerar_vitrine.py` | Coleta do SoundCloud + injeção no HTML |
+| `gerar_vitrine.py` | Coleta do SoundCloud + injeção no HTML (roster, índice, agenda e pop-up da home) |
 | `artistas.txt` | Lista fixa de perfis do SoundCloud |
 | `vitrine.json` | Faixas atuais da cena |
 | `casas.json` | Casas da agenda, com os quatro status de curadoria |
