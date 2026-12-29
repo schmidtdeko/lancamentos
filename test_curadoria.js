@@ -104,8 +104,27 @@ var top = Curadoria.top10(vitrine);
 check('Top 10 tem 10 faixas', top.length === 10);
 check('Top 10 ordenado por data desc (mais recente primeiro)',
   top.every(function (f, i) { return i === 0 || top[i - 1].data >= f.data; }));
-check('Top 10 comeca pela faixa mais recente da vitrine (Wes, 2026-11-25)',
-  top[0].artista === 'Wes' && top[0].data === '2026-11-25');
+/* A vitrine muda a cada coleta diaria: a regra e o topo ser a faixa real
+   de data mais recente, seja ela qual for — nunca um artista/data fixos.
+   A expectativa sai do proprio vitrine.json, sem enfraquecer a checagem. */
+var dataMaisRecente = vitrine.reduce(function (maior, f) {
+  return String(f.data || '') > maior ? String(f.data || '') : maior;
+}, '');
+check('Top 10 comeca pela faixa mais recente da vitrine (' + top[0].artista + ', ' + top[0].data + ')',
+  top[0].data === dataMaisRecente &&
+  vitrine.some(function (f) {
+    return f.data === dataMaisRecente && f.artista === top[0].artista &&
+      f.titulo === top[0].titulo && f.url === top[0].url;
+  }));
+check('Top 10 ordena pela data mesmo fora da ordem da vitrine (dado sintetico)',
+  (function () {
+    var foraDeOrdem = [
+      { artista: 'Antigo', titulo: 'a', data: '2026-01-01', url: 'https://soundcloud.com/antigo/a' },
+      { artista: 'Recente', titulo: 'b', data: '2026-12-01', url: 'https://soundcloud.com/recente/b' }
+    ];
+    var t = Curadoria.top10(foraDeOrdem, 2);
+    return t[0].titulo === 'b' && t[1].titulo === 'a';
+  })());
 check('Top 10 tem posicao 1..10 e criterio explicado em cada item',
   top.every(function (f, i) { return f.posicao === i + 1 && f.criterio; }));
 check('Top 10 NAO inventa plays/ouvintes/posicao externa',
