@@ -1,5 +1,14 @@
 [
   {
+    "em": "2027-01-01T19:21:35Z",
+    "faixas": 25,
+    "artistas": 8,
+    "falhas": 2,
+    "novas_faixas": 0,
+    "novos_artistas": [],
+    "execucao": "https://github.com/schmidtdeko/lancamentos/actions/runs/53187082086"
+  },
+  {
     "em": "2026-12-31T19:25:18Z",
     "faixas": 25,
     "artistas": 8,
